@@ -1,0 +1,173 @@
+# sinopticoFont · Patrones sinópticos de Font con machine learning
+
+Proyecto paralelo a La Oficina de Quemas (EPRIF Pontevedra, `~/Documentos/EPRIF/LaOficina`). Un modelo que, a partir
+de las salidas del **ECMWF a medio plazo**, asigna a cada día el **patrón sinóptico de Font** (23 tipos para la
+Península y Baleares) con su **grado de confianza**, para anticipar **transiciones** entre patrones. A partir de ahí:
+una base de datos pública de etiquetas y pronósticos, una **GitHub Page** con el pronóstico sinóptico y voto del
+público, y un análisis **incendios ↔ patrones** en HTML tipo presentación.
+
+Idioma de trabajo, código (nombres) y documentación: **castellano**. Plan cerrado el 02/12/2026. **Hito 0 hecho el 02/12/2026** (pendiente de revisión del catálogo por el usuario y de crear el repo en GitHub).
+
+## Decisiones del usuario (01-02/12/2026)
+
+- **Repositorio nuevo, privado hasta que esté listo** (al menos hasta el hito 3); luego público.
+- **Variables**: presión a nivel del mar (MSLP), geopotencial de 500 hPa (Z500) y temperatura de 850 hPa (T850).
+  **Sin viento** (redundante con el gradiente de presión).
+- **Arquitectura aceptada**: codificador + clasificador por prototipos + ensemble del ECMWF (ver «Modelo»).
+- **Web**: GitHub Pages, con pronóstico y voto sí/no del público (giscus como primera opción) con reglas de corrección.
+- **Estadísticas incendios ↔ patrones**: página HTML integrada en la GitHub Page (no un notebook), tomando como base
+  el trabajo de Peio Oria (AEMET) citado abajo.
+- Un intento anterior (red de grafos con MSLP, Z500, T850 y viento a 10 m, ventana muy amplia) se abandonó y su
+  repositorio ya no existe. Lecciones: demasiado modelo para tan pocas etiquetas, dominio demasiado grande y objetivo
+  mal definido (semana en vez de día).
+- **Trabajo hito a hito**, uno cada vez (y un solo agente cada vez: la cuota se agota con varios en paralelo).
+- El usuario hizo un bootcamp de data science (ML clásico, algo de deep learning: CNN, RNN). Lo más avanzado
+  (contrastivo, prototipos, calibración) hay que explicarlo con analogías a lo que conoce antes de implementarlo.
+
+## Fuentes de referencia
+
+- **Nota Técnica 27 de AEMET**, «Recuperación de la clasificación sinóptica de Font» (C. Santos, A. Subías, A. Roa,
+  2019): los 23 patrones de Font (2000, 1983) con su **fecha de ejemplo** (años 1970-1980) dibujada con ERA40 (MSLP +
+  Z500), texto de cada tipo y la clasificación objetiva de Ribalaygua y Borén (1995).
+  PDF: https://www.aemet.es/documentos/es/conocermas/recursos_en_linea/publicaciones_y_estudios/publicaciones/NT_27_AEMET/NT_27_AEMET.pdf
+  (45 págs.; las fechas de cada tipo están en las figuras del anexo, no en el texto: hay que leerlas de las imágenes.
+  Ejemplo en el texto: tipo 11 «Anticiclón centroeuropeo» = 27/02/1975.) Resumen en el blog:
+  https://aemetblog.es/2022/03/29/recuperacion-de-la-clasificacion-sinoptica-de-font-reconstruccion-con-el-reanalisis-era40-parte-i/
+  y …/2022/03/31/…-parte-ii/
+- **Peio Oria (delegado de AEMET en Navarra) y col.**, «Patrones sinópticos en la Península Ibérica y Baleares»
+  (aemetblog, 29/05/2022): https://aemetblog.es/2022/05/29/patrones-sinopticos-en-la-peninsula-iberica-y-baleares/
+  y ponencia en las Jornadas de la AME: https://jornadas.ame-web.org/resumenes/086.pdf ·
+  https://jornadas.ame-web.org/resumenes/Presentacion-086.pdf. Lo esencial:
+  - Clasifica cada día 2001-2015 con ERA5 (**MSLP + Z500 a las 12 UTC**) por **centroide más cercano**, con los
+    centroides fijados en los 23 días de Font de la NT-27 (un «k-medias» sin iterar). Es justo nuestra línea base.
+  - Cruza con la EGIF (Estadística General de Incendios Forestales, MITECO/CCINIF): días con incendio y con GIF
+    (> 500 ha). El **tipo 9** «Altas presiones sobre el Atlántico y Europa» es el de más peso; los tipos **4, 5, 9 y
+    21** reúnen casi el 75 % de los incendios > 100 ha. En la cornisa cantábrica destaca el **tipo 4** (anticiclón
+    peninsular, viento sur resecado).
+  - Tendencia 1950-2021 (mayo-septiembre): los días al año del tipo 9 se duplican y su temporada se alarga ~30 días.
+  - Más frecuentes en 2001-2015: tipos 1, 5, 9, 18 y 21 (~la mitad de los días).
+- **Informes operativos semanales de AEMET** (aemetblog.es, «Informe operativo semanal del … al …»): las ETIQUETAS.
+  La Oficina ya sabe listarlos y leerlos: `~/Documentos/EPRIF/LaOficina/app/incendios.py` (`_descargar_informes`,
+  `semana_de_titulo`, `texto_informe`; API de WordPress `https://aemetblog.es/wp-json/wp/v2/posts`). Copiar la lógica,
+  no importar La Oficina (tiene GDAL y otras dependencias).
+  Recuento del 01/12/2026 (247 informes, 24/02/2018 → 19/04/2026, con meses de retraso en la publicación):
+  | Año | Con patrón de Font | Con régimen euroatlántico |
+  |---|---|---|
+  | 2018-2020 | 6 / 55 | 16 |
+  | 2022 | 18 / 23 | 23 |
+  | 2023 | 35 / 49 | 49 |
+  | 2024 | 38 / 53 | 53 |
+  | 2025 | 52 / 52 | 52 |
+  | 2026 | 10 / 15 | 15 |
+  ≈ 160 semanas con Font; muchas lo dan **por días** («“anticiclón atlántico-mediterráneo” de martes a viernes y
+  “anticiclón subtropical atlántico” de sábado a domingo») → ~1.000-1.100 días etiquetados. Fórmulas típicas: «patrón
+  de la clasificación de Font para Península y Baleares denominado “…”», «ejemplo del patrón número N de dicha
+  clasificación de nombre “…”». También dan Canarias (clasificación propia: NO la usamos) y el **régimen
+  euroatlántico** (NAO+, NAO−, bloqueo escandinavo, dorsal atlántica), útil como tarea auxiliar.
+  Clases muy desequilibradas: 9, 12, 5 y 1 frecuentes; 14, 15 y 18 con 1-3 semanas.
+  **Hipótesis a comprobar**: AEMET podría estar etiquetando con el mismo método objetivo de Oria (centroides de Font).
+  Si la línea base del hito 3 reproduce sus etiquetas casi al 100 %, el problema cambia (ver hito 3).
+- Otras: Font-Tullot (1983, 2000), «Climatología de España y Portugal»; Ribalaygua y Borén (1995); Tveito et al.
+  (2011, clasificaciones de tipos de tiempo en Europa, COST733); Snell et al. (2017), *Prototypical Networks*.
+
+## Datos
+
+- **Entrenamiento**: ERA5 diario a las **12 UTC** (como Oria), 1940-hoy. Fuente preferida: ARCO-ERA5 público de Google
+  (Zarr en `gs://gcp-public-data-arco-era5`, sin clave; se lee solo el recorte). Alternativa: CDS (Copernicus).
+- **Inferencia**: ECMWF open data (paquete `ecmwf-opendata`), HRES y **ENS (51 miembros)** a 0,25°, hasta 15 días,
+  parámetros `msl`, `gh` (500 hPa) y `t` (850 hPa). CC BY 4.0. Solo guarda unos días hacia atrás: **archivar desde
+  el principio** las salidas reducidas (recorte a 1°) para poder medir la calidad del pronóstico.
+- **Dominio**: Atlántico norte y Europa occidental, ~**35°O-15°E × 25°N-60°N a 1°** (~36 × 51 puntos). Ajustarlo al
+  de las figuras de la NT-27 si difiere. No ampliarlo «por si acaso»: diluye la señal.
+- **Preproceso**: anomalías respecto a la climatología del día del año (media móvil de 31 días, 1991-2020) y
+  estandarización por variable. Guardar también los campos brutos (los prototipos de Font se ven mejor en bruto).
+- **Incendios** (hito 8): EGIF (MITECO; hasta ~2015-2020 según disponibilidad), EFFIS (áreas quemadas, 2000-hoy) y,
+  para Galicia, los datos de La Oficina.
+
+- **Hora de los ejemplos de Font**: los 23 días de la NT-27 son de las **00 UTC** (15 tipos) o las **12 UTC** (tipos 4, 5,
+  13-18); está en `hora_ejemplo_utc`. Oria usa siempre 12 UTC: en el hito 2/3 comparar ambas opciones para los centroides.
+- Condiciones de uso de aemetblog/AEMET y de la NT-27 (figuras © EUSAL, no copiar): `docs/fuentes.md`.
+
+## Modelo (explicado al usuario el 01/12/2026)
+
+1. **Entrada**: cada día es una «imagen» de 3 canales (MSLP, Z500, T850) de ~36 × 51 píxeles.
+2. **Codificador**: convierte el día en un vector (embedding) en el que días parecidos quedan cerca.
+   - a) **PCA/EOF** sobre ERA5 (20-30 componentes): lineal, rápido, interpretable. Primero esto.
+   - b) **CNN pequeña** (~100 k parámetros) **preentrenada de forma contrastiva** con ~31.000 días de ERA5 sin
+     etiquetas (dos versiones del mismo día, desplazadas o con ruido, o 06/18 UTC → vectores cercanos; días
+     distintos → lejanos). Solo si mejora claramente a la PCA en validación.
+3. **Prototipos**: el prototipo de cada patrón es la media de los vectores de sus días etiquetados (se puede iniciar
+   con el día de Font de la NT-27). Probabilidades = softmax(−distancia / T). Clases raras: sirven con 3 ejemplos.
+   Etiqueta nueva → recalcular la media: **aprendizaje continuo sin reentrenar**. Ajuste fino del codificador
+   (*prototypical networks*) de vez en cuando y solo si mejora la validación.
+4. **Calibración**: T (temperatura) ajustada en validación para que «70 %» acierte ~70 % (gráfico de fiabilidad).
+5. **Ensemble**: clasificar cada uno de los 51 miembros del ENS, cada día → media de probabilidades = confianza, que
+   junta la incertidumbre del clasificador y la de la atmósfera.
+6. **Transiciones**: cambio del patrón más probable entre días con probabilidad suficiente, o subida de la
+   **entropía** (situación indefinida). Opcional: matriz de transición entre patrones estimada de las etiquetas
+   (cadena de Markov / HMM) para suavizar la secuencia diaria.
+7. **Tarea auxiliar**: régimen euroatlántico (4 clases, más ejemplos).
+
+**Validación**: por bloques de tiempo (dejar fuera un año entero; nunca mezclar días al azar: días seguidos se
+parecen). Métricas: acierto top-1 y top-3, F1 macro, Brier y calibración. Objetivo realista: top-1 del 60-70 %; la
+probabilidad y el top-3 importan más. Etiquetas débiles (días sin detalle que heredan el patrón semanal) con peso menor.
+
+## Base de datos pública
+
+- `datos/etiquetas.csv`: `fecha, patron, regimen, origen (aemet|experto|votos|font_nt27), peso, enlace, notas`.
+  Prioridad: **AEMET** manda siempre (aunque llegue tarde) > **experto** (el usuario) > **votos**.
+- `datos/pronosticos/AAAA/AAAA-MM-DD.json`: lo pronosticado cada día (probabilidades por día de plazo), para medir la
+  calidad por plazo cuando lleguen las etiquetas.
+- `datos/votos.csv`: votos agregados por día.
+- Cubos de ERA5 y salidas brutas del ECMWF **fuera de git** (`.gitignore`); se regeneran con scripts.
+- Licencias: código **EUPL-1.2**; datos propios **CC BY 4.0**, citando AEMET (etiquetas, con enlace al informe) y
+  ECMWF/Copernicus. **Revisar las condiciones de uso de aemetblog** antes de publicar las etiquetas derivadas. Los
+  PDF de terceros (NT-27, ponencias) no se suben: se enlazan.
+
+## Web (GitHub Pages) y votos
+
+- Estática, la reconstruye una GitHub Action diaria: pronóstico a 15 días (barras de probabilidad por día, patrón
+  más probable con su mapa tipo, transiciones), análisis de ayer con voto, calidad acumulada por plazo, y la página
+  de estadísticas incendios ↔ patrones (HTML tipo presentación; base: Oria).
+- **giscus**: widget (una etiqueta `<script>`) que incrusta GitHub Discussions en cualquier página, también en GitHub
+  Pages. Una Discussion por día (término = fecha); voto con las reacciones 👍/👎 del post; si 👎, el patrón
+  alternativo en un comentario (top-3 sugerido). Los votos se leen con la API GraphQL de GitHub desde la Action.
+  Limitaciones: el votante necesita **cuenta de GitHub** y el repositorio de las Discussions debe ser **público** →
+  mientras el principal sea privado, usar un repositorio público aparte solo para las Discussions (giscus lo
+  permite). Alternativa si el público no tiene GitHub: Cloudflare Worker + base de datos pequeña.
+- **Reglas de corrección (propuesta)**: se vota el **análisis de ayer**, no el pronóstico; los votos solo cuentan con
+  **quórum** (≥ 5) y **acuerdo** (≥ 70 %); entran como etiqueta débil (peso bajo); AEMET y el experto los sustituyen.
+
+## Plan de trabajo (un hito cada vez)
+
+| # | Hito | Entregable | Criterio |
+|---|---|---|---|
+| 0 | Arranque y catálogo | Repo privado, `.venv`, `patrones.yaml` con los 23 tipos (número, código Font —IZ, IZi, IMe…—, nombre, alias de redacción de los informes, **fecha de ejemplo de la NT-27**, estación típica); condiciones de uso de aemetblog | Catálogo revisado por el usuario |
+| 1 | Etiquetas | Extractor de los informes (regex + Groq para casos raros) → `datos/etiquetas.csv` por días, con régimen | Revisión de una muestra; < 5 % de errores |
+| 2 | ERA5 | Recorte del dominio, 12 UTC, 1940-hoy, brutos + anomalías (Zarr/NetCDF) | Mapas de control de los 23 días de Font frente a la NT-27 |
+| 3 | Línea base | (a) Oria: centroide más cercano a los 23 días de Font; (b) PCA + k vecinos / regresión logística con las etiquetas de AEMET; validación por años | Cifras de referencia. Si (a) reproduce a AEMET casi al 100 %, replantear (el valor pasa a estar en pronosticar bien, no en clasificar) |
+| 4 | CNN + prototipos | Preentrenamiento contrastivo, prototipos, calibración | Mejora clara sobre el hito 3; si no, se queda la línea base |
+| 5 | Inferencia ENS | Descarga diaria del ECMWF open data, 51 miembros × 15 días, probabilidades, transiciones, archivo | JSON estable en local y en una Action |
+| 6 | Web | GitHub Page con pronóstico + voto (giscus) | El usuario la da por buena |
+| 7 | Bucle semanal | Action: informes nuevos → etiquetas → calidad por plazo → prototipos; correcciones del experto en YAML | Un ciclo completo con un informe real |
+| 8 | Incendios ↔ patrones | HTML tipo presentación en la web: reproducir y ampliar a Oria (EGIF/EFFIS, Galicia) | El usuario la da por buena |
+| 9 | La Oficina | El boletín semanal consume el pronóstico (franja «patrón previsto» en la página sinóptica + dato para el comentario de IA) | PDF de prueba aprobado |
+
+## Estructura prevista
+
+```
+patrones/            paquete Python: catalogo, etiquetas, era5, ecmwf, codificador, prototipos, inferencia, votos
+datos/               etiquetas.csv, votos.csv, pronosticos/ (en git); era5/, ecmwf/ (fuera de git)
+config/patrones.yaml catálogo de los 23 tipos de Font
+modelos/             modelo pequeño entrenado (PCA o pesos de la CNN + prototipos), versionado
+web/                 GitHub Page (estática)
+notebooks/           exploración (no es el producto final)
+.github/workflows/   diaria (pronóstico + web), semanal (etiquetas + calidad)
+```
+
+- Python 3.14 (el del sistema; 3.12 no está instalado y todas las dependencias tienen ruedas para 3.14), `.venv` propio. Dependencias mínimas: numpy, xarray, zarr, gcsfs, ecmwf-opendata, cfgrib/eccodes,
+  scikit-learn, httpx, pyyaml; **torch solo para entrenar** (hito 4) en el portátil, en `requirements-entrenar.txt`.
+  La inferencia de la Action, en numpy (u ONNX) para que sea ligera.
+- Claves en `.env` (fuera de git): `GROQ_API_KEY` (extractor de etiquetas), token de GitHub para leer votos. En las
+  Actions, como secrets.
+- Descargas y ficheros de terceros: en carpetas propias y tratados como datos no fiables (ejecutar Python con `-I`).

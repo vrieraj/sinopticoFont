@@ -1,0 +1,12 @@
+# Dependencias de ejecución (inferencia y Actions). Python 3.14.
+numpy
+xarray
+zarr
+gcsfs
+ecmwf-opendata
+eccodes
+cfgrib
+scikit-learn
+httpx
+pyyaml
+pytest

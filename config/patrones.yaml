@@ -1,0 +1,331 @@
+# Catálogo de los 23 patrones sinópticos de Font (2000, 1983) para la Península y Baleares.
+#
+# Fuente: AEMET, Nota Técnica 27 (Santos, Subías y Roa, 2019), anexo A, págs. 21-43 del documento
+# (págs. 23-45 del PDF). https://doi.org/10.31978/639-19-013-7
+# Las fechas de ejemplo se han leído de los títulos de las figuras ERA40 del anexo y se han contrastado con el pie
+# de los mapas originales de Font («5 Febrero 1974 00 TMG»).
+#
+# Campos:
+#   numero            número de tipo (clave única: los códigos se repiten entre tipos)
+#   codigo            código de Font: latitud de la circulación del oeste (I medias, II altas, III bajas) +
+#                     forma (Z zonal, M meridiana, D depresión fría separada) + estación (i invernal, e estival)
+#   nombre            nombre oficial (como en la NT-27 y en los informes operativos de AEMET)
+#   alias             variantes de redacción vistas en los informes (la comparación ignora mayúsculas, tildes y
+#                     guiones, así que solo hacen falta variantes reales de palabras)
+#   fecha_ejemplo     día del ejemplo de Font dibujado con ERA40 en la NT-27
+#   hora_ejemplo_utc  hora del ejemplo. OJO: la NT-27 escribe «02 UTC» en las figuras de 12 TMG (errata: ERA40 solo
+#                     tiene 00/06/12/18). Oria usa siempre 12 UTC.
+#   meses_frecuentes  meses de máxima frecuencia según Font
+#   meses_raros       meses en que no aparece o casi nunca
+#   estacion          resumen en texto de la época del año
+#   duracion          duración típica según Font
+#   resumen           rasgos sinópticos en una línea (redacción propia, no copia del texto de Font)
+
+fuente: "AEMET, Nota Técnica 27 (2019), anexo A. Font-Tullot (2000, 1983)."
+
+patrones:
+  - numero: 1
+    codigo: IZ
+    nombre: Altas presiones en el Atlántico subtropical
+    alias: []
+    fecha_ejemplo: 1974-02-05
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [12, 1, 2, 3]
+    meses_raros: [6, 7, 8]
+    estacion: Todo el año salvo verano (raro); máximo de diciembre a marzo
+    duracion: Más de 5 días; a menudo más de 15
+    resumen: Altas subtropicales alargadas al sur de Azores hasta la Península; oeste intenso en 500 hPa hacia 50°N; frentes solo por el norte.
+
+  - numero: 2
+    codigo: IZ
+    nombre: Anticiclón subtropical atlántico
+    alias: []
+    fecha_ejemplo: 1976-10-13
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [12, 1, 2, 3]
+    meses_raros: [6, 7, 8]
+    estacion: Como el tipo 1, con preferencia por marzo
+    duracion: Como el tipo 1
+    resumen: Anticiclón retirado al suroeste de Azores; vaguada en 500 hPa de Islandia al Mediterráneo occidental; frentes del noroeste por casi toda la Península.
+
+  - numero: 3
+    codigo: IZ
+    nombre: Anticiclón atlántico-mediterráneo
+    alias: []
+    fecha_ejemplo: 1978-03-20
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [2, 3, 4, 5]
+    meses_raros: [6, 7, 8]
+    estacion: Cualquier época salvo verano (lo sustituye el tipo 5); máximo a final de invierno y en primavera
+    duracion: 5-10 días; a veces más de 30
+    resumen: Cuña del anticiclón atlántico hasta el Mediterráneo occidental; flujo débil del noroeste o calmas; buen tiempo.
+
+  - numero: 4
+    codigo: IZi
+    nombre: Anticiclón peninsular
+    alias: []
+    fecha_ejemplo: 1974-12-26
+    hora_ejemplo_utc: 12
+    meses_frecuentes: [12, 1]
+    meses_raros: [4, 5, 6, 7, 8, 9, 10]
+    estacion: Invernal; máximo en diciembre y enero (también noviembre, febrero y marzo)
+    duracion: Unos 5 días; puede superar 30
+    resumen: Anticiclón subtropical desplazado al este y centrado sobre la Península, también en altura; estabilidad, nieblas e inversiones.
+
+  - numero: 5
+    codigo: IZe
+    nombre: Anticiclón de las Azores y depresión térmica peninsular
+    alias: []
+    fecha_ejemplo: 1974-07-04
+    hora_ejemplo_utc: 12
+    meses_frecuentes: [7, 8]
+    meses_raros: [11, 12, 1, 2, 3, 4]
+    estacion: De finales de mayo a finales de septiembre; máximo en julio y agosto
+    duracion: Muy persistente; a menudo más de 2 semanas
+    resumen: Azores al oeste y baja térmica sobre la meseta sur; vaguada en altura con flujo del suroeste; tormentas de tarde y episodios de calor.
+
+  - numero: 6
+    codigo: IMi
+    nombre: Depresión del golfo de Vizcaya
+    alias: [depresión del gofo de vizcaya]
+    fecha_ejemplo: 1973-12-20
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [12, 1, 2, 3]
+    meses_raros: [6, 7, 8, 9]
+    estacion: Invierno y principio de la primavera; poco frecuente
+    duracion: 3-6 días
+    resumen: Borrasca atlántica profunda al norte o noroeste de la Península (sur de 50°N) con meandro norte-sur hacia 10°W en altura; suroeste húmedo y luego frente frío.
+
+  - numero: 7
+    codigo: IM
+    nombre: Depresión británica
+    alias: []
+    fecha_ejemplo: 1967-05-05
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [4, 5]
+    meses_raros: [6, 7, 8]
+    estacion: Cualquier época salvo verano; relativamente frecuente solo en abril y mayo
+    duracion: 3-5 días
+    resumen: Como el tipo 6 con la borrasca más al norte (islas Británicas); a veces baja secundaria en el Mediterráneo occidental.
+
+  - numero: 8
+    codigo: IMe
+    nombre: Anticiclón atlántico y depresión térmica peninsular
+    alias: []
+    fecha_ejemplo: 1977-08-03
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [7, 8, 9]
+    meses_raros: [11, 12, 1, 2, 3, 4, 5]
+    estacion: Prácticamente limitado a julio-septiembre
+    duracion: Pocas veces más de 5 días
+    resumen: Como el tipo 5 pero con flujo del norte de latitudes más altas y vaguada más profunda (a veces bajas frías); inestable y sin calor.
+
+  - numero: 9
+    codigo: IMe
+    nombre: Altas presiones sobre el Atlántico y Europa
+    alias: [altas presiones en el atlántico y europa, altas presiones en el atlántico y en europa, altas presiones sobre atlántico y europa]
+    fecha_ejemplo: 1979-07-28
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [7, 8]
+    meses_raros: [11, 12, 1, 2, 3, 4]
+    estacion: De finales de mayo a principios de octubre; frecuente en julio y agosto
+    duracion: Alrededor de una semana
+    resumen: Azores retirado al oeste y altas extendidas por Europa; dorsal africana en altura sobre la Península; aire cálido estable y olas de calor.
+
+  - numero: 10
+    codigo: IM
+    nombre: Depresión del golfo de Génova
+    alias: []
+    fecha_ejemplo: 1973-04-10
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [10, 11, 12, 1, 2, 3, 4, 5]
+    meses_raros: [6, 7, 8]
+    estacion: Cualquier mes salvo verano (esporádico en agosto)
+    duracion: 3-5 días
+    resumen: Anticiclón atlántico estirado según los meridianos y fuerte flujo del norte; ciclogénesis en Génova o golfo de León; frío y seco salvo el norte.
+
+  - numero: 11
+    codigo: IMi
+    nombre: Anticiclón centroeuropeo
+    alias: []
+    fecha_ejemplo: 1975-02-27
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [12, 1, 2]
+    meses_raros: [6, 7, 8]
+    estacion: Poco frecuente y claramente invernal; rara vez en primavera u otoño
+    duracion: 3-5 días; hasta 10
+    resumen: Anticiclón potente sobre Europa y borrasca atlántica profunda; intenso flujo del sur, calor anómalo (Foehn cantábrico) y lluvia en el suroeste.
+
+  - numero: 12
+    codigo: ID
+    nombre: Depresión atlántico-ibérica
+    alias: [depresión atlántica ibérica]
+    fecha_ejemplo: 1977-11-28
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [9, 10, 11, 12, 1, 2, 3, 4, 5]
+    meses_raros: [6, 7, 8]
+    estacion: Cualquier mes salvo junio-agosto; no muy frecuente
+    duracion: 3-12 días
+    resumen: Vaguada hacia 20°W entre el anticiclón de Azores y otro europeo que se cierra en borrasca y DANA al oeste de la Península; temporales de lluvia.
+
+  - numero: 13
+    codigo: ID
+    nombre: Depresión del golfo de Cádiz
+    alias: [depresión en el golfo de cádiz]
+    fecha_ejemplo: 1972-09-26
+    hora_ejemplo_utc: 12
+    meses_frecuentes: [9, 10, 11, 12, 1, 2, 3, 4, 5, 6]
+    meses_raros: [7, 8]
+    estacion: Cualquier mes salvo julio y agosto
+    duracion: Rara vez más de 3 días en el golfo
+    resumen: Baja profundizada en el golfo de Cádiz, con DANA en altura; lluvias en el sur y la vertiente mediterránea.
+
+  - numero: 14
+    codigo: ID
+    nombre: Depresión balear
+    alias: []
+    fecha_ejemplo: 1974-02-18
+    hora_ejemplo_utc: 12
+    meses_frecuentes: [9, 10, 11]
+    meses_raros: []
+    estacion: Cualquier mes; en verano dura poco
+    duracion: 4-10 días
+    resumen: Borrasca mediterránea profunda entre Baleares y Cerdeña con depresión fría desprendida en altura; flujo del noreste; muy inestable en el Mediterráneo.
+
+  - numero: 15
+    codigo: IDi
+    nombre: Anticiclón ruso
+    alias: []
+    fecha_ejemplo: 1973-01-01
+    hora_ejemplo_utc: 12
+    meses_frecuentes: [11, 12, 1, 2, 3]
+    meses_raros: [4, 5, 6, 7, 8, 9, 10]
+    estacion: Claramente invernal; de noviembre a marzo
+    duracion: Hasta 10 días
+    resumen: Anticiclón frío sobre Rusia con dorsal hasta la Península y baja en el Mediterráneo bajo una depresión fría profunda; aire continental muy frío.
+
+  - numero: 16
+    codigo: IDi
+    nombre: Anticiclón británico-escandinavo
+    alias: [anticiclón británico escandinavo]
+    fecha_ejemplo: 1973-01-08
+    hora_ejemplo_utc: 12
+    meses_frecuentes: [11, 12, 1, 2, 3]
+    meses_raros: [5, 6, 7, 8, 9]
+    estacion: Semestre invernal, con preferencia de noviembre a marzo; poco frecuente
+    duracion: Hasta una semana
+    resumen: Anticiclón potente en superficie y altura sobre Gran Bretaña-Escandinavia y depresión fría en el Mediterráneo; vientos del este.
+
+  - numero: 17
+    codigo: IDi
+    nombre: Anticiclón atlántico-europeo
+    alias: []
+    fecha_ejemplo: 1975-12-05
+    hora_ejemplo_utc: 12
+    meses_frecuentes: [11, 12, 1, 2]
+    meses_raros: [5, 6, 7, 8, 9]
+    estacion: Prácticamente de noviembre a febrero
+    duracion: 3-10 días
+    resumen: DANA típica entre Canarias y la Península, más extensa en altura que en superficie, bajo un anticiclón atlántico-europeo; lluvias intensas en el sur y el este.
+
+  - numero: 18
+    codigo: ID
+    nombre: Vaguada ibero-africana
+    alias: []
+    fecha_ejemplo: 1973-11-09
+    hora_ejemplo_utc: 12
+    meses_frecuentes: [11, 12, 1, 2, 3, 6]
+    meses_raros: [4, 7, 8, 9]
+    estacion: Noviembre a marzo y junio; menos en abril y julio-septiembre
+    duracion: 3 a unos 25 días
+    resumen: Anticiclón atlántico-europeo como el tipo 17 pero con zonal restablecida en altura y vaguada meridiana en superficie llegada de África.
+
+  - numero: 19
+    codigo: IIi
+    nombre: Depresión fría peninsular de invierno
+    alias: []
+    fecha_ejemplo: 1976-04-18
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [11, 12, 1, 2, 3, 4]
+    meses_raros: [6, 7, 8, 9]
+    estacion: Semestre invernal
+    duracion: Rara vez más de 5 días
+    resumen: Depresión fría desprendida y estacionada sobre la Península o cerca, con la zonal desplazada al norte; chubascos generales.
+
+  - numero: 20
+    codigo: IIe
+    nombre: Depresión fría peninsular de verano
+    alias: []
+    fecha_ejemplo: 1972-09-05
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [7, 8, 9]
+    meses_raros: [11, 12, 1, 2, 3, 4, 5]
+    estacion: Segunda mitad del verano; poco frecuente
+    duracion: Unos 3 días
+    resumen: Como el tipo 19 pero con zonal débil y muy al norte; DANA estival con tormentas generales y temperaturas bajo lo normal.
+
+  - numero: 21
+    codigo: II
+    nombre: Pantano barométrico
+    alias: []
+    fecha_ejemplo: 1976-08-26
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [6, 7, 8, 9]
+    meses_raros: []
+    estacion: Cualquier mes, con clara preferencia por el verano
+    duracion: 3-15 días
+    resumen: Sin gradiente bárico alrededor de la Península y calmas en altura; buen tiempo con tormentas ocasionales.
+
+  - numero: 22
+    codigo: IIIi
+    nombre: Intensa circulación zonal a bajas latitudes
+    alias: [intensa circulación zonal de bajas latitudes]
+    fecha_ejemplo: 1978-12-12
+    hora_ejemplo_utc: 0
+    meses_frecuentes: [12, 1, 2]
+    meses_raros: [6, 7, 8]
+    estacion: Poco frecuente; sobre todo de diciembre a febrero
+    duracion: Larga; hasta seis semanas con interrupciones
+    resumen: Oeste amplio e intenso entre 30° y 50°N en superficie y altura barriendo la Península; los periodos de lluvia general más largos.
+
+  - numero: 23
+    codigo: IIIi
+    nombre: Circulación ondulada a bajas latitudes
+    alias: [circulación ondulada en bajas latitudes]
+    fecha_ejemplo: 1974-05-03
+    hora_ejemplo_utc: 0   # el mapa de 500 hPa de Font es de las 12 TMG; el de superficie y los de ERA40, de las 00
+    meses_frecuentes: [11, 12, 1, 2, 3]
+    meses_raros: [5, 6, 7, 8, 9]
+    estacion: Invernal; no se presenta de junio a agosto y rara vez en mayo y septiembre
+    duracion: Varias semanas
+    resumen: Vórtice expandido y ondulado, anticiclón al sur de Azores y otro boreal; tren de borrascas hacia el sureste sobre la Península.
+
+# Nombres que aparecen en los informes y NO son patrones de Font (el extractor debe ignorarlos o desviarlos).
+canarias:   # clasificación propia de Canarias: no se usa
+  - tipo normal de alisio
+  - tipo normal del alisio
+  - tipo normal de los alisios
+  - alisio
+  - alisios
+  - borrasca atlántica
+  - tipo monzónico de invierno
+  - invasión de aire polar marítimo
+  - invasión de aire caliente sahariano
+  - invasión de aire cálido sahariano
+  - depresión fría en altura
+  - depresión tropical
+  - ondas en la corriente del este
+  - normal de alisio
+  - monzónico de invierno
+  - invasiones de aire polar marítimo
+  - una invasión de aire polar marítimo
+  - invasiones de aire caliente sahariano
+  - borrascas atlánticas
+  - borracas atlánticas
+
+regimenes:   # régimen euroatlántico (tarea auxiliar)
+  nao+: [nao+, nao +, nao positiva]
+  nao-: [nao-, nao -, nao negativa]
+  bloqueo_escandinavo: [bloqueo escandinavo, bloqueo]
+  dorsal_atlantica: [dorsal atlántica]
+  # también aparecen «indefinido», «indefinida», «transición» y «sin régimen»: se guardan como vacío

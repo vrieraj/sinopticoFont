@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+# Datos pesados: se regeneran con scripts
+datos/era5/
+datos/ecmwf/
+datos/cache/
+# PDF y figuras de terceros: se enlazan, no se suben
+*.pdf
+.ipynb_checkpoints/
