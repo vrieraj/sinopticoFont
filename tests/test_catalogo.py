@@ -1,6 +1,6 @@
 from datetime import date
 
-from patrones.catalogo import buscar, catalogo, es_canarias, normalizar, regimen
+from patrones.catalogo import buscar, catalogo, es_canarias, especial, normalizar, regimen
 
 
 def test_23_patrones():
@@ -34,3 +34,12 @@ def test_canarias_y_regimenes():
 
 def test_normalizar():
     assert normalizar("  Depresión  atlántico-ibérica ") == "depresion atlantico iberica"
+
+
+def test_especiales():
+    assert especial("indefinida") == especial("Sin régimen") == especial(" indefinido ") == "indefinido"
+    assert especial("transición") == "transicion"
+    assert especial("anticiclón peninsular") is None
+    assert buscar("indefinida") is None and regimen("sin régimen") is None
+    assert regimen("NAO –") == "nao-" and regimen("NAO+") == "nao+"
+    assert regimen("NAO") is None

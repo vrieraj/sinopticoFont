@@ -91,10 +91,24 @@ def es_canarias(nombre: str, ruta: Path = RUTA) -> bool:
     return normalizar(nombre) in {normalizar(n) for n in _yaml(ruta).get("canarias") or []}
 
 
+def especial(nombre: str, ruta: Path = RUTA) -> str | None:
+    """'indefinido' o 'transicion' si el nombre es una de esas situaciones; None si no."""
+    k = normalizar(nombre)
+    for clave, alias in (_yaml(ruta).get("especiales") or {}).items():
+        if k in {normalizar(a) for a in alias}:
+            return clave
+    return None
+
+
 def regimen(nombre: str, ruta: Path = RUTA) -> str | None:
-    """Clave del régimen euroatlántico (nao+, nao-, bloqueo_escandinavo, dorsal_atlantica) o None."""
-    k = normalizar(nombre).replace(" ", "")
+    """Clave del régimen euroatlántico (nao+, nao-, bloqueo_escandinavo, dorsal_atlantica) o None.
+    Las situaciones «indefinido» y «transición» se reconocen con especial()."""
+    def clave_regimen(t: str) -> str:   # conserva el signo de la NAO (normalizar quitaría el guion)
+        t = re.sub(r"[-‐–—−]", "-", t)
+        return normalizar(t.replace("-", " menos ").replace("+", " mas ")).replace(" ", "")
+
+    k = clave_regimen(nombre)
     for clave, alias in (_yaml(ruta).get("regimenes") or {}).items():
-        if k in {normalizar(a).replace(" ", "") for a in alias}:
+        if k in {clave_regimen(a) for a in alias}:
             return clave
     return None

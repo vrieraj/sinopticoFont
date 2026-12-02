@@ -323,9 +323,17 @@ canarias:   # clasificación propia de Canarias: no se usa
   - borrascas atlánticas
   - borracas atlánticas
 
+# Situaciones que no son un tipo concreto (valen para el patrón de Font y para el régimen):
+#   indefinido  clase propia: AEMET no asigna tipo («indefinida», «sin régimen»)
+#   transicion  cambio de un tipo a otro. Se etiqueta como transición CON su destino (columna patron_destino o
+#               regimen_destino de etiquetas.csv) cuando el informe dice a qué tipo cambia («transición que dio paso
+#               a…», o el tipo que sigue en la secuencia de la misma semana). Sin destino mencionado → indefinido.
+especiales:
+  indefinido: [indefinido, indefinida, situación indefinida, sin régimen, sin patrón]
+  transicion: [transición, situación de transición]
+
 regimenes:   # régimen euroatlántico (tarea auxiliar)
   nao+: [nao+, nao +, nao positiva]
-  nao-: [nao-, nao -, nao negativa]
+  nao-: [nao-, nao -, nao –, nao negativa]
   bloqueo_escandinavo: [bloqueo escandinavo, bloqueo]
   dorsal_atlantica: [dorsal atlántica]
-  # también aparecen «indefinido», «indefinida», «transición» y «sin régimen»: se guardan como vacío

@@ -6,7 +6,7 @@ Península y Baleares) con su **grado de confianza**, para anticipar **transicio
 una base de datos pública de etiquetas y pronósticos, una **GitHub Page** con el pronóstico sinóptico y voto del
 público, y un análisis **incendios ↔ patrones** en HTML tipo presentación.
 
-Idioma de trabajo, código (nombres) y documentación: **castellano**. Plan cerrado el 02/12/2026. **Hito 0 hecho el 02/12/2026** (pendiente de revisión del catálogo por el usuario y de crear el repo en GitHub).
+Idioma de trabajo, código (nombres) y documentación: **castellano**. Plan cerrado el 02/12/2026. **Hito 0 hecho el 02/12/2026** (repo privado: https://github.com/vrieraj/sinopticoFont; pendiente de que el usuario revise el catálogo).
 
 ## Decisiones del usuario (01-02/12/2026)
 
@@ -88,6 +88,16 @@ Idioma de trabajo, código (nombres) y documentación: **castellano**. Plan cerr
   13-18); está en `hora_ejemplo_utc`. Oria usa siempre 12 UTC: en el hito 2/3 comparar ambas opciones para los centroides.
 - Condiciones de uso de aemetblog/AEMET y de la NT-27 (figuras © EUSAL, no copiar): `docs/fuentes.md`.
 
+- **Decisiones sobre el catálogo (02/12/2026)**: horas de los ejemplos aceptadas (las «02 UTC» de la NT-27 = 12 UTC).
+  Canarias, aparte por ahora (no se usa). **Indefinido** es una clase propia, para el patrón y para el régimen
+  («indefinida», «sin régimen»). **Transición** = cambio hacia un tipo concreto: se etiqueta `transicion` con el tipo
+  destino (`patron_destino` / `regimen_destino`), sacado del informe («transición que dio paso a…» o el tipo
+  siguiente en la secuencia de la semana); si no se menciona el destino, es `indefinido`. Los informes usan ambas
+  palabras tanto en la secuencia de Font como en la de regímenes.
+- **Meses típicos** (`meses_frecuentes` / `meses_raros` del catálogo): sirven para **desempatar** cuando dos patrones
+  tienen probabilidad parecida (decisión del usuario). Implementarlo en la inferencia como regla de desempate (o como
+  un prior estacional suave, contrastado en validación).
+
 ## Modelo (explicado al usuario el 01/12/2026)
 
 1. **Entrada**: cada día es una «imagen» de 3 canales (MSLP, Z500, T850) de ~36 × 51 píxeles.
@@ -114,7 +124,9 @@ probabilidad y el top-3 importan más. Etiquetas débiles (días sin detalle que
 
 ## Base de datos pública
 
-- `datos/etiquetas.csv`: `fecha, patron, regimen, origen (aemet|experto|votos|font_nt27), peso, enlace, notas`.
+- `datos/etiquetas.csv`: `fecha, patron, patron_destino, regimen, regimen_destino, origen
+  (aemet|experto|votos|font_nt27), peso, enlace, notas`. `patron` = 1-23, `indefinido` o `transicion`; `regimen` =
+  nao+, nao-, bloqueo_escandinavo, dorsal_atlantica, `indefinido` o `transicion`.
   Prioridad: **AEMET** manda siempre (aunque llegue tarde) > **experto** (el usuario) > **votos**.
 - `datos/pronosticos/AAAA/AAAA-MM-DD.json`: lo pronosticado cada día (probabilidades por día de plazo), para medir la
   calidad por plazo cuando lleguen las etiquetas.
