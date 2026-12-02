@@ -243,7 +243,7 @@ patrones:
   - numero: 19
     codigo: IIi
     nombre: Depresión fría peninsular de invierno
-    alias: []
+    alias: [depresión peninsular fría de invierno]
     fecha_ejemplo: 1976-04-18
     hora_ejemplo_utc: 0
     meses_frecuentes: [11, 12, 1, 2, 3, 4]
@@ -255,7 +255,7 @@ patrones:
   - numero: 20
     codigo: IIe
     nombre: Depresión fría peninsular de verano
-    alias: []
+    alias: [depresión peninsular fría de verano]
     fecha_ejemplo: 1972-09-05
     hora_ejemplo_utc: 0
     meses_frecuentes: [7, 8, 9]
@@ -279,7 +279,7 @@ patrones:
   - numero: 22
     codigo: IIIi
     nombre: Intensa circulación zonal a bajas latitudes
-    alias: [intensa circulación zonal de bajas latitudes]
+    alias: [intensa circulación zonal de bajas latitudes, intensa circulación zonal en bajas latitudes]
     fecha_ejemplo: 1978-12-12
     hora_ejemplo_utc: 0
     meses_frecuentes: [12, 1, 2]
@@ -291,7 +291,7 @@ patrones:
   - numero: 23
     codigo: IIIi
     nombre: Circulación ondulada a bajas latitudes
-    alias: [circulación ondulada en bajas latitudes]
+    alias: [circulación ondulada en bajas latitudes, circulación ondulada de bajas latitudes]
     fecha_ejemplo: 1974-05-03
     hora_ejemplo_utc: 0   # el mapa de 500 hPa de Font es de las 12 TMG; el de superficie y los de ERA40, de las 00
     meses_frecuentes: [11, 12, 1, 2, 3]

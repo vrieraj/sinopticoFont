@@ -6,7 +6,9 @@ Península y Baleares) con su **grado de confianza**, para anticipar **transicio
 una base de datos pública de etiquetas y pronósticos, una **GitHub Page** con el pronóstico sinóptico y voto del
 público, y un análisis **incendios ↔ patrones** en HTML tipo presentación.
 
-Idioma de trabajo, código (nombres) y documentación: **castellano**. Plan cerrado el 02/12/2026. **Hito 0 hecho el 02/12/2026** (repo privado: https://github.com/vrieraj/sinopticoFont; pendiente de que el usuario revise el catálogo).
+Idioma de trabajo, código (nombres) y documentación: **castellano**. Plan cerrado el 02/12/2026. **Hito 0 hecho el 02/12/2026** (repo privado: https://github.com/vrieraj/sinopticoFont). **Hito 1 hecho el 02/12/2026**: `datos/etiquetas.csv`
+(1.447 días 2020-2026; `python -m patrones.etiquetas [--refrescar] [--muestra SEMILLA]`), aceptado tras una revisión
+independiente de una muestra (agente Sonnet: < 2,5 % de días mal; corregido). **Hito 2 en curso.**
 
 ## Decisiones del usuario (01-02/12/2026)
 
@@ -121,6 +123,26 @@ Idioma de trabajo, código (nombres) y documentación: **castellano**. Plan cerr
 **Validación**: por bloques de tiempo (dejar fuera un año entero; nunca mezclar días al azar: días seguidos se
 parecen). Métricas: acierto top-1 y top-3, F1 macro, Brier y calibración. Objetivo realista: top-1 del 60-70 %; la
 probabilidad y el top-3 importan más. Etiquetas débiles (días sin detalle que heredan el patrón semanal) con peso menor.
+
+## Extractor de etiquetas (hito 1, 02/12/2026)
+
+- `patrones/informes.py` descarga los informes (API de WordPress, caché en `datos/cache/aemetblog/`); `patrones/etiquetas.py`
+  aísla la secuencia de Font («marco sinóptico… Península y Baleares») y la del régimen, busca los tipos por nombre (no
+  por número: AEMET a veces se equivoca de número) y reparte los días probando varias lecturas (días detrás del tipo,
+  delante, por frases, por cercanía) hasta cubrir la semana sin contradicciones.
+- Lo que no resuelve va a `config/correcciones_etiquetas.yaml` (7 valores por semana, leídos del texto, con nota).
+  Etiquetas `aemet` = solo lo que AEMET nombra; nunca interpretar la situación del día. Si el informe no nombra un día,
+  se queda sin etiqueta (muchos dicen «de lunes a sábado»); solo se prolonga si el texto lo dice.
+- Control independiente: el pie de figura («ejemplo del patrón número N… de nombre “…”») debe estar en la secuencia
+  extraída. 2 discrepancias, ambas incoherencias del propio AEMET (manda el texto; se anota en `notas`).
+- Revisión independiente (agente Sonnet, 02/12/2026, muestra de 25 semanas): 2,3 % de días mal en Font y 1,7 % en
+  régimen, por la lectura «por cercanía». Orden de lecturas: frase > delante > cercanía > detrás. Las semanas en que
+  varias lecturas encajan pero discrepan (31) se revisaron a mano; quedan anotadas en `notas` («varias lecturas»).
+- 2018-2020 apenas traen Font (15 informes aprovechables, a mano); 2021 no tiene informes. Un título de AEMET trae mal
+  el año (2018 → 2020): campo `lunes` en las correcciones.
+- Informes nuevos (hito 7): Groq como segundo lector de la secuencia (tabla L-D) cuando el extractor no resuelve
+  la semana **o** marca «varias lecturas». Si Groq y el extractor coinciden, se acepta; si no, queda pendiente de
+  revisión del usuario (corrección en el YAML). Groq no decide solo: también se equivoca.
 
 ## Base de datos pública
 

@@ -1,0 +1,205 @@
+# Correcciones a mano de la extracción de etiquetas (informes que el extractor automático no resuelve).
+#
+# Clave: lunes de la semana del informe. Para cada secuencia («font» y/o «regimen»), 7 valores de lunes a domingo:
+#   1-23 · nao+ · nao- · bloqueo_escandinavo · dorsal_atlantica · indefinido
+#   t>X  transición hacia X (X = tipo destino)
+#   ""   el informe no da tipo para ese día (no se etiqueta)
+# Opcionales: «peso», «peso_font», «peso_regimen» (sustituyen al peso de esas filas; 0,5 si el informe solo dice
+# «a principios / a finales de semana»); «nota», «nota_font», «nota_regimen»; «lunes» si el título del informe trae
+# mal la fecha (la clave es entonces la fecha del título).
+# Leídas del texto del informe el 02/12/2026 (revisión de Claude; pendiente de muestreo por el experto).
+
+# ---------------------------------------------------------------- 2018-2020 (redacción libre, pocos con Font)
+2018-02-24:
+  lunes: 2020-02-24
+  nota: "el título dice 2018, pero es 2020 (sábado 29 de febrero, borrascas Jorge y León)"
+  regimen: [nao+, nao+, indefinido, indefinido, nao+, nao+, nao-]
+  font: [18, 18, 2, 2, 4, 7, 7]
+  nota_font: "«a principios de la semana, vaguada íbero-africana»; luego días explícitos"
+2020-02-17:
+  regimen: [nao+, nao+, nao+, nao+, nao+, nao+, nao+]
+  font: [3, 3, 18, 18, 18, 18, 18]
+2020-03-02:
+  regimen: [nao-, nao-, nao+, nao+, indefinido, indefinido, nao+]
+  font: [2, 2, 2, 2, 2, 18, 18]
+2020-03-09:
+  regimen: [nao+, nao+, nao+, nao+, nao+, nao+, nao+]
+  peso_regimen: 0.5
+  nota: "régimen «dominante» de la semana, sin detalle; «no ha habido una situación sinóptica predominante»"
+2020-03-16:
+  regimen: [nao+, nao+, nao+, nao+, t>bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo]
+  font: ["", 13, 13, 12, 12, 12, ""]
+2020-03-23:
+  regimen: [bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, dorsal_atlantica]
+  font: [17, 17, "", "", "", 16, 16]
+  peso_font: 0.5
+  nota_font: "«entre el 17 a principios de semana y el 16 a finales»"
+2020-03-30:
+  regimen: [dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica]
+  font: [17, 17, "", "", "", 11, 11]
+  peso_font: 0.5
+  nota_font: "«entre el 17 a principios de semana y el 11 a finales»"
+2020-04-06:
+  regimen: [indefinido, indefinido, indefinido, indefinido, indefinido, indefinido, indefinido]
+  peso_regimen: 0.5
+  font: [11, 11, 11, indefinido, indefinido, indefinido, 12]
+2020-04-20:
+  regimen: [bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica]
+  font: [12, 12, 12, "", 13, 13, 13]
+  peso_font: 0.5
+  nota_font: "«el 12 los primeros días y el 13, no muy marcado, la segunda mitad»"
+2020-04-27:
+  regimen: ["", "", "", "", "", "", ""]
+  font: [2, 2, "", "", 9, 9, 9]
+  peso_font: 0.5
+  nota_font: "«el 2 a principios de semana y el 9 la segunda mitad»; régimen sin días («entre NAO- y NAO+»)"
+2020-05-04:
+  regimen: [dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica]
+  font: [indefinido, indefinido, indefinido, 12, 12, 12, 12]
+2020-05-11:
+  regimen: [dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica]
+  font: [12, 12, 12, 12, 13, 13, 13]
+2020-05-18:
+  regimen: [dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, indefinido, indefinido, nao+, nao+]
+  font: [t>9, 9, 9, 9, 9, 9, 9]
+2019-12-02:
+  font: ["", "", "", "", "", "", ""]
+  nota_font: "no da tipos de Font (solo describe la situación de cada día)"
+2020-05-25:
+  regimen: [bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo]
+  peso_regimen: 0.5
+  nota: "régimen «dominante» de la semana, sin detalle"
+
+# ---------------------------------------------------------------- 2022-2026
+2022-07-11:
+  regimen: [bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, indefinido, dorsal_atlantica, dorsal_atlantica, indefinido]
+2022-08-08:
+  font: [5, 5, 5, 5, 5, 8, 8]
+  nota: "nombres sin comillas"
+2022-10-03:
+  regimen: [indefinido, nao+, nao+, nao+, nao+, nao+, nao+]
+2022-10-31:
+  regimen: [bloqueo_escandinavo, indefinido, nao+, nao+, indefinido, bloqueo_escandinavo, nao+]
+  nota: "el informe dice «el lunes y viernes no hubo un patrón claro» tras dar bloqueo el lunes y no nombra el martes; se toma martes (no lunes) como indefinido"
+2022-11-14:
+  regimen: [bloqueo_escandinavo, bloqueo_escandinavo, nao+, nao+, nao+, indefinido, indefinido]
+  nota_regimen: "«bloqueo que se mantuvo hasta el martes… NAO+ entre el miércoles y viernes… sin un régimen definido el fin de semana»"
+  font: [23, 23, 22, 22, 22, 23, 23]
+  nota_font: "«el primero dominó los dos primeros y dos últimos días; el segundo de miércoles a viernes»"
+2022-12-12:
+  font: [22, 22, 22, 22, 22, 11, 11]
+  regimen: [nao-, nao-, nao-, nao-, nao-, nao+, nao+]
+  nota_regimen: "«NAO- que se mantuvo hasta el viernes. El fin de semana… NAO+»"
+2022-12-19:
+  font: [11, 4, 4, 4, 4, indefinido, indefinido]
+  nota_font: "«el fin de semana… quedando un patrón sinóptico de transición indefinido»"
+2023-01-09:
+  regimen: [indefinido, nao+, nao+, nao+, nao+, nao+, nao+]
+2023-01-16:
+  regimen: [nao-, nao-, indefinido, nao-, nao-, bloqueo_escandinavo, bloqueo_escandinavo]
+2023-03-06:
+  regimen: [dorsal_atlantica, indefinido, nao-, nao-, indefinido, nao+, indefinido]
+2023-03-13:
+  regimen: [nao+, nao+, indefinido, nao+, indefinido, indefinido, bloqueo_escandinavo]
+2023-03-27:
+  regimen: [dorsal_atlantica, dorsal_atlantica, nao+, nao+, indefinido, nao-, bloqueo_escandinavo]
+2023-04-10:
+  font: [3, 3, 1, 1, 1, t>16, 16]
+  nota_font: "«el sábado… situación transitoria que se afianzó el domingo» en el 16"
+2023-04-24:
+  regimen: [indefinido, nao+, nao+, nao+, nao+, nao+, nao+]
+2023-05-01:
+  regimen: [dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, indefinido, nao-, nao-, bloqueo_escandinavo]
+2023-05-22:
+  font: [13, 13, 13, 17, 17, 17, 17]
+  nota: "«de lunes a miércoles dominó el 13; cambió el miércoles al 17»; el miércoles se deja en el 13"
+2023-09-04:
+  regimen: [bloqueo_escandinavo, indefinido, indefinido, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo]
+  nota_regimen: "«indefinida de martes a miércoles, volviendo otra vez el jueves al bloqueo escandinavo, que se mantuvo el resto de la semana»"
+  font: [20, 11, 11, 12, 12, 12, 12]
+  nota_font: "«el martes se impuso un patrón transitorio similar al 11»; el miércoles no se nombra y se le da el 11"
+2023-09-11:
+  font: ["", 8, 8, 8, 8, "", ""]
+  nota: "el lunes no se nombra; el fin de semana se describe como «borrasca atlántica» (no es un tipo de Font)"
+  regimen: [bloqueo_escandinavo, indefinido, indefinido, indefinido, nao+, bloqueo_escandinavo, bloqueo_escandinavo]
+2023-09-18:
+  font: [12, t>7, 7, 7, 7, t>9, 9]
+2023-10-30:
+  regimen: [nao-, nao-, nao-, nao-, nao-, nao-, nao-]
+2023-12-04:
+  font: [7, 23, 23, 23, 23, 4, 4]
+  regimen: [nao-, nao-, nao-, nao+, nao+, nao+, nao+]
+  nota_regimen: "«entre el lunes y miércoles NAO-; la segunda parte de la semana, la fase contraria»"
+2023-12-11:
+  font: [t>7, 7, 7, t>16, 16, 16, 16]
+  nota: "«empezó con la retirada del anticiclón peninsular… transitando el jueves hacia el 16»"
+  regimen: [nao+, nao+, nao-, nao+, nao+, bloqueo_escandinavo, indefinido]
+2024-01-08:
+  regimen: [bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica]
+2024-01-22:
+  font: [4, 4, 4, 4, 4, 11, 11]
+2024-01-29:
+  font: [11, 11, t>4, 4, 4, 4, 4]
+  nota: "el miércoles no se nombra (cambio al 4 el jueves)"
+  regimen: [indefinido, indefinido, indefinido, indefinido, indefinido, nao+, nao+]
+  peso_regimen: 0.5
+  nota_regimen: "«muy indefinido gran parte de la semana; hacia el final, NAO+»: reparto aproximado, peso bajo"
+2024-02-19:
+  font: [4, 4, t>7, 7, 7, 23, 23]
+2024-02-26:
+  font: [10, 10, 10, 7, 7, 7, 7]
+2024-04-01:
+  font: [6, 1, 1, 11, 11, 11, 7]
+2024-04-08:
+  font: [7, 16, 16, 16, 16, 9, 9]
+  nota_font: "«el martes el patrón cambió al anticiclón británico-escandinavo, que se impuso entre el miércoles y viernes»"
+  regimen: [nao+, nao+, indefinido, indefinido, indefinido, indefinido, nao+]
+  nota_regimen: "«indefinido casi toda la semana salvo los dos primeros días y el último, con la fase positiva de la NAO»"
+2024-04-15:
+  regimen: [nao+, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, dorsal_atlantica, bloqueo_escandinavo]
+2024-04-29:
+  font: [t>23, 23, 23, 23, 1, 1, indefinido]
+  nota_font: "«situación transitoria el lunes, hacia la circulación ondulada…»; «finalizó con una nueva situación de transición» sin destino"
+  regimen: [indefinido, indefinido, indefinido, bloqueo_escandinavo, bloqueo_escandinavo, indefinido, nao-]
+2024-05-06:
+  regimen: [nao-, dorsal_atlantica, indefinido, indefinido, indefinido, bloqueo_escandinavo, bloqueo_escandinavo]
+2024-06-03:
+  font: ["", 21, 21, t>20, 20, 20, 20]
+  nota: "«comenzó dominando, martes y miércoles, el 21; el jueves transicionó hacia el 20»; el lunes no se nombra"
+2024-06-24:
+  regimen: [bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, indefinido, bloqueo_escandinavo]
+2024-07-29:
+  regimen: [bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, indefinido, indefinido, nao-, indefinido]
+2025-09-29:
+  font: [12, t>9, 9, 9, 9, t>10, 10]
+  nota: "la segunda transición no lleva día; se supone de un día (sábado)"
+2025-11-24:
+  regimen: [nao-, dorsal_atlantica, dorsal_atlantica, nao+, nao+, nao+, nao+]
+2022-09-26:
+  font: [8, 2, 2, 2, 2, indefinido, indefinido]
+  nota_font: "«el fin de semana… situación transitoria poco definida en la clasificación de Font»"
+2024-03-11:
+  font: [4, 4, indefinido, indefinido, 4, 4, 4]
+  nota_font: "«se mantuvo lunes y martes; se desfiguró el miércoles y jueves, recuperándose el viernes»"
+2024-07-08:
+  font: [2, 2, 9, 9, 2, 2, 2]
+  nota_font: "«casi toda la semana el 2, interrumpido transitoriamente el miércoles y el jueves por el 9»"
+2024-09-02:
+  regimen: [bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo, indefinido, indefinido, bloqueo_escandinavo, bloqueo_escandinavo]
+2025-05-12:
+  regimen: [bloqueo_escandinavo, bloqueo_escandinavo, indefinido, indefinido, bloqueo_escandinavo, bloqueo_escandinavo, bloqueo_escandinavo]
+2025-01-27:
+  font: [22, 22, 6, 6, t>1, "", 1]
+  nota_font: "el informe no nombra el sábado"
+2022-08-29:
+  font: [5, 21, 21, 21, t>7, 7, 7]
+  nota_font: "errata en el informe: «D epresión británica»"
+2022-10-10:
+  font: [23, 23, 23, 18, 18, t>6, 6]
+  nota_font: "«vaguada ibero-africana… transitando el sábado hacia la depresión del golfo de Vizcaya, que se estableció el domingo»"
+2023-01-02:
+  font: [7, 4, 4, 4, 4, 7, 7]
+  nota_font: "«el fin de se[mana] volvió al mismo patrón con el que se había iniciado la semana»"
+2024-02-05:
+  regimen: [nao+, nao+, nao+, nao-, nao-, nao-, nao-]
+  nota_regimen: "«NAO- el jueves, que se mantuvo hasta el domingo»"
