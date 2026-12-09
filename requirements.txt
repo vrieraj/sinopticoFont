@@ -3,10 +3,15 @@ numpy
 xarray
 zarr
 gcsfs
+requests
+cdsapi
+netCDF4
 ecmwf-opendata
 eccodes
 cfgrib
 scikit-learn
 httpx
 pyyaml
+matplotlib
+cartopy
 pytest

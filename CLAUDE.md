@@ -8,7 +8,10 @@ público, y un análisis **incendios ↔ patrones** en HTML tipo presentación.
 
 Idioma de trabajo, código (nombres) y documentación: **castellano**. Plan cerrado el 02/12/2026. **Hito 0 hecho el 02/12/2026** (repo privado: https://github.com/vrieraj/sinopticoFont). **Hito 1 hecho el 02/12/2026**: `datos/etiquetas.csv`
 (1.447 días 2020-2026; `python -m patrones.etiquetas [--refrescar] [--muestra SEMILLA]`), aceptado tras una revisión
-independiente de una muestra (agente Sonnet: < 2,5 % de días mal; corregido). **Hito 2 en curso.**
+independiente de una muestra (agente Sonnet: < 2,5 % de días mal; corregido). **Hito 2: mapas de control aceptados el 09/12/2026** (revisión independiente, agente Sonnet: 23/23 fechas y
+horas correctas, 18 concordancias buenas y 5 aceptables, solo diferencias de intensidad ERA40/ERA5); falta terminar
+la descarga 1940-hoy y generar climatología y anomalías (`patrones.campos.main()`). Los mapas son solo de consulta:
+lo que importa es entrenar con patrones parecidos.
 
 ## Decisiones del usuario (01-02/12/2026)
 
@@ -74,8 +77,18 @@ independiente de una muestra (agente Sonnet: < 2,5 % de días mal; corregido). *
 
 ## Datos
 
-- **Entrenamiento**: ERA5 diario a las **12 UTC** (como Oria), 1940-hoy. Fuente preferida: ARCO-ERA5 público de Google
-  (Zarr en `gs://gcp-public-data-arco-era5`, sin clave; se lee solo el recorte). Alternativa: CDS (Copernicus).
+- **Entrenamiento**: ERA5 diario a las **12 UTC** (como Oria), 1940-hoy, del **CDS de Copernicus** (`patrones/era5.py`,
+  clave `CDS_API_KEY` en `.env`; recorte en el servidor, ~75 MB por año a 0,25°). ARCO-ERA5 de Google se descartó: sus
+  bloques son globales (~170 MB por día para sacar un recorte de unos KB). El CDS rechaza peticiones si hay
+  demasiadas en cola por conjunto (en niveles de presión, solo 1): una cola en serie por conjunto; las peticiones en
+  curso se anotan en `datos/era5/trabajos.json` para retomarlas. El CDS está saturado (días de espera); sus resultados
+  caducan a los pocos días (404 → se reenvía: no suspender el portátil mucho tiempo); si MARS falla o la petición es
+  demasiado grande, el bloque se parte. Los 46 instantes de Font (23 días × 00/12 UTC) se sacaron de ARCO-ERA5
+  (`font_desde_arco`, almacén de 6 h y 13 niveles; coincide con el CDS a < 0,02 m en Z500). Procesado en
+  `patrones/campos.py` (media ponderada 5 × 5 a 1°, climatología, anomalías) y mapas de control en
+  `patrones/mapas.py` (`docs/control_era5/`). La errata «02 UTC» de la NT-27 (tipos 4, 5, 13-18) es 12 UTC: lo
+  confirma el pie de Font («12 TMG»). El dominio de la NT-27 es algo mayor al N y al E: el anticiclón ruso del
+  tipo 15 queda casi fuera del nuestro (vigilarlo en el hito 3).
 - **Inferencia**: ECMWF open data (paquete `ecmwf-opendata`), HRES y **ENS (51 miembros)** a 0,25°, hasta 15 días,
   parámetros `msl`, `gh` (500 hPa) y `t` (850 hPa). CC BY 4.0. Solo guarda unos días hacia atrás: **archivar desde
   el principio** las salidas reducidas (recorte a 1°) para poder medir la calidad del pronóstico.
