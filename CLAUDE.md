@@ -10,8 +10,9 @@ Idioma de trabajo, código (nombres) y documentación: **castellano**. Plan cerr
 (1.447 días 2020-2026; `python -m patrones.etiquetas [--refrescar] [--muestra SEMILLA]`), aceptado tras una revisión
 independiente de una muestra (agente Sonnet: < 2,5 % de días mal; corregido). **Hito 2: mapas de control aceptados el 09/12/2026** (revisión independiente, agente Sonnet: 23/23 fechas y
 horas correctas, 18 concordancias buenas y 5 aceptables, solo diferencias de intensidad ERA40/ERA5); falta terminar
-la descarga 1940-hoy y generar climatología y anomalías (`patrones.campos.main()`). Los mapas son solo de consulta:
-lo que importa es entrenar con patrones parecidos.
+la descarga de 1940-1966 y 2026 (Z500, T850) y regenerar. Cubo 1967-2025 hecho el 11/12/2026 (`patrones.campos.main()`,
+~9 min, pico de 2 GB: sin dask, se lee de cada fichero solo lo necesario; nada de aritmética sobre variables
+perezosas). Los mapas son solo de consulta: lo que importa es entrenar con patrones parecidos.
 
 ## Decisiones del usuario (01-02/12/2026)
 

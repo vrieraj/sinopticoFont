@@ -164,7 +164,7 @@ def _bajar_resultado(job: str, destino: Path) -> None:
     r.raise_for_status()
     href = r.json()["asset"]["value"]["href"]
     tmp = destino.with_suffix(".part")
-    with requests.get(href, stream=True, timeout=600) as d:
+    with requests.get(href, stream=True, timeout=(30, 120)) as d:
         d.raise_for_status()
         with open(tmp, "wb") as f:
             for trozo in d.iter_content(1 << 20):
@@ -219,8 +219,10 @@ def descargar(b: Bloque, tipo: str, log=print) -> Path:
             try:
                 _bajar_resultado(job, destino)
             except requests.RequestException as e:
-                if not _caducada(e):
-                    raise
+                if not _caducada(e):        # corte de red (p. ej. el portátil se suspendió a medias): se reintenta
+                    log(f"{clave}: descarga interrumpida ({str(e)[:120]}); se reintenta")
+                    time.sleep(ESPERA)
+                    continue
                 log(f"{clave}: el resultado caducó antes de bajarlo; se reenvía")
                 _anotar(clave, None)
                 job, anterior = None, None

@@ -58,45 +58,58 @@ def ficheros(variable: str) -> list[Path]:
 
 
 def _abrir(ruta_nc: Path, variable: str) -> xr.DataArray:
-    """La variable de un fichero descargado, en unidades finales, dims (valid_time, latitude, longitude), perezosa."""
-    _, nombre, nivel, conv = FUENTES[variable]
+    """La variable de un fichero descargado, en unidades del fichero, dims (valid_time, latitude, longitude), perezosa
+    (sin dask, cualquier operación aritmética la cargaría entera: la conversión de unidades se hace en `leer`)."""
+    _, nombre, nivel, _ = FUENTES[variable]
     ds = xr.open_dataset(ruta_nc)
     da = ds[nombre]
     if nivel is not None and "pressure_level" in da.dims:
         da = da.sel(pressure_level=nivel)
     da = da.drop_vars([c for c in da.coords if c not in ("valid_time", "latitude", "longitude")])
     _comprobar_rejilla(da)
-    return conv(da.transpose("valid_time", "latitude", "longitude"))
+    return da.transpose("valid_time", "latitude", "longitude")
 
 
-def serie(variable: str, hora: int | None = 12) -> xr.DataArray:
-    """Todos los instantes descargados de una variable (a 0,25°), sin duplicados y ordenados; hora=None, todas."""
-    partes = []
+def instantes(variable: str, hora: int | None = 12) -> dict[np.datetime64, tuple[xr.DataArray, int]]:
+    """Instante → (variable abierta de forma perezosa, posición en su fichero), sin cargar datos. hora=None, todas.
+    Si un instante está en varios ficheros, vale el primero (orden alfabético)."""
+    indice: dict[np.datetime64, tuple[xr.DataArray, int]] = {}
     for f in ficheros(variable):
         da = _abrir(f, variable)
-        if hora is not None:
-            da = da.isel(valid_time=np.flatnonzero(da["valid_time"].dt.hour.values == hora))
-        partes.append(da)
-    if not partes:
+        t = da["valid_time"].values
+        for i in np.flatnonzero(np.ones(len(t), bool) if hora is None else da["valid_time"].dt.hour.values == hora):
+            indice.setdefault(t[i], (da, int(i)))
+    if not indice:
         raise FileNotFoundError(f"No hay ficheros descargados de {variable}")
-    da = xr.concat(partes, "valid_time") if len(partes) > 1 else partes[0]
-    _, unicos = np.unique(da["valid_time"].values, return_index=True)
-    return da.isel(valid_time=np.sort(unicos)).sortby("valid_time")
+    return indice
+
+
+def leer(variable: str, indice: dict, tiempos) -> np.ndarray:
+    """(tiempo, lat, lon) a 0,25°, en unidades finales, para esos instantes; lee de cada fichero solo lo necesario."""
+    grupos: dict[int, tuple[xr.DataArray, list[int], list[int]]] = {}
+    for k, t in enumerate(tiempos):
+        da, i = indice[t]
+        _, pos, dst = grupos.setdefault(id(da), (da, [], []))
+        pos.append(i)
+        dst.append(k)
+    da0 = next(iter(grupos.values()))[0]
+    out = np.empty((len(tiempos), da0.sizes["latitude"], da0.sizes["longitude"]), "float64")
+    for da, pos, dst in grupos.values():
+        orden = np.argsort(pos)
+        out[np.asarray(dst)[orden]] = da.isel(valid_time=np.asarray(pos)[orden]).values
+    return FUENTES[variable][3](out)
 
 
 def construir_brutos() -> xr.Dataset:
     """Cubo diario a 1° (12 UTC) con los días que tengan las tres variables. Se procesa por años (memoria)."""
-    series = {v: serie(v) for v in VARIABLES}
-    comunes = series["msl"]["valid_time"].values
-    for v in VARIABLES[1:]:
-        comunes = np.intersect1d(comunes, series[v]["valid_time"].values)
+    indices = {v: instantes(v) for v in VARIABLES}
+    comunes = np.array(sorted(set.intersection(*(set(i) for i in indices.values()))))
     anos = np.unique(comunes.astype("datetime64[Y]"))
     datos = {v: [] for v in VARIABLES}
     for a in anos:
         t = comunes[comunes.astype("datetime64[Y]") == a]
         for v in VARIABLES:
-            x = series[v].sel(valid_time=t).values.astype("float64")
-            datos[v].append(a_1grado(x).astype("float32"))
+            datos[v].append(a_1grado(leer(v, indices[v], t)).astype("float32"))
     fechas = comunes.astype("datetime64[D]").astype("datetime64[ns]")
     ds = xr.Dataset({v: (("fecha", "lat", "lon"), np.concatenate(datos[v]), {"units": UNIDADES[v]})
                      for v in VARIABLES}, coords={"fecha": fechas, **_coords_1grado()})
@@ -151,23 +164,22 @@ def ejemplos_font(resolucion: str = "1grado") -> xr.Dataset:
     from patrones.catalogo import catalogo
     cat = catalogo()
     nums = sorted(cat)
-    instantes = {(n, h): np.datetime64(f"{cat[n].fecha_ejemplo.isoformat()}T{h:02d}:00", "ns") for n in nums
-                 for h in (0, 12)}
-    out = {}
+    instantes_font = {(n, h): np.datetime64(f"{cat[n].fecha_ejemplo.isoformat()}T{h:02d}:00", "ns")
+                      for n in nums for h in (0, 12)}
+    out, coords = {}, _coords_1grado()
     for v in VARIABLES:
-        s = serie(v, hora=None)
-        faltan = [k for k, t in instantes.items() if t not in set(s["valid_time"].values)]
+        idx = instantes(v, hora=None)
+        faltan = [k for k, t in instantes_font.items() if t not in idx]
         if faltan:
             raise FileNotFoundError(f"{v}: faltan {len(faltan)} instantes de Font, p. ej. {faltan[:3]}")
-        x = np.stack([[s.sel(valid_time=instantes[(n, h)]).values for h in (0, 12)] for n in nums])
+        x = leer(v, idx, [instantes_font[(n, h)] for n in nums for h in (0, 12)])
+        x = x.reshape(len(nums), 2, *x.shape[1:])
         if resolucion == "1grado":
-            x = a_1grado(x.astype("float64")).astype("float32")
-        out[v] = (("patron", "hora", "lat", "lon"), x, {"units": UNIDADES[v]})
-    if resolucion == "1grado":
-        coords = _coords_1grado()
-    else:
-        ref = serie("msl", hora=None)
-        coords = {"lat": ref["latitude"].values, "lon": ref["longitude"].values}
+            x = a_1grado(x)
+        else:
+            da = next(iter(idx.values()))[0]
+            coords = {"lat": da["latitude"].values, "lon": da["longitude"].values}
+        out[v] = (("patron", "hora", "lat", "lon"), x.astype("float32"), {"units": UNIDADES[v]})
     return xr.Dataset(out, coords={"patron": nums, "hora": [0, 12], **coords})
 
 
