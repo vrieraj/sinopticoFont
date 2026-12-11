@@ -29,6 +29,12 @@ y la jerarquía, prototipos, mapas de atención para comprobar qué mira; **3)**
 de transiciones de AEMET sobre las probabilidades diarias; **4)** calibración (T, fiabilidad). Métrica añadida:
 acierto de familia. HDBSCAN se descartó para clasificar (no fija el número de grupos y agrupa por estación/intensidad,
 no por la configuración de Font); el clustering sirve para descubrir familias.
+Resultados (11/12/2026): **fase 1** (`patrones/familias.py`, `config/familias.yaml`, `docs/familias.md`): jerárquico
+top-1 33,6-33,8 % (plano 30,8 %), Brier 0,806; familia ~70 %; la estación no aporta con campos brutos (ya la llevan) y
+el prior estacional empeora. **Fase 3** (`patrones/persistencia.py`, `docs/persistencia.md`): el HMM deja la secuencia
+tan estable como la de AEMET (cambios 47 % → 16 %, AEMET 18 %) pero no mejora el acierto (top-1 34,2 %, top-3 61,8 %)
+y empeora Brier y F1 macro: los errores no son saltos sueltos sino rachas enteras mal vistas → el problema está en
+cómo se «lee» el mapa (justifica la CNN, fase 2). El HMM queda para dar secuencias limpias en el pronóstico.
 
 ## Decisiones del usuario (01-02/12/2026)
 
