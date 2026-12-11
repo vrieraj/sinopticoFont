@@ -13,6 +13,22 @@ horas correctas, 18 concordancias buenas y 5 aceptables, solo diferencias de int
 la descarga de 1940-1966 y 2026 (Z500, T850) y regenerar. Cubo 1967-2025 hecho el 11/12/2026 (`patrones.campos.main()`,
 ~9 min, pico de 2 GB: sin dask, se lee de cada fichero solo lo necesario; nada de aritmética sobre variables
 perezosas). Los mapas son solo de consulta: lo que importa es entrenar con patrones parecidos.
+**Hito 3 en curso (11/12/2026)**: `patrones/linea_base.py` → `docs/linea_base.md` (~50 min, casi todo la logística).
+Con 1.151 días de AEMET (2020-2025), validación por años: Oria (centroides de Font) top-1 27 % / top-3 52 %; mejor (b),
+PCA 25 de brutos + logística o centroides de AEMET, top-1 31-33 % / top-3 60 %. **AEMET no etiqueta con el método de
+Oria** (hipótesis descartada): nuestra réplica de Oria da sus mismas frecuencias de 2001-2015 (5, 18, 9, 8, 1, 21), pero
+coincide con AEMET solo el 27 % de los días; AEMET cambia de patrón de un día a otro el 18 % de las veces, Oria el 43 %.
+Alineación comprobada (máximo con desfase 0). Promediar varios días de campos no mejora. Confusiones típicas: 5↔20,
+5↔8, 9↔5, 12↔6, 1↔2 (patrones vecinos). El objetivo de 60-70 % de top-1 no parece realista con estas etiquetas.
+**Plan de ataque (aceptado el 11/12/2026: «dividir el trabajo del predictor»)**, cada fase validada por años frente a la
+línea base y solo se queda lo que mejora: **1)** familias de patrones (5-6, definidas con confusiones + clustering
+jerárquico y **validadas por el usuario**) → clasificación en dos niveles (familia, luego patrón con un especialista
+por familia), y estación como día juliano en seno/coseno (rasgo de entrada o prior estacional); **2)** CNN que vea
+estructuras (anticiclón, baja, dorsal): preentrenamiento contrastivo con los ~21.500 días de ERA5 + ajuste con AEMET
+y la jerarquía, prototipos, mapas de atención para comprobar qué mira; **3)** persistencia: HMM/Viterbi con la matriz
+de transiciones de AEMET sobre las probabilidades diarias; **4)** calibración (T, fiabilidad). Métrica añadida:
+acierto de familia. HDBSCAN se descartó para clasificar (no fija el número de grupos y agrupa por estación/intensidad,
+no por la configuración de Font); el clustering sirve para descubrir familias.
 
 ## Decisiones del usuario (01-02/12/2026)
 
