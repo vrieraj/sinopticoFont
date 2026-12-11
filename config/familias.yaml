@@ -1,0 +1,21 @@
+# Familias de patrones de Font para clasificar en dos niveles (familia → patrón). Aceptadas por el usuario el
+# 11/12/2026. Origen: confusiones del hito 3 + distancia entre los centroides de AEMET (clustering jerárquico), con
+# retoques meteorológicos. Casos dudosos: 11 (los datos lo dejan solo), 14 y 19 (muy pocos días), 17 (se confunde con
+# el 13: su ejemplo tiene una baja en 33°N 15°O), 18 (AEMET lo confunde con el 3), 9 (también encajaría en D).
+
+familias:
+  A:
+    nombre: Verano y estancamiento
+    patrones: [5, 8, 9, 20, 21]
+  B:
+    nombre: Flujo atlántico
+    patrones: [1, 2, 6, 7, 22, 23]
+  C:
+    nombre: Anticiclón sobre la Península
+    patrones: [3, 4, 18]
+  D:
+    nombre: Altas al norte y nordeste (bloqueo)
+    patrones: [11, 14, 15, 16]
+  E:
+    nombre: Bajas al sur, suroeste o Mediterráneo
+    patrones: [10, 12, 13, 17, 19]
