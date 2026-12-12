@@ -54,6 +54,15 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
    solo los 527 correctos + el omitido → `config/etiquetas_resumenes.csv` (528 días, con cita literal), que
    `etiquetas.py` añade a los días sin informe operativo. `datos/etiquetas.csv`: 1.447 → 1.975 días (2020-2026).
    Resúmenes no publicados: 28/06-07/11/2021 (pausa real), parte de 2020-09, 2021-01 y 07-10/2022.
+   Con las 1.739 etiquetas útiles (en el cubo, patrón 1-23), validación por años: PCA + jerárquico 33,6 % top-1 /
+   65,2 % top-3 / F1 26,9 / Brier 0,810; CNN preentrenada + ajuste fino 35,8 / 63,0 / 30,4 / 0,820 (ahora el
+   preentrenamiento sí aporta: desde cero 33,4 %).
+2b. **Clasificador por elementos hecho** (`patrones/elementos.py`, `docs/elementos.md`): 120 rasgos por día (centros de
+   alta/baja por zonas con prominencia y posición —comprobados en los días de Font—, dorsal/vaguada, DANAs, flujo
+   geostrófico, valores peninsulares). Elementos + logística 35,7 / 66,3 / F1 30,2 / Brier 0,813; elementos + PCA +
+   gradient boosting 38,2 / 67,0 / 28,4 / 0,868 (el mejor top-1, pero probabilidades demasiado seguras: calibrar).
+   Rasgos más usados: dorsal/vaguada en Cádiz y norte de África, estación, baja en el norte de África, flujo.
+   Ojo con la memoria: elementos y CNN a la vez no caben (OOM con 16 GB).
 2. **Clasificador por elementos** (la idea del usuario: el predictor se fija en lo que destaca): detectar en cada mapa
    anticiclones, borrascas, dorsales, vaguadas y DANAs (posición, intensidad, extensión) → tabla de pocos rasgos con
    sentido → clasificador del patrón. Explicable («es un 4 porque hay un anticiclón sobre la Península»). Después,
