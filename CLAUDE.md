@@ -9,8 +9,8 @@ público, y un análisis **incendios ↔ patrones** en HTML tipo presentación.
 Idioma de trabajo, código (nombres) y documentación: **castellano**. Plan cerrado el 02/12/2026. **Hito 0 hecho el 02/12/2026** (repo privado: https://github.com/vrieraj/sinopticoFont). **Hito 1 hecho el 02/12/2026**: `datos/etiquetas.csv`
 (1.447 días 2020-2026; `python -m patrones.etiquetas [--refrescar] [--muestra SEMILLA]`), aceptado tras una revisión
 independiente de una muestra (agente Sonnet: < 2,5 % de días mal; corregido). **Hito 2: mapas de control aceptados el 09/12/2026** (revisión independiente, agente Sonnet: 23/23 fechas y
-horas correctas, 18 concordancias buenas y 5 aceptables, solo diferencias de intensidad ERA40/ERA5); falta terminar
-la descarga de 1940-1966 y 2026 (Z500, T850) y regenerar. Cubo 1967-2025 hecho el 11/12/2026 (`patrones.campos.main()`,
+horas correctas, 18 concordancias buenas y 5 aceptables, solo diferencias de intensidad ERA40/ERA5); **cerrado el
+12/12/2026**: descarga completa, cubo 1940-01-01 → 2026-12-04 (31.750 días, sin huecos). Cubo 1967-2025 hecho el 11/12/2026 (`patrones.campos.main()`,
 ~9 min, pico de 2 GB: sin dask, se lee de cada fichero solo lo necesario; nada de aritmética sobre variables
 perezosas). Los mapas son solo de consulta: lo que importa es entrenar con patrones parecidos.
 **Hito 3 en curso (11/12/2026)**: `patrones/linea_base.py` → `docs/linea_base.md` (~50 min, casi todo la logística).
