@@ -35,6 +35,11 @@ el prior estacional empeora. **Fase 3** (`patrones/persistencia.py`, `docs/persi
 tan estable como la de AEMET (cambios 47 % → 16 %, AEMET 18 %) pero no mejora el acierto (top-1 34,2 %, top-3 61,8 %)
 y empeora Brier y F1 macro: los errores no son saltos sueltos sino rachas enteras mal vistas → el problema está en
 cómo se «lee» el mapa (justifica la CNN, fase 2). El HMM queda para dar secuencias limpias en el pronóstico.
+**Fase 2** (12/12/2026, `patrones/cnn.py`, `docs/cnn.md`, torch CPU en `requirements-entrenar.txt`): CNN de 150 k
+parámetros, preentrenada de forma contrastiva 30 épocas (~1 h en CPU). No mejora a la PCA: congelada + jerárquico
+32,3 % top-1 / familia 63 %; con ajuste fino 33,1 %; desde cero 33,9 % (F1 macro 27,0 %, la mejor). El
+preentrenamiento no aporta (la pérdida baja enseguida a 0,11: la tarea era demasiado fácil). Todos los modelos se
+estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por la coherencia de las etiquetas.
 
 ## Decisiones del usuario (01-02/12/2026)
 

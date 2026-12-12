@@ -1,0 +1,4 @@
+# Solo para entrenar (hito 4) en el portátil; la inferencia no lo necesita.
+# Versión solo CPU: pip install --index-url https://download.pytorch.org/whl/cpu torch
+-r requirements.txt
+torch
