@@ -97,3 +97,12 @@ def test_dias_delante_tras_otra_secuencia():
          "“bloqueo escandinavo”")
     assert [e for e, _ in dias(f, "regimen")] == (["bloqueo_escandinavo", "nao+"] + ["indefinido"] * 3
                                                   + ["bloqueo_escandinavo"] * 2)
+
+
+def test_resumenes_tecnicos_validos():
+    """Las etiquetas de los resúmenes técnicos (2020-2022) cargan, son válidas y no repiten fechas."""
+    from patrones.etiquetas import resumenes
+    r = resumenes()
+    fechas = [x["fecha"] for x in r]
+    assert len(r) > 500 and len(set(fechas)) == len(fechas)
+    assert min(fechas) >= "2020-06-01" and max(fechas) <= "2022-12-31"

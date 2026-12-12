@@ -41,6 +41,30 @@ parámetros, preentrenada de forma contrastiva 30 épocas (~1 h en CPU). No mejo
 preentrenamiento no aporta (la pérdida baja enseguida a 0,11: la tarea era demasiado fácil). Todos los modelos se
 estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por la coherencia de las etiquetas.
 
+**Reorientación (12/12/2026, decisión del usuario)**:
+1. **Más etiquetas.** Búsqueda en aemetblog: ~85 «El tiempo de la semana… Resumen técnico» (06/2020-07/2022, cubren
+   2021, que no tenía nada) nombran tipos de Font por días con el mismo estilo que los informes operativos
+   (`datos/cache/aemetblog_font/semanales_extra.json`): adaptar el extractor (~450-550 días más). Además, el estudio
+   «2021-2023: Análisis de la sequía en Cataluña» (aemetblog, 10/08/2024) dice que el **ATAP de AEMET** tiene una
+   clasificación diaria de Font **manual, subjetiva pero experta** de series de días pasados: pedírsela a AEMET
+   (contacto del usuario). Los estudios históricos (riada de Polán 1926, etc.) no aportan etiquetas útiles.
+   **Hecho el 12/12/2026**: barrido independiente (agente Sonnet: 11 búsquedas, 656 entradas, ninguna otra serie con
+   Font por días) y lectura de 229 entradas → 567 días; verificados por un segundo agente contra el texto (0 tipos
+   equivocados, 7 sin base, 1 omitido, 33 dudosos por rellenar la semana o elegir en «mezclas»). Opción prudente:
+   solo los 527 correctos + el omitido → `config/etiquetas_resumenes.csv` (528 días, con cita literal), que
+   `etiquetas.py` añade a los días sin informe operativo. `datos/etiquetas.csv`: 1.447 → 1.975 días (2020-2026).
+   Resúmenes no publicados: 28/06-07/11/2021 (pausa real), parte de 2020-09, 2021-01 y 07-10/2022.
+2. **Clasificador por elementos** (la idea del usuario: el predictor se fija en lo que destaca): detectar en cada mapa
+   anticiclones, borrascas, dorsales, vaguadas y DANAs (posición, intensidad, extensión) → tabla de pocos rasgos con
+   sentido → clasificador del patrón. Explicable («es un 4 porque hay un anticiclón sobre la Península»). Después,
+   opcional, un **grafo** con esos elementos como nodos (no antes: el intento anterior con grafos fracasó por
+   exceso de modelo).
+3. Elegir el mejor modelo (o el más sensato a largo plazo).
+4. **Juego de asignación de patrones en GitHub Pages** (amplía la idea de los votos): primero se evalúa al jugador con
+   patrones claros de Font (ejemplos de la NT-27 y días en que AEMET y el modelo coinciden con mucha confianza),
+   luego etiqueta días; escala de valores (fiabilidad del jugador = peso de sus etiquetas). Sirve para medir el
+   techo humano y para conseguir etiquetas con las que mejorar el modelo.
+
 ## Decisiones del usuario (01-02/12/2026)
 
 - **Repositorio nuevo, privado hasta que esté listo** (al menos hasta el hito 3); luego público.

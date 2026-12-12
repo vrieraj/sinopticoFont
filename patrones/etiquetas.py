@@ -555,7 +555,27 @@ def generar(refrescar: bool = False, solo_validas: bool = True) -> tuple[list[di
                 for k in ("patron", "patron_destino", "regimen", "regimen_destino"):
                     f[k] = f[k] or previo[k]
             por_dia[f["fecha"]] = f
+    for f in resumenes():                          # solo días que los informes operativos no etiquetan
+        por_dia.setdefault(f["fecha"], f)
     return list(por_dia.values()), malos
+
+
+RUTA_RESUMENES = Path(__file__).resolve().parent.parent / "config" / "etiquetas_resumenes.csv"
+
+
+def resumenes(ruta: Path = RUTA_RESUMENES) -> list[dict]:
+    """Días de los «El tiempo de la semana… Resumen técnico» de aemetblog (2020-2022), leídos por un agente de IA y
+    verificados por otro contra el texto (12/12/2026); solo los días que el verificador dio por correctos."""
+    from .catalogo import catalogo
+    validos = {str(n) for n in catalogo()} | {"indefinido", "transicion"}
+    out = []
+    with ruta.open(encoding="utf-8") as fh:
+        for x in csv.DictReader(fh):
+            assert x["patron"] in validos and (not x["patron_destino"] or x["patron_destino"] in validos), x
+            out.append({"fecha": x["fecha"], "patron": x["patron"], "patron_destino": x["patron_destino"],
+                        "regimen": x["regimen"], "regimen_destino": "", "origen": "aemet", "peso": PESO_DIARIO,
+                        "enlace": x["enlace"], "notas": x["notas"]})
+    return out
 
 
 def muestra_revision(n_auto: int = 20, n_corregidas: int = 5, semilla: int = 1, ruta: Path | None = None) -> Path:
