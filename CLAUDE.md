@@ -86,6 +86,23 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
      **C = 0,01, sin equilibrar: 43,2 % top-1 / 72,4 % top-3 / F1 31,9 / Brier 0,719 / familia 73,7 / ECE 2,4 %**
      (bien calibrado: cuando dice 30-60 %, acierta eso). Casi toda la mejora es calibrar el boosting (solo él
      apilado: 42,6 / 71,4 / 29,6 / 0,726); la CNN suma sobre todo en patrones raros (+2,3 F1).
+   - **Simulación operativa 2026** (`patrones/simulacion.py`, `docs/simulacion_2026.md`; idea del usuario): modelo
+     entrenado hasta 31/12/2025, semana a semana (ERA5 como pronóstico perfecto → stacking + HMM → etiquetas →
+     evaluación → reentreno), 88 días (01/01-19/04/2026, ±5 puntos). Sin HMM: congelado 45,5 % top-1 / 81,8 % top-3
+     / familia 78,4; reentrenando cada semana 40,9 / 76,1 (no aporta: unos días más sobre ~1.650 no mueven el
+     modelo; además AEMET publica con meses de retraso). El modelo generaliza a un año nuevo (≈ validación).
+     **El HMM empeora**: deja la secuencia tan estable como AEMET (cambios 50 % → 18 %, AEMET 29 %) pero baja el
+     top-1 4-7 puntos y estropea la calibración (ECE 11-16 % → 30-40 %): fija rachas enteras en el patrón vecino.
+     Los errores son episodios con una confusión sistemática: 22↔23 (tres semanas de enero-febrero), 12→17,
+     2/3→1, 19→13.
+   - **Histéresis y marca de transición** (`patrones/histeresis.py`, `docs/histeresis.md`; sustituye al HMM para la
+     secuencia mostrada, sin tocar las probabilidades): se cambia de patrón si el nuevo saca > 30 puntos al de ayer o
+     si el de ayer cae < 10 % (sin ese suelo se queda «enganchado» días con 0-5 %). Elegido en 2020-2025: top-1 igual
+     (43,1 %), cambios 46 % → 27 % (AEMET 17 %). En 2026: 45,5 → 50,0 % (probablemente suerte, ±5) y cambios
+     51 % → 33 % (AEMET 29 %). Marca «transición» (dos primeros a < 10 puntos o el más probable aún no mostrado):
+     marca ~45 % de los días y separa fiables de dudosos (acierto 54 % frente a 28 % en 2020-2025; 58 % frente a
+     40 % en 2026), pero apenas detecta las «transiciones» e «indefinidos» de AEMET de 2026 (marca el 52 % de
+     ellos, marcando el 47 % de todos los días): sirve como aviso de duda, no como detector.
 2. **Clasificador por elementos** (la idea del usuario: el predictor se fija en lo que destaca): detectar en cada mapa
    anticiclones, borrascas, dorsales, vaguadas y DANAs (posición, intensidad, extensión) → tabla de pocos rasgos con
    sentido → clasificador del patrón. Explicable («es un 4 porque hay un anticiclón sobre la Península»). Después,

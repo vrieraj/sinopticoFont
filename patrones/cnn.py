@@ -196,7 +196,9 @@ def ajuste_fino(x_img: torch.Tensor, i_etq: np.ndarray, inicial: dict | None, ep
             orden = torch.randperm(len(ie))
             for i in range(0, len(ie), 64):
                 o = orden[i:i + 64]
-                lp, lf = red(aumentar(x_img[ie[o]]))
+                if len(o) < 2:                  # un lote de 1 día no sirve para la BatchNorm
+                    continue
+                lp, lf = red(aumentar(x_img[ie[o.numpy()]]))
                 perdida = ((F.cross_entropy(lp, y[o], weight=peso_clase, reduction="none", label_smoothing=0.1)
                             + 0.5 * F.cross_entropy(lf, fam[y[o]], weight=peso_fam, reduction="none")) * w[o]).mean()
                 opt.zero_grad()
