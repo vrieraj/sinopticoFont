@@ -103,6 +103,13 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
      marca ~45 % de los días y separa fiables de dudosos (acierto 54 % frente a 28 % en 2020-2025; 58 % frente a
      40 % en 2026), pero apenas detecta las «transiciones» e «indefinidos» de AEMET de 2026 (marca el 52 % de
      ellos, marcando el 47 % de todos los días): sirve como aviso de duda, no como detector.
+   - **Hito 4 cerrado el 14/12/2026: modelo final** (`patrones/modelo_final.py` → `modelos/final/`: `boosting.joblib`,
+     `cnn.pt`, `jefe.joblib`, `meta.json` con columnas, normalización de la CNN, histéresis y versiones), entrenado
+     con las 1.739 etiquetas (~5 min). `ModeloFinal.cargar().probabilidades(brutos)` clasifica cualquier `xr.Dataset`
+     diario con msl/z500/t850 a 1° en el dominio del cubo (ERA5 o un miembro del ENS; para las tendencias, dar los 2
+     días anteriores); `.mostrar(p)` da patrón con histéresis y aviso de duda. Comprobado: desde los campos da lo
+     mismo que desde la caché. Reentrenar cuando llegue un lote de informes (no cada semana). La Action necesitará
+     torch (CPU) o exportar la CNN a ONNX.
 2. **Clasificador por elementos** (la idea del usuario: el predictor se fija en lo que destaca): detectar en cada mapa
    anticiclones, borrascas, dorsales, vaguadas y DANAs (posición, intensidad, extensión) → tabla de pocos rasgos con
    sentido → clasificador del patrón. Explicable («es un 4 porque hay un anticiclón sobre la Península»). Después,

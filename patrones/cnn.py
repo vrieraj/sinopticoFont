@@ -168,45 +168,53 @@ class Clasificador(nn.Module):
         return self.patron(z), self.familia(z)
 
 
+def entrenar_red(x_img: torch.Tensor, ie: np.ndarray, ye: np.ndarray, pe: np.ndarray, inicial: dict | None,
+                 epocas: int = 40, semilla: int = 0) -> Clasificador:
+    """Entrena la CNN (patrón + familia) con los días `ie` (posiciones en `x_img`) y la devuelve en modo evaluación."""
+    fam = torch.as_tensor(familia_de())
+    torch.manual_seed(semilla)
+    cod = Codificador(x_img.shape[1])
+    if inicial is not None:
+        cod.load_state_dict(inicial)
+    red = Clasificador(cod, int(fam.max()) + 1)
+    grupos = [{"params": red.cod.parameters(), "lr": 3e-4 if inicial else 1e-3},
+              {"params": list(red.patron.parameters()) + list(red.familia.parameters()), "lr": 1e-3}]
+    opt = torch.optim.AdamW(grupos, weight_decay=1e-3)
+    y = torch.as_tensor(ye - 1)
+    w = torch.as_tensor(pe, dtype=torch.float32)
+    frec = torch.bincount(y, minlength=len(CLASES)).float()
+    peso_clase = torch.where(frec > 0, frec.sum() / (len(CLASES) * frec.clamp(min=1)), torch.zeros(()))
+    peso_clase = peso_clase.clamp(max=5)
+    frec_f = torch.bincount(fam[y], minlength=int(fam.max()) + 1).float()
+    peso_fam = frec_f.sum() / (len(frec_f) * frec_f.clamp(min=1))
+    for _ in range(epocas):
+        red.train()
+        orden = torch.randperm(len(ie))
+        for i in range(0, len(ie), 64):
+            o = orden[i:i + 64]
+            if len(o) < 2:                      # un lote de 1 día no sirve para la BatchNorm
+                continue
+            lp, lf = red(aumentar(x_img[ie[o.numpy()]]))
+            perdida = ((F.cross_entropy(lp, y[o], weight=peso_clase, reduction="none", label_smoothing=0.1)
+                        + 0.5 * F.cross_entropy(lf, fam[y[o]], weight=peso_fam, reduction="none")) * w[o]).mean()
+            opt.zero_grad()
+            perdida.backward()
+            opt.step()
+    return red.eval()
+
+
+def probabilidades(red: Clasificador, x: torch.Tensor, lote: int = 512) -> np.ndarray:
+    with torch.no_grad():
+        return np.concatenate([torch.softmax(red(x[i:i + lote])[0], 1).numpy() for i in range(0, len(x), lote)])
+
+
 def ajuste_fino(x_img: torch.Tensor, i_etq: np.ndarray, inicial: dict | None, epocas: int = 40,
                 semilla: int = 0):
     """Un Modelo (como los del hito 3) que entrena la CNN con los días de entrenamiento. Los rasgos que recibe son
     las posiciones de los días en el cubo (columna 0)."""
-    fam = torch.as_tensor(familia_de())
-
     def modelo(xe, ye, pe, xp):
-        torch.manual_seed(semilla)
-        cod = Codificador(x_img.shape[1])
-        if inicial is not None:
-            cod.load_state_dict(inicial)
-        red = Clasificador(cod, int(fam.max()) + 1)
-        grupos = [{"params": red.cod.parameters(), "lr": 3e-4 if inicial else 1e-3},
-                  {"params": list(red.patron.parameters()) + list(red.familia.parameters()), "lr": 1e-3}]
-        opt = torch.optim.AdamW(grupos, weight_decay=1e-3)
-        ie, ip = xe[:, 0].astype(int), xp[:, 0].astype(int)
-        y = torch.as_tensor(ye - 1)
-        w = torch.as_tensor(pe, dtype=torch.float32)
-        frec = torch.bincount(y, minlength=len(CLASES)).float()
-        peso_clase = torch.where(frec > 0, frec.sum() / (len(CLASES) * frec.clamp(min=1)), torch.zeros(()))
-        peso_clase = peso_clase.clamp(max=5)
-        frec_f = torch.bincount(fam[y], minlength=int(fam.max()) + 1).float()
-        peso_fam = frec_f.sum() / (len(frec_f) * frec_f.clamp(min=1))
-        for _ in range(epocas):
-            red.train()
-            orden = torch.randperm(len(ie))
-            for i in range(0, len(ie), 64):
-                o = orden[i:i + 64]
-                if len(o) < 2:                  # un lote de 1 día no sirve para la BatchNorm
-                    continue
-                lp, lf = red(aumentar(x_img[ie[o.numpy()]]))
-                perdida = ((F.cross_entropy(lp, y[o], weight=peso_clase, reduction="none", label_smoothing=0.1)
-                            + 0.5 * F.cross_entropy(lf, fam[y[o]], weight=peso_fam, reduction="none")) * w[o]).mean()
-                opt.zero_grad()
-                perdida.backward()
-                opt.step()
-        red.eval()
-        with torch.no_grad():
-            return torch.softmax(red(x_img[ip])[0], 1).numpy()
+        red = entrenar_red(x_img, xe[:, 0].astype(int), ye, pe, inicial, epocas, semilla)
+        return probabilidades(red, x_img[xp[:, 0].astype(int)])
     return modelo
 
 

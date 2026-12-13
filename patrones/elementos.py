@@ -108,10 +108,13 @@ def tabla_elementos(d: Datos) -> pd.DataFrame:
 
 
 # --- modelos -------------------------------------------------------------------------------------------------------
+def nuevo_boosting() -> HistGradientBoostingClassifier:
+    return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=10,
+                                          l2_regularization=1.0, class_weight="balanced", random_state=0)
+
+
 def boosting(xe, ye, pe, xp):
-    m = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=10,
-                                       l2_regularization=1.0, class_weight="balanced", random_state=0)
-    m.fit(xe, ye, sample_weight=pe)
+    m = nuevo_boosting().fit(xe, ye, sample_weight=pe)
     return _columnas(m.classes_, m.predict_proba(xp))
 
 
