@@ -63,6 +63,29 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
    gradient boosting 38,2 / 67,0 / 28,4 / 0,868 (el mejor top-1, pero probabilidades demasiado seguras: calibrar).
    Rasgos más usados: dorsal/vaguada en Cádiz y norte de África, estación, baja en el norte de África, flujo.
    Ojo con la memoria: elementos y CNN a la vez no caben (OOM con 16 GB).
+2c. **Pares, LLM y tendencias (12/12/2026)**. Orden del flujo acordado con el usuario: detección de elementos →
+   pares (relaciones del mismo día) + tendencias (evolución) → clasificación.
+   - **Pares** (`patrones/pares.py`, `docs/pares.md`, «grafo aplanado», 134 rasgos: diferencias de MSLP y dorsal
+     entre zonas, vector alta→baja principales, distancia y rumbo de la alta/baja/DANA más cercanas a la Península,
+     flujo en 500 hPa): mejora en todo. Elementos + pares + GB 39,9 / 68,1 / F1 31,1 / Brier 0,873 / familia 72,2;
+     con PCA 39,7 / 69,4 / 31,5 / 0,861. Respalda un grafo de verdad cuando haya más etiquetas.
+   - **LLM** (`patrones/llm.py`, `docs/llm.md`, Groq `openai/gpt-oss-120b`, mapa descrito en texto + catálogo):
+     parado a los 40 días, 17,5 % top-1 (el modelo, 47,5 % en esos días); reordenando el top-3 del modelo, peor que
+     el azar. Se agarra a palabras del catálogo. Descartado para decidir; quizá para explicar (juego). Plan gratuito
+     de Groq: ~8.000 tokens/min. Jev (TypeSafe) descartado: no se entrena con nuestros datos.
+   - **Tendencias** (`patrones/tendencias.py`, `docs/tendencias.md`, 150 rasgos: hoy − ayer y hoy − anteayer):
+     mejora pequeña, dentro del ruido salvo el Brier. Elementos + pares + tendencias + GB 40,4 / 69,3 / F1 32,3 /
+     Brier 0,839 / familia 71,7. Las etiquetas describen la situación del día; la evolución quizá pese más al
+     pronosticar transiciones. Seguir centros (velocidad, profundización) no parece prioritario.
+   - **CNN con canales físicos** (idea del usuario, «OpenCV»: gradiente de MSLP, laplacianos ∝ vorticidad,
+     dorsal/vaguada, máscaras de centros; `cnn.main(fisicos=True)`, `docs/cnn_fisica.md`): peor, 33,8 % frente a
+     35,8 % (la CNN ya aprende esos filtros). Descartada; preentrenamiento en `modelos/cnn_fisica_9canales.pt`.
+   - **Stacking** (decisión del usuario: stacking, no medias; `patrones/ensemble.py`, `docs/ensemble.md`): logística
+     sobre el logaritmo de las 46 probabilidades del boosting (elementos + pares + tendencias) y la CNN de 3 canales,
+     con validación doble por años (49 ajustes por modelo base, en caché en `datos/cache/ensemble/`, ~3 h).
+     **C = 0,01, sin equilibrar: 43,2 % top-1 / 72,4 % top-3 / F1 31,9 / Brier 0,719 / familia 73,7 / ECE 2,4 %**
+     (bien calibrado: cuando dice 30-60 %, acierta eso). Casi toda la mejora es calibrar el boosting (solo él
+     apilado: 42,6 / 71,4 / 29,6 / 0,726); la CNN suma sobre todo en patrones raros (+2,3 F1).
 2. **Clasificador por elementos** (la idea del usuario: el predictor se fija en lo que destaca): detectar en cada mapa
    anticiclones, borrascas, dorsales, vaguadas y DANAs (posición, intensidad, extensión) → tabla de pocos rasgos con
    sentido → clasificador del patrón. Explicable («es un 4 porque hay un anticiclón sobre la Península»). Después,

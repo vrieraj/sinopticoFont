@@ -30,7 +30,9 @@ from patrones.familias import familia_de, jerarquico, logistica, metricas_famili
 from patrones.linea_base import CLASES, CLIMA, Datos, _md, cargar, centroides_aemet, metricas, por_anos
 
 RUTA_MODELO = RAIZ / "modelos" / "cnn_contrastivo.pt"
+RUTA_MODELO_FISICO = RAIZ / "modelos" / "cnn_fisica.pt"
 RUTA_INFORME = RAIZ / "docs" / "cnn.md"
+RUTA_INFORME_FISICO = RAIZ / "docs" / "cnn_fisica.md"
 VARIABLES = ("msl", "z500", "t850")
 DIM = 64
 torch.set_num_threads(8)
@@ -41,12 +43,45 @@ def log(m: str) -> None:
 
 
 # --- datos ---------------------------------------------------------------------------------------------------------
-def imagenes(d: Datos) -> tuple[torch.Tensor, dict]:
-    """(días, 3, 36, 51) estandarizado por canal con la media y la desviación de 1991-2020."""
-    ref = d.brutos.sel(fecha=slice(*CLIMA))
-    norm = {v: (float(ref[v].mean()), float(ref[v].std())) for v in VARIABLES}
-    x = np.stack([(d.brutos[v].values - norm[v][0]) / norm[v][1] for v in VARIABLES], axis=1)
-    return torch.from_numpy(x.astype("float32")), norm
+def canales_fisicos(d: Datos) -> dict[str, np.ndarray]:
+    """Lo que un predictor «ve» en el mapa, calculado (como haría OpenCV, con scipy), para que la CNN no tenga que
+    aprenderlo con pocas etiquetas:
+    - gradiente de MSLP: dónde se aprietan las isobaras (viento);
+    - laplaciano de MSLP y de Z500 (∝ vorticidad geostrófica): curvatura ciclónica (+) o anticiclónica (−);
+    - dorsal/vaguada en 500 hPa (Z500 menos la media de su latitud);
+    - máscaras suavizadas de los centros de alta y de baja detectados (`elementos._extremos`)."""
+    from scipy import ndimage
+
+    from patrones.elementos import PROMINENCIA_P, _extremos
+    lat = d.brutos["lat"].values
+    coslat = np.cos(np.deg2rad(lat))[None, :, None]
+    out = {}
+    for v in ("msl", "z500"):
+        s = ndimage.gaussian_filter(d.brutos[v].values.astype("float64"), sigma=(0, 1, 1), mode="nearest")
+        gy, gx = np.gradient(s, axis=1), np.gradient(s, axis=2) / coslat
+        if v == "msl":
+            out["gradiente_msl"] = np.hypot(gx, gy)
+        out[f"laplaciano_{v}"] = np.gradient(gy, axis=1) + np.gradient(gx, axis=2) / coslat
+        del s, gy, gx
+    z = d.brutos["z500"].values
+    out["dorsal"] = z - z.mean(axis=2, keepdims=True)
+    msl = d.brutos["msl"].values.astype("float64")
+    for nombre, maximo in (("altas", True), ("bajas", False)):
+        out[f"mascara_{nombre}"] = ndimage.gaussian_filter(_extremos(msl, maximo, PROMINENCIA_P),
+                                                           sigma=(0, 1.5, 1.5), mode="constant")
+    return out
+
+
+def imagenes(d: Datos, fisicos: bool = False) -> tuple[torch.Tensor, dict]:
+    """(días, canales, 36, 51) estandarizado por canal con la media y la desviación de 1991-2020. Con `fisicos`,
+    a los 3 campos se añaden los 6 canales de `canales_fisicos`."""
+    campos = {v: d.brutos[v].values for v in VARIABLES}
+    if fisicos:
+        campos |= canales_fisicos(d)
+    ref = (d.brutos["fecha"].values >= np.datetime64(CLIMA[0])) & (d.brutos["fecha"].values <= np.datetime64(CLIMA[1]))
+    norm = {k: (float(c[ref].mean()), float(c[ref].std())) for k, c in campos.items()}
+    x = np.stack([((c - norm[k][0]) / norm[k][1]).astype("float32") for k, c in campos.items()], axis=1)
+    return torch.from_numpy(x), norm
 
 
 def aumentar(x: torch.Tensor, desplazamiento: float = 2.0, ruido: float = 0.1, escala: float = 0.05) -> torch.Tensor:
@@ -71,9 +106,9 @@ def _bloque(a: int, b: int) -> nn.Sequential:
 class Codificador(nn.Module):
     """36 × 51 → 18 × 25 → 9 × 12 → 4 × 6 (se conserva dónde está cada estructura) → vector de 64."""
 
-    def __init__(self):
+    def __init__(self, canales: int = 3):
         super().__init__()
-        self.conv = nn.Sequential(_bloque(3, 24), nn.MaxPool2d(2), _bloque(24, 48), nn.MaxPool2d(2),
+        self.conv = nn.Sequential(_bloque(canales, 24), nn.MaxPool2d(2), _bloque(24, 48), nn.MaxPool2d(2),
                                   _bloque(48, 48), nn.AdaptiveAvgPool2d((4, 6)))
         self.fc = nn.Sequential(nn.Flatten(), nn.Dropout(0.2), nn.Linear(48 * 4 * 6, DIM))
 
@@ -93,7 +128,7 @@ def nt_xent(z1: torch.Tensor, z2: torch.Tensor, t: float = 0.1) -> torch.Tensor:
 
 def preentrenar(x: torch.Tensor, epocas: int = 60, lote: int = 256, semilla: int = 0) -> Codificador:
     torch.manual_seed(semilla)
-    cod = Codificador()
+    cod = Codificador(x.shape[1])
     cabeza = nn.Sequential(nn.Linear(DIM, DIM), nn.ReLU(), nn.Linear(DIM, DIM))
     opt = torch.optim.AdamW(list(cod.parameters()) + list(cabeza.parameters()), lr=1e-3, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epocas)
@@ -141,7 +176,7 @@ def ajuste_fino(x_img: torch.Tensor, i_etq: np.ndarray, inicial: dict | None, ep
 
     def modelo(xe, ye, pe, xp):
         torch.manual_seed(semilla)
-        cod = Codificador()
+        cod = Codificador(x_img.shape[1])
         if inicial is not None:
             cod.load_state_dict(inicial)
         red = Clasificador(cod, int(fam.max()) + 1)
@@ -174,7 +209,7 @@ def ajuste_fino(x_img: torch.Tensor, i_etq: np.ndarray, inicial: dict | None, ep
 
 
 # --- experimentos --------------------------------------------------------------------------------------------------
-def experimentos(d: Datos, x_img: torch.Tensor, cod: Codificador) -> pd.DataFrame:
+def experimentos(d: Datos, x_img: torch.Tensor, cod: Codificador, solo_ajuste: bool = False) -> pd.DataFrame:
     i_etq = np.searchsorted(d.brutos["fecha"].values, d.fechas)
     ang = 2 * np.pi * (pd.DatetimeIndex(d.fechas).dayofyear.values - 1) / 365.25
     z = vectores(cod, x_img)[i_etq]
@@ -186,14 +221,16 @@ def experimentos(d: Datos, x_img: torch.Tensor, cod: Codificador) -> pd.DataFram
         log(f"{nombre:55} " + " ".join(f"{k} {v:.3f}" for k, v in filas[-1].items() if isinstance(v, float))
             + f" ({time.time() - t0:.0f} s)")
 
-    for nombre, m in [("CNN congelada + centroides AEMET", sin_estacion(centroides_aemet)),
-                      ("CNN congelada + logística C=0.1", sin_estacion(logistica(0.1))),
-                      ("CNN congelada + jerárquico C=0.1/0.1 + seno/coseno", jerarquico(0.1, 0.1))]:
+    congeladas = [("CNN congelada + centroides AEMET", sin_estacion(centroides_aemet)),
+                  ("CNN congelada + logística C=0.1", sin_estacion(logistica(0.1))),
+                  ("CNN congelada + jerárquico C=0.1/0.1 + seno/coseno", jerarquico(0.1, 0.1))]
+    for nombre, m in congeladas[2:] if solo_ajuste else congeladas:
         t0 = time.time()
         anotar(nombre, por_anos(xz, d, m), t0)
     pos = i_etq[:, None].astype(float)
     estado = {k: v.clone() for k, v in cod.state_dict().items()}
-    for nombre, ini in [("CNN preentrenada + ajuste fino", estado), ("CNN desde cero (sin preentrenar)", None)]:
+    variantes = [("CNN preentrenada + ajuste fino", estado), ("CNN desde cero (sin preentrenar)", None)]
+    for nombre, ini in variantes[:1] if solo_ajuste else variantes:
         t0 = time.time()
         anotar(nombre, por_anos(pos, d, ajuste_fino(x_img, i_etq, ini)), t0)
     return pd.DataFrame(filas)
@@ -212,21 +249,30 @@ def informe(d: Datos, tabla: pd.DataFrame) -> str:
     ])
 
 
-def main(epocas: int = 60) -> None:
+def main(epocas: int = 60, fisicos: bool = False) -> None:
+    """`fisicos=True`: CNN con los 6 canales físicos añadidos (preentrenamiento propio, solo ajuste fino)."""
     d = cargar()
-    x_img, norm = imagenes(d)
-    if RUTA_MODELO.exists():
-        guardado = torch.load(RUTA_MODELO)
-        cod = Codificador()
+    x_img, norm = imagenes(d, fisicos)
+    ruta = RUTA_MODELO_FISICO if fisicos else RUTA_MODELO
+    log(f"{x_img.shape[1]} canales: {', '.join(norm)}")
+    if ruta.exists():
+        guardado = torch.load(ruta)
+        cod = Codificador(x_img.shape[1])
         cod.load_state_dict(guardado["estado"])
-        log(f"codificador cargado de {RUTA_MODELO}")
+        log(f"codificador cargado de {ruta}")
     else:
         cod = preentrenar(x_img, epocas)
-        RUTA_MODELO.parent.mkdir(parents=True, exist_ok=True)
-        torch.save({"estado": cod.state_dict(), "normalizacion": norm, "variables": VARIABLES}, RUTA_MODELO)
-    tabla = experimentos(d, x_img, cod)
-    RUTA_INFORME.write_text(informe(d, tabla))
-    log(str(RUTA_INFORME))
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        torch.save({"estado": cod.state_dict(), "normalizacion": norm, "canales": list(norm)}, ruta)
+    tabla = experimentos(d, x_img, cod, solo_ajuste=fisicos)
+    destino = RUTA_INFORME_FISICO if fisicos else RUTA_INFORME
+    texto = informe(d, tabla)
+    if fisicos:
+        texto = texto.replace("# Hito 4 · Fase 2: CNN", "# Hito 4 · CNN con canales físicos\n\nCanales: "
+                              + ", ".join(norm) + f". Preentrenamiento contrastivo de {epocas} épocas. Referencia "
+                              "sin canales físicos (`docs/cnn.md`): preentrenada + ajuste fino 35,8 / 63,0 / F1 30,4.")
+    destino.write_text(texto)
+    log(str(destino))
 
 
 if __name__ == "__main__":
