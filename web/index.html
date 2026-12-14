@@ -8,29 +8,39 @@
 <link rel="stylesheet" href="estilo.css">
 <style>
   .meta { color: var(--texto-2); font-size: .9rem; }
-  /* detalle del día: mapa del pronóstico grande + patrón asignado, top-3 y mapa de ejemplo para comparar */
-  .detalle { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
-  @media (max-width: 900px) { .detalle { grid-template-columns: 1fr; } }
+  /* detalle del día: mapa del pronóstico (izquierda) y patrón asignado + top-3 + su mapa de Font (derecha), a la
+     misma altura; debajo, centradas, las cifras */
+  .detalle { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1rem 1.4rem; }
   .mapa { border-radius: 8px; overflow: hidden; border: 1px solid var(--borde); background: #fff; }
   .sin-mapa { aspect-ratio: 760 / 620; display: grid; place-items: center; text-align: center; padding: 1rem;
               background: var(--superficie-2); color: var(--texto-2); border-radius: 8px; font-size: .9rem; }
   .cuando-det { margin: 0 0 .5rem; color: var(--texto-2); font-size: .9rem; }
-  .titular { display: flex; gap: .7rem; align-items: center; }
+  .der { display: flex; flex-direction: column; height: 0; min-height: 100%; }
+  .titular { display: flex; gap: .7rem; align-items: center; margin-bottom: .7rem; }
   .titular .insignia { font-size: 1.45rem; }
   .titular h2 { margin: 0; font-size: 1.2rem; }
-  .resumen-cifras { font-size: .88rem; color: var(--texto-2); margin: .6rem 0 1rem; }
-  .resumen-cifras b { color: var(--texto); font-variant-numeric: tabular-nums; }
-  .top3 { display: grid; gap: .35rem; margin-bottom: 1rem; }
+  .top3 { display: grid; gap: .3rem; margin-bottom: .8rem; }
   .op { font: inherit; color: inherit; text-align: left; cursor: pointer; background: var(--superficie);
-        border: 1px solid var(--borde); border-radius: 8px; padding: .45rem .6rem; display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto; gap: .2rem .6rem; align-items: center; }
+        border: 1px solid var(--borde); border-radius: 8px; padding: .35rem .6rem; display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto; gap: .15rem .6rem; align-items: center; }
   .op:hover { border-color: var(--texto-3); }
   .op[aria-checked="true"] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
-  .op .nombre { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .op .nombre { font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .op .valor { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .op .pista { grid-column: 2 / 4; height: 6px; background: var(--superficie-2); border-radius: 3px; overflow: hidden; }
+  .op .pista { grid-column: 2 / 4; height: 5px; background: var(--superficie-2); border-radius: 3px; overflow: hidden; }
   .op .pista i { display: block; height: 100%; background: var(--acento); border-radius: 0 3px 3px 0; }
-  .comparar h3 { font-size: .95rem; margin: 0 0 .4rem; }
+  .comparar { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .comparar h3 { font-size: .9rem; margin: 0 0 .35rem; color: var(--texto-2); font-weight: 600; }
+  .comparar .mapa { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .comparar img { max-height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+  .pie-det { grid-column: 1 / -1; text-align: center; font-size: .9rem; color: var(--texto-2); }
+  .pie-det b { color: var(--texto); font-variant-numeric: tabular-nums; }
+  .pie-det .pequeno { margin: .3rem 0 0; }
+  @media (max-width: 900px) {
+    .detalle { grid-template-columns: 1fr; }
+    .der { height: auto; min-height: 0; }
+    .comparar .mapa { display: block; }
+  }
 
   /* tira de días */
   .tramo { margin-top: 1.4rem; }
@@ -111,11 +121,12 @@
   </section>
 
   <section aria-labelledby="t-como">
-    <h2 id="t-como">¿De dónde sale este pronóstico?</h2>
-    <p>No es de AEMET: lo calcula cada mañana un modelo de aprendizaje automático de este proyecto, que aprendió a
-      reconocer los patrones de Font con 1.739 días que AEMET etiqueta en sus informes semanales, y que clasifica los
-      50 miembros del ensemble del ECMWF. Acierta el patrón exacto el ~43 % de los días y lo tiene entre los tres
-      primeros el ~72 % (al azar: 4 %). <a href="modelo.html">Cómo funciona y dónde falla</a> ·
+    <h2 id="t-como">¿De dónde sale esta clasificación?</h2>
+    <p>El pronóstico meteorológico es del ECMWF (Centro Europeo de Predicción a Medio Plazo). La clasificación en
+      patrones de Font <strong>no es de AEMET</strong>: la hace cada mañana un modelo de aprendizaje automático de este
+      proyecto, que aprendió a reconocer los patrones con 1.739 días que AEMET etiqueta en sus informes semanales, y
+      que clasifica los 50 miembros del ensemble del ECMWF. Acierta el patrón exacto el ~43 % de los días y lo tiene
+      entre los tres primeros el ~72 % (al azar: 4 %). <a href="modelo.html">Cómo funciona y dónde falla</a> ·
       <a href="colabora.html">cómo ayudar a mejorarlo</a>.</p>
   </section>
 </main>

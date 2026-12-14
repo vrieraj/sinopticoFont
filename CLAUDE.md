@@ -155,6 +155,15 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
      (CC BY 4.0) solo enlazado: no hay forma estable de incrustarlo. Los mapas no van a `main` (crecería ~700 MB al
      año): la Action los sube a la rama **`mapas`** (un solo commit, `push -f`) y `web.yml` los coge de ahí. Patrones
      que el modelo casi nunca acierta: 2, 14, 15, 18, 19, 20, 21 (pocos días o muy confundidos).
+     **Juego hecho (15/12/2026)** (`web/juego.html` + `juego.js`, `patrones/juego.py` → `datos/juego/items.json`
+     + mapas sin título en la rama `juego`): 229 días nuevos (20/04-04/12/2026, sin informe de AEMET; modelo final)
+     + 75 de control (2020-2025, AEMET = modelo fuera de muestra con p ≥ 0,5, hasta 6 por patrón; 16 patrones).
+     Elo: θ del jugador solo con los de control, dificultad por nivel (margen entre los dos primeros), se elige la
+     pregunta con ~70 % de acierto esperado; 1 de cada 4 de control (las 3 primeras); 15 % de las nuevas con otro
+     patrón de los siguientes (exploración); izquierda/derecha al azar. **Sin cuentas** (decisión del usuario: «llegar
+     y clasificar»): UUID anónimo en localStorage + alias opcional. Respuestas → `servicios/juego/` (Cloudflare
+     Worker + D1, **pendiente de desplegar por el usuario**: cuenta gratuita); sin `endpoint` en
+     `web/juego-config.js`, «modo práctica». Todo escrito como si el repo fuera público (decisión del usuario).
 2. **Clasificador por elementos** (la idea del usuario: el predictor se fija en lo que destaca): detectar en cada mapa
    anticiclones, borrascas, dorsales, vaguadas y DANAs (posición, intensidad, extensión) → tabla de pocos rasgos con
    sentido → clasificador del patrón. Explicable («es un 4 porque hay un anticiclón sobre la Península»). Después,

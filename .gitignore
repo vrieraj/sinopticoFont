@@ -12,3 +12,4 @@ datos/cache/
 .ipynb_checkpoints/
 datos/*.log
 _site/
+datos/juego/mapas/

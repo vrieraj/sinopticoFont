@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juego de patrones</title>
+<meta name="description" content="¿A qué patrón se parece más este mapa? Ayuda a etiquetar días con la clasificación de Font comparando mapas.">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .marcador { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; font-size: .9rem; color: var(--texto-2);
+              align-items: baseline; margin-bottom: 1rem; }
+  .marcador b { color: var(--texto); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+  .marcador .modo { margin-left: auto; }
+  .juego { display: grid; gap: 1rem; }
+  .enunciado { text-align: center; font-size: 1.05rem; margin: 0; }
+  .incognita { max-width: 600px; width: 100%; margin: 0 auto; }
+  .mapa { border-radius: 8px; overflow: hidden; border: 1px solid var(--borde); background: #fff; }
+  .mapa img { width: 100%; }
+  .opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: 900px;
+              margin: 0 auto; width: 100%; }
+  @media (max-width: 560px) { .opciones { gap: .5rem; } .opcion .nombre { font-size: .8rem; } kbd { display: none; } }
+  .opcion { font: inherit; color: inherit; text-align: left; background: var(--superficie); cursor: pointer;
+            border: 2px solid var(--borde); border-radius: var(--radio); padding: .5rem; display: flex;
+            flex-direction: column; gap: .4rem; }
+  .opcion:hover:not(:disabled) { border-color: var(--acento); }
+  .opcion:disabled { cursor: default; }
+  .opcion.bien { border-color: var(--bien); }
+  .opcion.mal { border-color: #d03b3b; }
+  .opcion.elegida { box-shadow: 0 0 0 3px var(--acento); }
+  .opcion .nombre { display: flex; gap: .45rem; align-items: center; font-size: .9rem; }
+  .opcion kbd { margin-left: auto; }
+  kbd { font: .75rem ui-monospace, monospace; border: 1px solid var(--borde); border-bottom-width: 2px;
+        border-radius: 4px; padding: 0 .35rem; color: var(--texto-2); background: var(--superficie-2); }
+  .botones { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+  .boton { font: inherit; padding: .5rem 1.1rem; border-radius: 999px; border: 1px solid var(--borde);
+           background: var(--superficie); color: var(--texto); cursor: pointer; }
+  .boton:hover:not(:disabled) { border-color: var(--texto-3); }
+  .boton.principal { background: var(--acento); border-color: var(--acento); color: #fff; font-weight: 600; }
+  .boton:disabled { opacity: .5; cursor: default; }
+  .respuesta { text-align: center; min-height: 3rem; margin: 0; }
+  .intro { max-width: 720px; }
+  .alias { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
+  .alias input { font: inherit; padding: .4rem .6rem; border-radius: 8px; border: 1px solid var(--borde);
+                 background: var(--superficie); color: var(--texto); }
+</style>
+</head>
+<body>
+<main class="dentro">
+  <h1>¿A qué patrón se parece más?</h1>
+
+  <section class="intro" id="intro">
+    <p>Verás el mapa de un día y dos patrones de Font. Elige <strong>a cuál se parece más</strong>, «otro» si no se
+      parece a ninguno, o «no lo sé». No hace falta saber de meteorología: compara dónde están las altas y las bajas
+      (isobaras) y la forma de los colores (la altura de 500 hPa: rojo, aire cálido y alto; azul, frío y bajo).</p>
+    <ul class="pequeno">
+      <li>La mayoría de los días son de 2026 y aún no tienen etiqueta: tus respuestas ayudan a etiquetarlos.</li>
+      <li>Algunos tienen respuesta conocida: sirven para medir tu fiabilidad y te dicen si acertaste.</li>
+      <li>Empieza fácil y se pone más difícil según aciertas. Sin registro: tu progreso se guarda en este navegador.</li>
+    </ul>
+    <div class="alias"><label for="alias">Alias (opcional, para la clasificación):</label>
+      <input id="alias" maxlength="40" autocomplete="nickname"></div>
+    <button class="boton principal" id="empezar" type="button">Empezar</button>
+    <p class="pequeno" id="aviso-modo"></p>
+  </section>
+
+  <section id="partida" hidden>
+    <div class="marcador" aria-live="polite">
+      <span>Puntos <b id="puntos">0</b></span>
+      <span>Racha <b id="racha">0</b></span>
+      <span>Respondidas <b id="respondidas">0</b></span>
+      <span>Fiabilidad <b id="fiabilidad">—</b></span>
+      <span>Nivel <b id="nivel">1</b></span>
+      <span class="modo pequeno" id="modo"></span>
+    </div>
+    <div class="juego">
+      <p class="enunciado" id="enunciado"></p>
+      <figure class="incognita" style="margin:0 auto"><div class="mapa"><img id="img-dia" alt="" width="480" height="368"></div></figure>
+      <div class="opciones">
+        <button class="opcion" type="button" data-lado="0"><div class="mapa"><img alt="" width="480" height="368"></div><span class="nombre"></span></button>
+        <button class="opcion" type="button" data-lado="1"><div class="mapa"><img alt="" width="480" height="368"></div><span class="nombre"></span></button>
+      </div>
+      <div class="botones">
+        <button class="boton" type="button" id="otro">Otro <kbd>O</kbd></button>
+        <button class="boton" type="button" id="nose">No lo sé <kbd>N</kbd></button>
+      </div>
+      <p class="respuesta" id="respuesta" aria-live="polite"></p>
+      <div class="botones"><button class="boton principal" type="button" id="siguiente" disabled>Siguiente <kbd>↵</kbd></button></div>
+    </div>
+    <p class="pequeno" style="margin-top:2rem">Mapas: altura de 500 hPa en color e isobaras cada 4 hPa (ERA5,
+      Copernicus). Referencias: días de ejemplo de Font. <a href="colabora.html">Para qué sirve</a> ·
+      <button class="boton" type="button" id="reiniciar" style="font-size:.8rem;padding:.2rem .7rem">Empezar de cero</button></p>
+  </section>
+</main>
+<script src="comun.js"></script>
+<script src="juego-config.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>

@@ -1,11 +1,12 @@
 # sinopticoFont
 
-**Pronóstico diario del patrón sinóptico de Font** (23 tipos para la Península Ibérica y Baleares) a 15 días, con
-su probabilidad, a partir del ensemble del ECMWF. Se publica cada mañana como JSON abierto ([API](#api)) para que
-lo use quien quiera: boletines de riesgo de incendio, divulgación, investigación…
+**El pronóstico del ECMWF traducido a patrones sinópticos de Font** (23 tipos para la Península Ibérica y
+Baleares): cada mañana, un modelo de aprendizaje automático clasifica los 50 miembros del ensemble del ECMWF para
+los próximos 15 días y da la probabilidad de cada patrón. Web: **https://vrieraj.github.io/sinopticoFont/** · datos
+abiertos en la [API](#api) para quien quiera usarlos: boletines de riesgo de incendio, divulgación, investigación…
 
-> Estado: en construcción (privado hasta cerrar todos los hitos). El plan de trabajo y las decisiones están en
-> [`CLAUDE.md`](CLAUDE.md); los experimentos, en [`docs/`](docs/).
+> La clasificación no es de AEMET: el modelo aprendió de los días que AEMET etiqueta en sus informes. El plan de
+> trabajo y las decisiones están en [`CLAUDE.md`](CLAUDE.md); los experimentos, en [`docs/`](docs/).
 
 ## Los patrones sinópticos de Font
 
@@ -103,26 +104,27 @@ documentado en [`docs/`](docs/) y en [`CLAUDE.md`](CLAUDE.md).
 ## API
 
 Una GitHub Action ([`pronostico.yml`](.github/workflows/pronostico.yml)) calcula el pronóstico cada día con la
-pasada de las 00 UTC (a las 08:40 UTC; reintento a las 11:30) y publica ficheros JSON estáticos:
+pasada de las 00 UTC (a las 08:40 UTC; reintento a las 11:30) y la web publica ficheros JSON estáticos, sin
+registro ni clave, en `https://vrieraj.github.io/sinopticoFont/api/`:
 
 | Fichero | Contenido |
 |---|---|
-| `datos/pronosticos/ultimo.json` | El pronóstico más reciente |
-| `datos/pronosticos/indice.json` | Fechas disponibles |
-| `datos/pronosticos/AAAA/AAAA-MM-DD.json` | El pronóstico de cada pasada (archivo) |
-
-Mientras el repositorio sea privado se leen con un token de GitHub de solo lectura:
+| `ultimo.json` | El pronóstico más reciente |
+| `indice.json` | Fechas disponibles |
+| `AAAA/AAAA-MM-DD.json` | El pronóstico de cada pasada (archivo) |
+| `patrones.json` | Catálogo de los 23 patrones y sus familias |
+| `etiquetas/indice.json`, `etiquetas/AAAA.json` | Días etiquetados (patrón de AEMET, régimen, enlace al informe) |
+| `modelo.json` | Evaluación del modelo (acierto por patrón, confusiones, acierto por plazo) |
 
 ```python
 import httpx
-url = "https://raw.githubusercontent.com/vrieraj/sinopticoFont/main/datos/pronosticos/ultimo.json"
-p = httpx.get(url, headers={"Authorization": f"token {TOKEN}"}).json()
+base = "https://vrieraj.github.io/sinopticoFont/api"
+p = httpx.get(f"{base}/ultimo.json").json()
 for d in p["dias"][:8]:
     print(d["fecha"], d["mostrado"], d["prob_mostrado"], d["estado"])
 ```
 
-Cuando sea público, sin token y también en GitHub Pages: `https://vrieraj.github.io/sinopticoFont/api/ultimo.json`
-(accesible desde cualquier web o una hoja de cálculo).
+Los mismos ficheros están en el repositorio (`datos/pronosticos/`, `datos/etiquetas.csv`).
 
 **Formato** (puede cambiar hasta la versión 1.0):
 
@@ -146,20 +148,26 @@ Cuando sea público, sin token y también en GitHub Pages: `https://vrieraj.gith
 
 Sin garantía de servicio: si un día falla el ECMWF o GitHub, ese día no hay pronóstico.
 
-## Colabora: juego de etiquetado (en preparación)
+## Colabora: juego de etiquetado
 
-Un juego de comparar mapas, sin necesidad de conocer la clasificación de Font: se muestra un día «incógnita» y dos
-patrones de referencia, y se elige **a cuál se parece más** (o «otro», o «no lo sé»). Las parejas las propone el
-modelo con sus dos patrones más probables, así que cada respuesta resuelve justo sus dudas y sus confusiones más
-frecuentes. La dificultad sube poco a poco: primero días en que un patrón destaca claramente; después, días
-igualados. Algunos días de control, con respuesta conocida, miden la fiabilidad de cada jugador; con ella se
-ponderan sus respuestas y se etiquetan los días que faltan. Servirá también para medir **cuánto coinciden las
-personas entre sí**, el techo real del problema.
+[`juego.html`](web/juego.html): se muestra el mapa de un día y dos patrones de Font, y se elige **a cuál se parece
+más** (o «otro», o «no lo sé»), sin necesidad de conocer la clasificación ni de registrarse. Las parejas son los dos
+patrones más probables según el modelo, así que cada respuesta resuelve justo sus dudas.
+
+- **Qué días**: los de 2026 que AEMET aún no ha etiquetado (para compararlos cuando los publique) y días de
+  **control** de 2020-2025 con respuesta conocida, que miden la fiabilidad de cada jugador y le dicen si acertó.
+- **Dificultad tipo Elo**: empieza con días claros y pasa a días igualados según se acierta.
+- **Sin cuentas**: un identificador anónimo en el navegador y un alias opcional. Las respuestas van a un pequeño
+  servicio ([`servicios/juego/`](servicios/juego/), Cloudflare Worker + D1, gratuito); sin él, el juego funciona en
+  «modo práctica».
+- Las preguntas y sus mapas se generan con `patrones/juego.py` (los mapas, en la rama `juego`).
+
+Inspirado en Cyclone Center (NOAA/Zooniverse) y Galaxy Zoo.
 
 ## Web
 
 `web/` (HTML + JS sin dependencias) + la API → `_site/` con `patrones/web.py`; la publica en GitHub Pages el
-workflow [`web.yml`](.github/workflows/web.yml) cuando el repositorio sea público. Páginas: pronóstico (mapa del
+workflow [`web.yml`](.github/workflows/web.yml) (Settings → Pages → Source: GitHub Actions). Páginas: pronóstico (mapa del
 ECMWF junto al patrón asignado y su ejemplo), patrones, modelo (cómo funciona y dónde falla), API y colabora. Los
 mapas del pronóstico van en la rama `mapas` (se sobrescribe cada día). Vista previa:
 
@@ -179,6 +187,13 @@ python3 -m venv .venv
 Entrenar desde cero exige descargar ERA5 del CDS de Copernicus (clave en `.env`) y unas horas de CPU; los pasos
 están en los docstrings de `patrones/` y en [`CLAUDE.md`](CLAUDE.md). El modelo entrenado está en
 [`modelos/final/`](modelos/final/).
+
+## Quién está detrás
+
+Un proyecto personal y abierto, nacido de la prevención de incendios forestales: saber con días de antelación qué
+situación sinóptica viene ayuda a anticipar las de más riesgo. **No tiene relación con AEMET ni con el ECMWF**, que
+solo son las fuentes de las etiquetas y de los pronósticos. Dudas, errores o propuestas: abre una
+[incidencia](https://github.com/vrieraj/sinopticoFont/issues).
 
 ## Licencia y atribución
 

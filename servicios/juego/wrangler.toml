@@ -1,0 +1,11 @@
+name = "sinopticofont-juego"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ORIGENES = "https://vrieraj.github.io,http://localhost:8000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sinopticofont-juego"
+database_id = "PENDIENTE"   # lo da `wrangler d1 create sinopticofont-juego`

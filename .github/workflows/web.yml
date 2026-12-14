@@ -9,7 +9,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ["web/**", "patrones/web.py", "config/**", "datos/etiquetas.csv"]
+    paths: ["web/**", "patrones/web.py", "config/**", "datos/etiquetas.csv", "datos/juego/**", "datos/modelo/**"]
   workflow_dispatch:
 
 permissions:
@@ -42,6 +42,10 @@ jobs:
         run: |
           mkdir -p _site/mapas/pronostico
           if git fetch -q --depth 1 origin mapas; then git archive FETCH_HEAD | tar -x -C _site/mapas/pronostico; fi
+      - name: Mapas del juego (rama `juego`)
+        run: |
+          mkdir -p _site/juego/mapas
+          if git fetch -q --depth 1 origin juego; then git archive FETCH_HEAD | tar -x -C _site/juego/mapas; fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

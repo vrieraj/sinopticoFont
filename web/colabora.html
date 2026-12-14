@@ -12,6 +12,11 @@
   .necesita div { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
                   padding: .6rem .8rem; display: flex; gap: .6rem; align-items: center; font-size: .88rem; }
   .necesita b { font-variant-numeric: tabular-nums; }
+  .jugar { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 1rem; align-items: center; }
+  @media (max-width: 640px) { .jugar { grid-template-columns: 1fr; } .jugar img { display: none; } }
+  .jugar img { border-radius: 8px; border: 1px solid var(--borde); }
+  .boton-jugar { display: inline-block; background: var(--acento); color: #fff; text-decoration: none; font-weight: 600;
+                 padding: .55rem 1.4rem; border-radius: 999px; }
   .pregunta { display: grid; gap: 1rem; }
   .incognita { max-width: 520px; margin: 0 auto; width: 100%; }
   .opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -42,24 +47,17 @@
   <p class="pequeno">Días etiquetados por AEMET y acierto del modelo en cada uno. Detalle en <a href="modelo.html">Modelo</a>.</p>
 
   <h2>El juego: ¿a qué patrón se parece más?</h2>
-  <div class="tarjeta aviso-caja"><strong>En preparación.</strong> Así funcionará; todavía no guarda respuestas.</div>
-  <p>No hace falta conocer la clasificación de Font. Se muestra el mapa de un día «incógnita» y dos patrones de
-    referencia, y eliges a cuál se parece más (o «otro», o «no lo sé»).</p>
-
-  <section class="tarjeta pregunta" aria-label="Ejemplo de pregunta">
-    <p class="pequeno" style="margin:0">Maqueta con los mapas del catálogo (en el juego, los mapas no dirán el patrón).</p>
-    <figure class="incognita" style="margin:0 auto">
-      <div class="mapa"><img src="mapas/09.png" alt="Mapa incógnita de ejemplo" width="760" height="620"></div>
-      <figcaption class="pequeno" style="text-align:center">Día incógnita</figcaption>
-    </figure>
-    <div class="opciones">
-      <button class="opcion" type="button" disabled><div class="mapa"><img src="mapas/05.png" alt="Referencia A" loading="lazy" width="760" height="620"></div><b>A</b></button>
-      <button class="opcion" type="button" disabled><div class="mapa"><img src="mapas/21.png" alt="Referencia B" loading="lazy" width="760" height="620"></div><b>B</b></button>
+  <div class="tarjeta jugar">
+    <div>
+      <p style="margin-top:0">No hace falta conocer la clasificación de Font ni registrarse: se muestra el mapa de un
+        día y dos patrones, y eliges a cuál se parece más (o «otro», o «no lo sé»). Empieza fácil y se pone más
+        difícil según aciertas.</p>
+      <a class="boton-jugar" href="juego.html">Jugar</a>
     </div>
-    <div class="botones"><button type="button" disabled>Otro</button><button type="button" disabled>No lo sé</button></div>
-  </section>
+    <img src="juego/mapas/ref/09.png" alt="" width="480" height="368" loading="lazy">
+  </div>
 
-  <h3 style="margin-top:1.5rem">Cómo funcionará</h3>
+  <h3 style="margin-top:1.5rem">Cómo funciona</h3>
   <ol class="pasos">
     <li><strong>Parejas del modelo.</strong> Las dos opciones son, casi siempre, los dos patrones más probables para ese
       día según el modelo: cada respuesta resuelve justo sus dudas. A veces aparece otro patrón, para no dar siempre
@@ -84,8 +82,16 @@
     <div class="tarjeta"><h3>Si tienes datos</h3><p class="pequeno">Series de días clasificados con Font (por ejemplo,
       de estudios o de servicios meteorológicos) multiplicarían las etiquetas del modelo.</p></div>
     <div class="tarjeta"><h3>Si programas</h3><p class="pequeno">Código abierto (EUPL-1.2) y datos abiertos en la
-      <a href="api.html">API</a>: ideas, errores y mejoras, bienvenidos en el repositorio.</p></div>
+      <a href="api.html">API</a>: ideas, errores y mejoras, bienvenidos en
+      <a href="https://github.com/vrieraj/sinopticoFont">GitHub</a>.</p></div>
   </div>
+
+  <h2>Quién está detrás</h2>
+  <p>Un proyecto personal y abierto, nacido de la prevención de incendios forestales: saber con días de antelación qué
+    situación sinóptica viene ayuda a anticipar las de más riesgo. No tiene relación con AEMET ni con el ECMWF, que
+    solo son las fuentes de las etiquetas y de los pronósticos. El código, los datos y cada decisión están en
+    <a href="https://github.com/vrieraj/sinopticoFont">GitHub</a>; para dudas, errores o propuestas, abre una
+    <a href="https://github.com/vrieraj/sinopticoFont/issues">incidencia</a>.</p>
 </main>
 <script src="comun.js"></script>
 <script>

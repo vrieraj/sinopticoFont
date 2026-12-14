@@ -40,7 +40,14 @@
   .confusiones { list-style: none; padding: 0; display: grid; gap: .45rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
   .confusiones li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; align-items: center; }
   .confusiones .par { display: inline-flex; gap: .3rem; align-items: center; white-space: nowrap; }
-  .dos-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+  .esquema { max-width: 760px; margin: 1rem auto; display: grid; gap: .3rem; }
+  .esquema .paso { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+                   padding: .7rem .9rem; }
+  .esquema .paso.entrada { text-align: center; background: var(--superficie-2); font-size: .9rem; }
+  .esquema .paso h3 { margin: 0 0 .25rem; font-size: .98rem; }
+  .esquema .paso p { margin: 0; font-size: .88rem; color: var(--texto-2); }
+  .esquema .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .6rem; }
+  .esquema .flecha { text-align: center; color: var(--texto-3); font-size: .82rem; }
 </style>
 </head>
 <body>
@@ -62,20 +69,26 @@
   </div>
 
   <h2>Cómo decide</h2>
-  <div class="dos-col">
-    <div class="tarjeta"><h3>Detector de elementos</h3><p class="pequeno">Busca en el mapa lo que miraría un predictor:
-      anticiclones y borrascas (posición, intensidad), dorsales y vaguadas, DANAs, el flujo sobre la Península, cómo se
-      relacionan entre sí y cómo han cambiado desde ayer: unos 400 rasgos con sentido meteorológico, que combina un
-      <em>gradient boosting</em> (muchos árboles de decisión pequeños, cada uno corrige al anterior).</p></div>
-    <div class="tarjeta"><h3>Red neuronal (CNN)</h3><p class="pequeno">Mira el mapa entero como una imagen. Antes de ver
-      etiquetas se entrenó con ~31.000 días de ERA5 a reconocer «el mismo día con pequeños cambios», y así aprendió
-      sola qué formas importan. Ayuda sobre todo en los patrones raros.</p></div>
-    <div class="tarjeta"><h3>Jefe de sala</h3><p class="pequeno">Una regresión logística que aprendió cuánto fiarse de
-      cada experto y en qué patrones. Devuelve probabilidades <strong>calibradas</strong>: cuando dice 40 %, acierta
-      más o menos el 40 % de las veces.</p></div>
-    <div class="tarjeta"><h3>Lo que se muestra</h3><p class="pequeno">El patrón no cambia por una décima (histéresis,
-      como un termostato); si ninguno destaca, el día es <strong>indefinido</strong> y se dan las situaciones
-      probables; y los cambios de patrón se confirman si varias pasadas seguidas del ECMWF los ven.</p></div>
+  <div class="esquema" aria-label="Esquema del modelo">
+    <div class="paso entrada">Mapa del día: presión, altura de 500 hPa y temperatura a 850 hPa</div>
+    <div class="flecha" aria-hidden="true">↓</div>
+    <div class="dos">
+      <div class="paso"><h3>Detector de elementos</h3><p>Busca lo que miraría un predictor: anticiclones y borrascas
+        (posición, intensidad), dorsales y vaguadas, DANAs, el flujo sobre la Península, cómo se relacionan y cómo han
+        cambiado desde ayer. Unos 400 rasgos que combina un <em>gradient boosting</em> (muchos árboles de decisión
+        pequeños, cada uno corrige al anterior).</p></div>
+      <div class="paso"><h3>Red neuronal (CNN)</h3><p>Mira el mapa entero como una imagen. Antes de ver etiquetas
+        aprendió con ~31.000 días de ERA5 a reconocer «el mismo día con pequeños cambios», y así qué formas importan.
+        Ayuda sobre todo en los patrones raros.</p></div>
+    </div>
+    <div class="flecha" aria-hidden="true">↓ cada uno da sus 23 probabilidades ↓</div>
+    <div class="paso"><h3>Jefe de sala</h3><p>Una regresión logística que aprendió cuánto fiarse de cada uno y en qué
+      patrones. Da probabilidades <strong>calibradas</strong>: cuando dice 40 %, acierta más o menos el 40 % de las
+      veces.</p></div>
+    <div class="flecha" aria-hidden="true">↓ en cada uno de los 50 miembros del ECMWF, y se promedia ↓</div>
+    <div class="paso"><h3>Suavizado y tendencia</h3><p>El patrón mostrado no cambia por una décima (histéresis, como un
+      termostato); si ninguno destaca, el día es <strong>indefinido</strong> con sus situaciones probables; y un cambio
+      de patrón se da por fiable si varias pasadas seguidas del ECMWF lo ven.</p></div>
   </div>
 
   <h2>Cuánto acierta</h2>

@@ -36,23 +36,17 @@ function detalle(cat, pr, d, elegido = d.mostrado) {
   const ej = cat.por[elegido];
   const mapa = MAPAS_OK
     ? `<div class="mapa"><img src="mapas/pronostico/d${String(d.plazo).padStart(2, "0")}.png" width="760" height="620"
-         alt="Mapa del pronóstico para el ${fechaLarga(d.fecha)}: media de los miembros del ECMWF, altura de 500 hPa en color e isobaras."></div>`
+         alt="Mapa del pronóstico del ECMWF para el ${fechaLarga(d.fecha)}: altura de 500 hPa en color e isobaras."></div>`
     : `<div class="sin-mapa">El mapa de esta pasada aún no está disponible.</div>`;
   document.getElementById("detalle").innerHTML = `
-    <figure style="margin:0">
+    <div>
       <p class="cuando-det"><strong>${titulo}</strong> · ${fechaLarga(d.fecha)} · ${d.tramo === "tendencia" ? "tendencia" : "pronóstico"} a D+${d.plazo}</p>
       ${mapa}
-      <figcaption class="pequeno" style="margin-top:.4rem">Pronóstico del ECMWF (media de ${pr.miembros} miembros; a
-        varios días vista suaviza las borrascas). Mismo estilo que los mapas de los patrones: altura de 500 hPa en color
-        e isobaras cada 4 hPa. Más mapas en <a href="https://charts.ecmwf.int/" rel="noopener">ECMWF Charts</a>.</figcaption>
-    </figure>
-    <div>
+    </div>
+    <div class="der">
       <p class="cuando-det">Patrón asignado${aviso}</p>
       <div class="titular">${insignia(cat, d.mostrado)}<div><h2>${p.nombre}</h2>
         <span class="pequeno">${p.codigo} · familia ${p.familia}: ${cat.familias[p.familia].nombre}</span></div></div>
-      <p class="resumen-cifras"><b>${pct(d.prob_mostrado)}</b> de probabilidad · lo ven <b>${pct(d.acuerdo_miembros)}</b>
-        de los miembros · a este plazo acertamos el <b>${pct(d.acierto_backtest.top1)}</b> de las veces
-        (<b>${pct(d.acierto_backtest.top3)}</b> entre los tres primeros)</p>
       <div class="top3" role="radiogroup" aria-label="Los tres patrones más probables: elige uno para ver su mapa de ejemplo">
         ${top.slice(0, 3).map(x => `
           <button type="button" class="op" role="radio" aria-checked="${x.patron === elegido}" data-p="${x.patron}">
@@ -62,12 +56,17 @@ function detalle(cat, pr, d, elegido = d.mostrado) {
           </button>`).join("")}
       </div>
       <div class="comparar">
-        <h3>Para comparar: el patrón ${elegido} según Font</h3>
-        <div class="mapa"><img src="${ej.mapa}" width="760" height="620"
+        <h3>El patrón ${elegido} según Font (ejemplo del ${ej.fecha_ejemplo.split("-").reverse().join("/")})</h3>
+        <div class="mapa"><img src="juego/mapas/ref/${String(elegido).padStart(2, "0")}.png" width="720" height="552"
+          onerror="this.onerror=null; this.src='${ej.mapa}'"
           alt="Día de ejemplo de Font del patrón ${elegido} (${ej.nombre}), redibujado con ERA5."></div>
-        <p class="pequeno" style="margin:.4rem 0 0">Ejemplo de Font (${ej.fecha_ejemplo.split("-").reverse().join("/")}),
-          redibujado con ERA5. ${ej.resumen} <a href="patrones.html#p${elegido}">Catálogo</a>.</p>
       </div>
+    </div>
+    <div class="pie-det">
+      <b>${pct(d.prob_mostrado)}</b> de probabilidad · lo ven <b>${pct(d.acuerdo_miembros)}</b> de los miembros ·
+      a este plazo acertamos el <b>${pct(d.acierto_backtest.top1)}</b> de las veces (<b>${pct(d.acierto_backtest.top3)}</b> entre los tres primeros)
+      <p class="pequeno">Izquierda: pronóstico del ECMWF (media de ${pr.miembros} miembros). Derecha: día de ejemplo de
+        Font redibujado con ERA5. <a href="patrones.html#p${elegido}">Ver el patrón en el catálogo</a>.</p>
     </div>`;
   document.querySelectorAll("#detalle .op").forEach(b =>
     b.addEventListener("click", () => detalle(cat, pr, d, +b.dataset.p)));

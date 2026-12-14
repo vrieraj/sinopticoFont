@@ -5,6 +5,8 @@
 - `patrones.json`: catálogo de los 23 tipos con su familia;
 - `etiquetas/AAAA.json` + `etiquetas/indice.json`: la base de datos de días etiquetados (de `datos/etiquetas.csv`);
 - `modelo.json`: evaluación del modelo (`datos/modelo/evaluacion.json`, de `evaluacion_web.py`);
+- `juego/items.json`: preguntas del juego (`datos/juego/items.json`, de `juego.py`); sus mapas, en `_site/juego/mapas/`
+  (de `datos/juego/mapas/` o, en la Action, de la rama `juego`);
 los mapas del último pronóstico en `_site/mapas/pronostico/` (si están en `datos/ecmwf/mapas/`; en la Action, de
 la rama `mapas`) y los mapas de los 23 días de ejemplo de Font redibujados con ERA5 en `_site/mapas/NN.png`.
 
@@ -30,6 +32,7 @@ ETIQUETAS = RAIZ / "datos" / "etiquetas.csv"
 MAPAS = RAIZ / "docs" / "control_era5" / "patrones"
 MAPAS_PRONOSTICO = RAIZ / "datos" / "ecmwf" / "mapas"
 EVALUACION = RAIZ / "datos" / "modelo" / "evaluacion.json"
+JUEGO = RAIZ / "datos" / "juego"
 LICENCIA = "CC BY 4.0 · sinopticoFont. Etiquetas: AEMET (cada una enlaza a su informe). Pronóstico: ECMWF open data."
 
 
@@ -84,6 +87,10 @@ def main() -> None:
     if MAPAS_PRONOSTICO.exists():                     # en local; en la Action vienen de la rama `mapas`
         shutil.copytree(MAPAS_PRONOSTICO, SITIO / "mapas" / "pronostico")
     shutil.copy(EVALUACION, api / "modelo.json")
+    (api / "juego").mkdir()
+    shutil.copy(JUEGO / "items.json", api / "juego" / "items.json")
+    if (JUEGO / "mapas").exists():                   # en local; en la Action vienen de la rama `juego`
+        shutil.copytree(JUEGO / "mapas", SITIO / "juego" / "mapas")
     (SITIO / ".nojekyll").touch()
     print(f"{SITIO}: {sum(1 for _ in SITIO.rglob('*') if _.is_file())} ficheros")
 

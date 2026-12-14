@@ -1,0 +1,4272 @@
+{
+"generado": "2026-12-15",
+"descripcion": "Preguntas del juego: «nueva» = día sin etiqueta de AEMET (2026); «control» = respuesta conocida.",
+"niveles": {
+"1": "un patrón destaca claramente",
+"2": "bastante claro",
+"3": "dudoso",
+"4": "muy igualado"
+},
+"items": [
+{
+"id": "n2026-04-20",
+"tipo": "nueva",
+"fecha": "2026-04-20",
+"a": 12,
+"b": 20,
+"alternativas": [
+5,
+9,
+21,
+17
+],
+"margen": 0.609,
+"nivel": 1
+},
+{
+"id": "n2026-04-21",
+"tipo": "nueva",
+"fecha": "2026-04-21",
+"a": 12,
+"b": 16,
+"alternativas": [
+6,
+13,
+20,
+11
+],
+"margen": 0.675,
+"nivel": 1
+},
+{
+"id": "n2026-04-22",
+"tipo": "nueva",
+"fecha": "2026-04-22",
+"a": 12,
+"b": 11,
+"alternativas": [
+16,
+6,
+21,
+9
+],
+"margen": 0.135,
+"nivel": 3
+},
+{
+"id": "n2026-04-23",
+"tipo": "nueva",
+"fecha": "2026-04-23",
+"a": 11,
+"b": 12,
+"alternativas": [
+16,
+9,
+17,
+21
+],
+"margen": 0.122,
+"nivel": 3
+},
+{
+"id": "n2026-04-24",
+"tipo": "nueva",
+"fecha": "2026-04-24",
+"a": 11,
+"b": 12,
+"alternativas": [
+16,
+1,
+9,
+6
+],
+"margen": 0.068,
+"nivel": 4
+},
+{
+"id": "n2026-04-25",
+"tipo": "nueva",
+"fecha": "2026-04-25",
+"a": 12,
+"b": 17,
+"alternativas": [
+5,
+21,
+16,
+13
+],
+"margen": 0.244,
+"nivel": 2
+},
+{
+"id": "n2026-04-26",
+"tipo": "nueva",
+"fecha": "2026-04-26",
+"a": 17,
+"b": 13,
+"alternativas": [
+12,
+5,
+20,
+16
+],
+"margen": 0.003,
+"nivel": 4
+},
+{
+"id": "n2026-04-27",
+"tipo": "nueva",
+"fecha": "2026-04-27",
+"a": 17,
+"b": 20,
+"alternativas": [
+13,
+5,
+12,
+16
+],
+"margen": 0.038,
+"nivel": 4
+},
+{
+"id": "n2026-04-28",
+"tipo": "nueva",
+"fecha": "2026-04-28",
+"a": 12,
+"b": 17,
+"alternativas": [
+13,
+16,
+20,
+21
+],
+"margen": 0.022,
+"nivel": 4
+},
+{
+"id": "n2026-04-29",
+"tipo": "nueva",
+"fecha": "2026-04-29",
+"a": 12,
+"b": 13,
+"alternativas": [
+6,
+20,
+17,
+16
+],
+"margen": 0.841,
+"nivel": 1
+},
+{
+"id": "n2026-04-30",
+"tipo": "nueva",
+"fecha": "2026-04-30",
+"a": 12,
+"b": 11,
+"alternativas": [
+17,
+16,
+6,
+21
+],
+"margen": 0.649,
+"nivel": 1
+},
+{
+"id": "n2026-05-01",
+"tipo": "nueva",
+"fecha": "2026-05-01",
+"a": 12,
+"b": 11,
+"alternativas": [
+17,
+21,
+16,
+20
+],
+"margen": 0.533,
+"nivel": 1
+},
+{
+"id": "n2026-05-02",
+"tipo": "nueva",
+"fecha": "2026-05-02",
+"a": 12,
+"b": 6,
+"alternativas": [
+1,
+20,
+17,
+21
+],
+"margen": 0.561,
+"nivel": 1
+},
+{
+"id": "n2026-05-03",
+"tipo": "nueva",
+"fecha": "2026-05-03",
+"a": 12,
+"b": 6,
+"alternativas": [
+7,
+2,
+23,
+1
+],
+"margen": 0.04,
+"nivel": 4
+},
+{
+"id": "n2026-05-04",
+"tipo": "nueva",
+"fecha": "2026-05-04",
+"a": 6,
+"b": 12,
+"alternativas": [
+7,
+20,
+8,
+23
+],
+"margen": 0.045,
+"nivel": 4
+},
+{
+"id": "n2026-05-05",
+"tipo": "nueva",
+"fecha": "2026-05-05",
+"a": 12,
+"b": 6,
+"alternativas": [
+8,
+2,
+7,
+5
+],
+"margen": 0.165,
+"nivel": 3
+},
+{
+"id": "n2026-05-06",
+"tipo": "nueva",
+"fecha": "2026-05-06",
+"a": 12,
+"b": 8,
+"alternativas": [
+5,
+13,
+6,
+20
+],
+"margen": 0.102,
+"nivel": 3
+},
+{
+"id": "n2026-05-07",
+"tipo": "nueva",
+"fecha": "2026-05-07",
+"a": 12,
+"b": 13,
+"alternativas": [
+6,
+17,
+5,
+20
+],
+"margen": 0.846,
+"nivel": 1
+},
+{
+"id": "n2026-05-08",
+"tipo": "nueva",
+"fecha": "2026-05-08",
+"a": 12,
+"b": 13,
+"alternativas": [
+6,
+17,
+20,
+21
+],
+"margen": 0.819,
+"nivel": 1
+},
+{
+"id": "n2026-05-09",
+"tipo": "nueva",
+"fecha": "2026-05-09",
+"a": 12,
+"b": 6,
+"alternativas": [
+13,
+20,
+11,
+16
+],
+"margen": 0.816,
+"nivel": 1
+},
+{
+"id": "n2026-05-10",
+"tipo": "nueva",
+"fecha": "2026-05-10",
+"a": 12,
+"b": 6,
+"alternativas": [
+17,
+20,
+13,
+21
+],
+"margen": 0.818,
+"nivel": 1
+},
+{
+"id": "n2026-05-11",
+"tipo": "nueva",
+"fecha": "2026-05-11",
+"a": 12,
+"b": 17,
+"alternativas": [
+20,
+21,
+6,
+13
+],
+"margen": 0.724,
+"nivel": 1
+},
+{
+"id": "n2026-05-12",
+"tipo": "nueva",
+"fecha": "2026-05-12",
+"a": 12,
+"b": 17,
+"alternativas": [
+7,
+21,
+18,
+8
+],
+"margen": 0.202,
+"nivel": 2
+},
+{
+"id": "n2026-05-13",
+"tipo": "nueva",
+"fecha": "2026-05-13",
+"a": 8,
+"b": 17,
+"alternativas": [
+10,
+12,
+18,
+7
+],
+"margen": 0.134,
+"nivel": 3
+},
+{
+"id": "n2026-05-14",
+"tipo": "nueva",
+"fecha": "2026-05-14",
+"a": 12,
+"b": 8,
+"alternativas": [
+13,
+7,
+10,
+2
+],
+"margen": 0.061,
+"nivel": 4
+},
+{
+"id": "n2026-05-15",
+"tipo": "nueva",
+"fecha": "2026-05-15",
+"a": 8,
+"b": 2,
+"alternativas": [
+1,
+7,
+12,
+5
+],
+"margen": 0.328,
+"nivel": 2
+},
+{
+"id": "n2026-05-16",
+"tipo": "nueva",
+"fecha": "2026-05-16",
+"a": 8,
+"b": 1,
+"alternativas": [
+5,
+7,
+3,
+2
+],
+"margen": 0.119,
+"nivel": 3
+},
+{
+"id": "n2026-05-17",
+"tipo": "nueva",
+"fecha": "2026-05-17",
+"a": 5,
+"b": 3,
+"alternativas": [
+8,
+1,
+7,
+2
+],
+"margen": 0.084,
+"nivel": 4
+},
+{
+"id": "n2026-05-18",
+"tipo": "nueva",
+"fecha": "2026-05-18",
+"a": 3,
+"b": 1,
+"alternativas": [
+2,
+5,
+8,
+23
+],
+"margen": 0.042,
+"nivel": 4
+},
+{
+"id": "n2026-05-19",
+"tipo": "nueva",
+"fecha": "2026-05-19",
+"a": 1,
+"b": 9,
+"alternativas": [
+3,
+4,
+5,
+2
+],
+"margen": 0.08,
+"nivel": 4
+},
+{
+"id": "n2026-05-20",
+"tipo": "nueva",
+"fecha": "2026-05-20",
+"a": 9,
+"b": 1,
+"alternativas": [
+11,
+5,
+4,
+21
+],
+"margen": 0.581,
+"nivel": 1
+},
+{
+"id": "n2026-05-21",
+"tipo": "nueva",
+"fecha": "2026-05-21",
+"a": 9,
+"b": 11,
+"alternativas": [
+1,
+5,
+4,
+16
+],
+"margen": 0.605,
+"nivel": 1
+},
+{
+"id": "n2026-05-22",
+"tipo": "nueva",
+"fecha": "2026-05-22",
+"a": 9,
+"b": 5,
+"alternativas": [
+11,
+1,
+21,
+16
+],
+"margen": 0.868,
+"nivel": 1
+},
+{
+"id": "n2026-05-23",
+"tipo": "nueva",
+"fecha": "2026-05-23",
+"a": 5,
+"b": 9,
+"alternativas": [
+21,
+8,
+12,
+16
+],
+"margen": 0.132,
+"nivel": 3
+},
+{
+"id": "n2026-05-24",
+"tipo": "nueva",
+"fecha": "2026-05-24",
+"a": 9,
+"b": 5,
+"alternativas": [
+16,
+21,
+12,
+11
+],
+"margen": 0.103,
+"nivel": 3
+},
+{
+"id": "n2026-05-25",
+"tipo": "nueva",
+"fecha": "2026-05-25",
+"a": 9,
+"b": 5,
+"alternativas": [
+16,
+21,
+11,
+12
+],
+"margen": 0.259,
+"nivel": 2
+},
+{
+"id": "n2026-05-26",
+"tipo": "nueva",
+"fecha": "2026-05-26",
+"a": 9,
+"b": 11,
+"alternativas": [
+16,
+5,
+21,
+12
+],
+"margen": 0.49,
+"nivel": 1
+},
+{
+"id": "n2026-05-27",
+"tipo": "nueva",
+"fecha": "2026-05-27",
+"a": 9,
+"b": 11,
+"alternativas": [
+5,
+1,
+16,
+23
+],
+"margen": 0.301,
+"nivel": 2
+},
+{
+"id": "n2026-05-28",
+"tipo": "nueva",
+"fecha": "2026-05-28",
+"a": 9,
+"b": 5,
+"alternativas": [
+1,
+11,
+2,
+21
+],
+"margen": 0.685,
+"nivel": 1
+},
+{
+"id": "n2026-05-29",
+"tipo": "nueva",
+"fecha": "2026-05-29",
+"a": 9,
+"b": 5,
+"alternativas": [
+11,
+21,
+16,
+1
+],
+"margen": 0.823,
+"nivel": 1
+},
+{
+"id": "n2026-05-30",
+"tipo": "nueva",
+"fecha": "2026-05-30",
+"a": 9,
+"b": 5,
+"alternativas": [
+1,
+20,
+21,
+8
+],
+"margen": 0.485,
+"nivel": 1
+},
+{
+"id": "n2026-05-31",
+"tipo": "nueva",
+"fecha": "2026-05-31",
+"a": 9,
+"b": 5,
+"alternativas": [
+8,
+20,
+21,
+1
+],
+"margen": 0.236,
+"nivel": 2
+},
+{
+"id": "n2026-06-01",
+"tipo": "nueva",
+"fecha": "2026-06-01",
+"a": 5,
+"b": 9,
+"alternativas": [
+1,
+8,
+20,
+21
+],
+"margen": 0.478,
+"nivel": 1
+},
+{
+"id": "n2026-06-02",
+"tipo": "nueva",
+"fecha": "2026-06-02",
+"a": 5,
+"b": 8,
+"alternativas": [
+1,
+9,
+7,
+3
+],
+"margen": 0.174,
+"nivel": 3
+},
+{
+"id": "n2026-06-03",
+"tipo": "nueva",
+"fecha": "2026-06-03",
+"a": 5,
+"b": 1,
+"alternativas": [
+8,
+3,
+9,
+2
+],
+"margen": 0.053,
+"nivel": 4
+},
+{
+"id": "n2026-06-04",
+"tipo": "nueva",
+"fecha": "2026-06-04",
+"a": 1,
+"b": 5,
+"alternativas": [
+3,
+8,
+7,
+2
+],
+"margen": 0.275,
+"nivel": 2
+},
+{
+"id": "n2026-06-05",
+"tipo": "nueva",
+"fecha": "2026-06-05",
+"a": 1,
+"b": 5,
+"alternativas": [
+3,
+7,
+8,
+2
+],
+"margen": 0.006,
+"nivel": 4
+},
+{
+"id": "n2026-06-06",
+"tipo": "nueva",
+"fecha": "2026-06-06",
+"a": 5,
+"b": 1,
+"alternativas": [
+9,
+20,
+8,
+2
+],
+"margen": 0.215,
+"nivel": 2
+},
+{
+"id": "n2026-06-07",
+"tipo": "nueva",
+"fecha": "2026-06-07",
+"a": 5,
+"b": 9,
+"alternativas": [
+21,
+8,
+1,
+20
+],
+"margen": 0.326,
+"nivel": 2
+},
+{
+"id": "n2026-06-08",
+"tipo": "nueva",
+"fecha": "2026-06-08",
+"a": 5,
+"b": 9,
+"alternativas": [
+8,
+1,
+20,
+3
+],
+"margen": 0.356,
+"nivel": 2
+},
+{
+"id": "n2026-06-09",
+"tipo": "nueva",
+"fecha": "2026-06-09",
+"a": 5,
+"b": 8,
+"alternativas": [
+9,
+20,
+1,
+2
+],
+"margen": 0.246,
+"nivel": 2
+},
+{
+"id": "n2026-06-10",
+"tipo": "nueva",
+"fecha": "2026-06-10",
+"a": 5,
+"b": 8,
+"alternativas": [
+9,
+20,
+3,
+1
+],
+"margen": 0.309,
+"nivel": 2
+},
+{
+"id": "n2026-06-11",
+"tipo": "nueva",
+"fecha": "2026-06-11",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+1,
+20,
+8
+],
+"margen": 0.575,
+"nivel": 1
+},
+{
+"id": "n2026-06-12",
+"tipo": "nueva",
+"fecha": "2026-06-12",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+1,
+16,
+17
+],
+"margen": 0.867,
+"nivel": 1
+},
+{
+"id": "n2026-06-13",
+"tipo": "nueva",
+"fecha": "2026-06-13",
+"a": 5,
+"b": 9,
+"alternativas": [
+21,
+12,
+11,
+8
+],
+"margen": 0.207,
+"nivel": 2
+},
+{
+"id": "n2026-06-14",
+"tipo": "nueva",
+"fecha": "2026-06-14",
+"a": 5,
+"b": 12,
+"alternativas": [
+20,
+9,
+21,
+1
+],
+"margen": 0.486,
+"nivel": 1
+},
+{
+"id": "n2026-06-15",
+"tipo": "nueva",
+"fecha": "2026-06-15",
+"a": 5,
+"b": 9,
+"alternativas": [
+1,
+8,
+3,
+2
+],
+"margen": 0.446,
+"nivel": 1
+},
+{
+"id": "n2026-06-16",
+"tipo": "nueva",
+"fecha": "2026-06-16",
+"a": 5,
+"b": 9,
+"alternativas": [
+8,
+3,
+20,
+21
+],
+"margen": 0.028,
+"nivel": 4
+},
+{
+"id": "n2026-06-17",
+"tipo": "nueva",
+"fecha": "2026-06-17",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+20,
+1,
+8
+],
+"margen": 0.452,
+"nivel": 1
+},
+{
+"id": "n2026-06-18",
+"tipo": "nueva",
+"fecha": "2026-06-18",
+"a": 9,
+"b": 5,
+"alternativas": [
+11,
+21,
+8,
+12
+],
+"margen": 0.135,
+"nivel": 3
+},
+{
+"id": "n2026-06-19",
+"tipo": "nueva",
+"fecha": "2026-06-19",
+"a": 9,
+"b": 5,
+"alternativas": [
+11,
+8,
+23,
+21
+],
+"margen": 0.039,
+"nivel": 4
+},
+{
+"id": "n2026-06-20",
+"tipo": "nueva",
+"fecha": "2026-06-20",
+"a": 9,
+"b": 5,
+"alternativas": [
+11,
+21,
+16,
+8
+],
+"margen": 0.9,
+"nivel": 1
+},
+{
+"id": "n2026-06-21",
+"tipo": "nueva",
+"fecha": "2026-06-21",
+"a": 9,
+"b": 5,
+"alternativas": [
+11,
+16,
+21,
+12
+],
+"margen": 0.879,
+"nivel": 1
+},
+{
+"id": "n2026-06-22",
+"tipo": "nueva",
+"fecha": "2026-06-22",
+"a": 9,
+"b": 5,
+"alternativas": [
+20,
+21,
+12,
+16
+],
+"margen": 0.285,
+"nivel": 2
+},
+{
+"id": "n2026-06-23",
+"tipo": "nueva",
+"fecha": "2026-06-23",
+"a": 9,
+"b": 5,
+"alternativas": [
+20,
+12,
+21,
+17
+],
+"margen": 0.309,
+"nivel": 2
+},
+{
+"id": "n2026-06-24",
+"tipo": "nueva",
+"fecha": "2026-06-24",
+"a": 20,
+"b": 9,
+"alternativas": [
+5,
+12,
+21,
+8
+],
+"margen": 0.005,
+"nivel": 4
+},
+{
+"id": "n2026-06-25",
+"tipo": "nueva",
+"fecha": "2026-06-25",
+"a": 20,
+"b": 12,
+"alternativas": [
+5,
+8,
+9,
+21
+],
+"margen": 0.046,
+"nivel": 4
+},
+{
+"id": "n2026-06-26",
+"tipo": "nueva",
+"fecha": "2026-06-26",
+"a": 5,
+"b": 9,
+"alternativas": [
+12,
+20,
+8,
+21
+],
+"margen": 0.235,
+"nivel": 2
+},
+{
+"id": "n2026-06-27",
+"tipo": "nueva",
+"fecha": "2026-06-27",
+"a": 9,
+"b": 5,
+"alternativas": [
+8,
+20,
+12,
+21
+],
+"margen": 0.056,
+"nivel": 4
+},
+{
+"id": "n2026-06-28",
+"tipo": "nueva",
+"fecha": "2026-06-28",
+"a": 9,
+"b": 5,
+"alternativas": [
+8,
+20,
+21,
+1
+],
+"margen": 0.575,
+"nivel": 1
+},
+{
+"id": "n2026-06-29",
+"tipo": "nueva",
+"fecha": "2026-06-29",
+"a": 9,
+"b": 5,
+"alternativas": [
+20,
+8,
+21,
+1
+],
+"margen": 0.686,
+"nivel": 1
+},
+{
+"id": "n2026-06-30",
+"tipo": "nueva",
+"fecha": "2026-06-30",
+"a": 9,
+"b": 5,
+"alternativas": [
+8,
+20,
+21,
+1
+],
+"margen": 0.601,
+"nivel": 1
+},
+{
+"id": "n2026-07-01",
+"tipo": "nueva",
+"fecha": "2026-07-01",
+"a": 9,
+"b": 5,
+"alternativas": [
+8,
+20,
+21,
+1
+],
+"margen": 0.548,
+"nivel": 1
+},
+{
+"id": "n2026-07-02",
+"tipo": "nueva",
+"fecha": "2026-07-02",
+"a": 9,
+"b": 5,
+"alternativas": [
+8,
+20,
+21,
+1
+],
+"margen": 0.656,
+"nivel": 1
+},
+{
+"id": "n2026-07-03",
+"tipo": "nueva",
+"fecha": "2026-07-03",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+16,
+1,
+20
+],
+"margen": 0.832,
+"nivel": 1
+},
+{
+"id": "n2026-07-04",
+"tipo": "nueva",
+"fecha": "2026-07-04",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+16,
+1,
+8
+],
+"margen": 0.871,
+"nivel": 1
+},
+{
+"id": "n2026-07-05",
+"tipo": "nueva",
+"fecha": "2026-07-05",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+20,
+8,
+1
+],
+"margen": 0.714,
+"nivel": 1
+},
+{
+"id": "n2026-07-06",
+"tipo": "nueva",
+"fecha": "2026-07-06",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+20,
+1,
+8
+],
+"margen": 0.788,
+"nivel": 1
+},
+{
+"id": "n2026-07-07",
+"tipo": "nueva",
+"fecha": "2026-07-07",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+1,
+20,
+8
+],
+"margen": 0.726,
+"nivel": 1
+},
+{
+"id": "n2026-07-08",
+"tipo": "nueva",
+"fecha": "2026-07-08",
+"a": 9,
+"b": 5,
+"alternativas": [
+1,
+21,
+20,
+8
+],
+"margen": 0.588,
+"nivel": 1
+},
+{
+"id": "n2026-07-09",
+"tipo": "nueva",
+"fecha": "2026-07-09",
+"a": 5,
+"b": 9,
+"alternativas": [
+20,
+8,
+12,
+21
+],
+"margen": 0.01,
+"nivel": 4
+},
+{
+"id": "n2026-07-10",
+"tipo": "nueva",
+"fecha": "2026-07-10",
+"a": 20,
+"b": 5,
+"alternativas": [
+12,
+9,
+8,
+21
+],
+"margen": 0.618,
+"nivel": 1
+},
+{
+"id": "n2026-07-11",
+"tipo": "nueva",
+"fecha": "2026-07-11",
+"a": 20,
+"b": 12,
+"alternativas": [
+5,
+16,
+8,
+21
+],
+"margen": 0.681,
+"nivel": 1
+},
+{
+"id": "n2026-07-12",
+"tipo": "nueva",
+"fecha": "2026-07-12",
+"a": 20,
+"b": 12,
+"alternativas": [
+5,
+9,
+8,
+16
+],
+"margen": 0.547,
+"nivel": 1
+},
+{
+"id": "n2026-07-13",
+"tipo": "nueva",
+"fecha": "2026-07-13",
+"a": 20,
+"b": 12,
+"alternativas": [
+5,
+9,
+8,
+21
+],
+"margen": 0.261,
+"nivel": 2
+},
+{
+"id": "n2026-07-14",
+"tipo": "nueva",
+"fecha": "2026-07-14",
+"a": 5,
+"b": 9,
+"alternativas": [
+20,
+12,
+8,
+21
+],
+"margen": 0.011,
+"nivel": 4
+},
+{
+"id": "n2026-07-15",
+"tipo": "nueva",
+"fecha": "2026-07-15",
+"a": 9,
+"b": 5,
+"alternativas": [
+20,
+12,
+21,
+8
+],
+"margen": 0.398,
+"nivel": 2
+},
+{
+"id": "n2026-07-16",
+"tipo": "nueva",
+"fecha": "2026-07-16",
+"a": 20,
+"b": 8,
+"alternativas": [
+9,
+5,
+12,
+7
+],
+"margen": 0.125,
+"nivel": 3
+},
+{
+"id": "n2026-07-17",
+"tipo": "nueva",
+"fecha": "2026-07-17",
+"a": 8,
+"b": 7,
+"alternativas": [
+20,
+12,
+5,
+9
+],
+"margen": 0.25,
+"nivel": 2
+},
+{
+"id": "n2026-07-18",
+"tipo": "nueva",
+"fecha": "2026-07-18",
+"a": 20,
+"b": 8,
+"alternativas": [
+5,
+12,
+9,
+7
+],
+"margen": 0.025,
+"nivel": 4
+},
+{
+"id": "n2026-07-19",
+"tipo": "nueva",
+"fecha": "2026-07-19",
+"a": 5,
+"b": 20,
+"alternativas": [
+8,
+9,
+12,
+21
+],
+"margen": 0.111,
+"nivel": 3
+},
+{
+"id": "n2026-07-20",
+"tipo": "nueva",
+"fecha": "2026-07-20",
+"a": 5,
+"b": 9,
+"alternativas": [
+20,
+8,
+12,
+21
+],
+"margen": 0.243,
+"nivel": 2
+},
+{
+"id": "n2026-07-21",
+"tipo": "nueva",
+"fecha": "2026-07-21",
+"a": 5,
+"b": 9,
+"alternativas": [
+20,
+8,
+21,
+12
+],
+"margen": 0.142,
+"nivel": 3
+},
+{
+"id": "n2026-07-22",
+"tipo": "nueva",
+"fecha": "2026-07-22",
+"a": 5,
+"b": 9,
+"alternativas": [
+20,
+8,
+21,
+12
+],
+"margen": 0.267,
+"nivel": 2
+},
+{
+"id": "n2026-07-23",
+"tipo": "nueva",
+"fecha": "2026-07-23",
+"a": 9,
+"b": 5,
+"alternativas": [
+8,
+20,
+21,
+12
+],
+"margen": 0.107,
+"nivel": 3
+},
+{
+"id": "n2026-07-24",
+"tipo": "nueva",
+"fecha": "2026-07-24",
+"a": 8,
+"b": 20,
+"alternativas": [
+5,
+12,
+9,
+7
+],
+"margen": 0.171,
+"nivel": 3
+},
+{
+"id": "n2026-07-25",
+"tipo": "nueva",
+"fecha": "2026-07-25",
+"a": 8,
+"b": 7,
+"alternativas": [
+20,
+5,
+12,
+9
+],
+"margen": 0.541,
+"nivel": 1
+},
+{
+"id": "n2026-07-26",
+"tipo": "nueva",
+"fecha": "2026-07-26",
+"a": 8,
+"b": 5,
+"alternativas": [
+20,
+9,
+7,
+2
+],
+"margen": 0.376,
+"nivel": 2
+},
+{
+"id": "n2026-07-27",
+"tipo": "nueva",
+"fecha": "2026-07-27",
+"a": 9,
+"b": 5,
+"alternativas": [
+20,
+21,
+8,
+1
+],
+"margen": 0.308,
+"nivel": 2
+},
+{
+"id": "n2026-07-28",
+"tipo": "nueva",
+"fecha": "2026-07-28",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+20,
+1,
+12
+],
+"margen": 0.749,
+"nivel": 1
+},
+{
+"id": "n2026-07-29",
+"tipo": "nueva",
+"fecha": "2026-07-29",
+"a": 9,
+"b": 5,
+"alternativas": [
+1,
+21,
+20,
+8
+],
+"margen": 0.858,
+"nivel": 1
+},
+{
+"id": "n2026-07-30",
+"tipo": "nueva",
+"fecha": "2026-07-30",
+"a": 9,
+"b": 5,
+"alternativas": [
+1,
+21,
+20,
+8
+],
+"margen": 0.867,
+"nivel": 1
+},
+{
+"id": "n2026-07-31",
+"tipo": "nueva",
+"fecha": "2026-07-31",
+"a": 9,
+"b": 5,
+"alternativas": [
+1,
+21,
+16,
+20
+],
+"margen": 0.814,
+"nivel": 1
+},
+{
+"id": "n2026-08-01",
+"tipo": "nueva",
+"fecha": "2026-08-01",
+"a": 9,
+"b": 5,
+"alternativas": [
+1,
+20,
+21,
+8
+],
+"margen": 0.529,
+"nivel": 1
+},
+{
+"id": "n2026-08-02",
+"tipo": "nueva",
+"fecha": "2026-08-02",
+"a": 5,
+"b": 9,
+"alternativas": [
+1,
+20,
+8,
+12
+],
+"margen": 0.345,
+"nivel": 2
+},
+{
+"id": "n2026-08-03",
+"tipo": "nueva",
+"fecha": "2026-08-03",
+"a": 5,
+"b": 8,
+"alternativas": [
+1,
+7,
+12,
+9
+],
+"margen": 0.118,
+"nivel": 3
+},
+{
+"id": "n2026-08-04",
+"tipo": "nueva",
+"fecha": "2026-08-04",
+"a": 9,
+"b": 5,
+"alternativas": [
+1,
+8,
+20,
+7
+],
+"margen": 0.33,
+"nivel": 2
+},
+{
+"id": "n2026-08-05",
+"tipo": "nueva",
+"fecha": "2026-08-05",
+"a": 9,
+"b": 5,
+"alternativas": [
+8,
+20,
+1,
+21
+],
+"margen": 0.751,
+"nivel": 1
+},
+{
+"id": "n2026-08-06",
+"tipo": "nueva",
+"fecha": "2026-08-06",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+20,
+1,
+8
+],
+"margen": 0.767,
+"nivel": 1
+},
+{
+"id": "n2026-08-07",
+"tipo": "nueva",
+"fecha": "2026-08-07",
+"a": 9,
+"b": 5,
+"alternativas": [
+20,
+21,
+1,
+8
+],
+"margen": 0.756,
+"nivel": 1
+},
+{
+"id": "n2026-08-08",
+"tipo": "nueva",
+"fecha": "2026-08-08",
+"a": 5,
+"b": 20,
+"alternativas": [
+12,
+9,
+21,
+8
+],
+"margen": 0.258,
+"nivel": 2
+},
+{
+"id": "n2026-08-09",
+"tipo": "nueva",
+"fecha": "2026-08-09",
+"a": 5,
+"b": 9,
+"alternativas": [
+20,
+12,
+8,
+21
+],
+"margen": 0.261,
+"nivel": 2
+},
+{
+"id": "n2026-08-10",
+"tipo": "nueva",
+"fecha": "2026-08-10",
+"a": 9,
+"b": 5,
+"alternativas": [
+20,
+1,
+21,
+8
+],
+"margen": 0.252,
+"nivel": 2
+},
+{
+"id": "n2026-08-11",
+"tipo": "nueva",
+"fecha": "2026-08-11",
+"a": 9,
+"b": 5,
+"alternativas": [
+20,
+21,
+11,
+1
+],
+"margen": 0.597,
+"nivel": 1
+},
+{
+"id": "n2026-08-12",
+"tipo": "nueva",
+"fecha": "2026-08-12",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+11,
+1,
+20
+],
+"margen": 0.772,
+"nivel": 1
+},
+{
+"id": "n2026-08-13",
+"tipo": "nueva",
+"fecha": "2026-08-13",
+"a": 9,
+"b": 5,
+"alternativas": [
+20,
+21,
+8,
+1
+],
+"margen": 0.508,
+"nivel": 1
+},
+{
+"id": "n2026-08-14",
+"tipo": "nueva",
+"fecha": "2026-08-14",
+"a": 5,
+"b": 8,
+"alternativas": [
+9,
+20,
+21,
+7
+],
+"margen": 0.141,
+"nivel": 3
+},
+{
+"id": "n2026-08-15",
+"tipo": "nueva",
+"fecha": "2026-08-15",
+"a": 20,
+"b": 8,
+"alternativas": [
+5,
+9,
+12,
+21
+],
+"margen": 0.391,
+"nivel": 2
+},
+{
+"id": "n2026-08-16",
+"tipo": "nueva",
+"fecha": "2026-08-16",
+"a": 20,
+"b": 5,
+"alternativas": [
+8,
+9,
+21,
+12
+],
+"margen": 0.176,
+"nivel": 3
+},
+{
+"id": "n2026-08-17",
+"tipo": "nueva",
+"fecha": "2026-08-17",
+"a": 5,
+"b": 8,
+"alternativas": [
+9,
+20,
+21,
+3
+],
+"margen": 0.389,
+"nivel": 2
+},
+{
+"id": "n2026-08-18",
+"tipo": "nueva",
+"fecha": "2026-08-18",
+"a": 5,
+"b": 9,
+"alternativas": [
+8,
+21,
+20,
+1
+],
+"margen": 0.322,
+"nivel": 2
+},
+{
+"id": "n2026-08-19",
+"tipo": "nueva",
+"fecha": "2026-08-19",
+"a": 5,
+"b": 8,
+"alternativas": [
+7,
+20,
+12,
+1
+],
+"margen": 0.075,
+"nivel": 4
+},
+{
+"id": "n2026-08-20",
+"tipo": "nueva",
+"fecha": "2026-08-20",
+"a": 8,
+"b": 7,
+"alternativas": [
+5,
+20,
+2,
+1
+],
+"margen": 0.216,
+"nivel": 2
+},
+{
+"id": "n2026-08-21",
+"tipo": "nueva",
+"fecha": "2026-08-21",
+"a": 8,
+"b": 7,
+"alternativas": [
+5,
+20,
+2,
+1
+],
+"margen": 0.167,
+"nivel": 3
+},
+{
+"id": "n2026-08-22",
+"tipo": "nueva",
+"fecha": "2026-08-22",
+"a": 20,
+"b": 12,
+"alternativas": [
+5,
+8,
+21,
+17
+],
+"margen": 0.053,
+"nivel": 4
+},
+{
+"id": "n2026-08-23",
+"tipo": "nueva",
+"fecha": "2026-08-23",
+"a": 12,
+"b": 20,
+"alternativas": [
+5,
+21,
+13,
+8
+],
+"margen": 0.04,
+"nivel": 4
+},
+{
+"id": "n2026-08-24",
+"tipo": "nueva",
+"fecha": "2026-08-24",
+"a": 12,
+"b": 5,
+"alternativas": [
+20,
+7,
+8,
+1
+],
+"margen": 0.382,
+"nivel": 2
+},
+{
+"id": "n2026-08-25",
+"tipo": "nueva",
+"fecha": "2026-08-25",
+"a": 12,
+"b": 8,
+"alternativas": [
+5,
+7,
+1,
+2
+],
+"margen": 0.13,
+"nivel": 3
+},
+{
+"id": "n2026-08-26",
+"tipo": "nueva",
+"fecha": "2026-08-26",
+"a": 12,
+"b": 6,
+"alternativas": [
+7,
+8,
+23,
+2
+],
+"margen": 0.045,
+"nivel": 4
+},
+{
+"id": "n2026-08-27",
+"tipo": "nueva",
+"fecha": "2026-08-27",
+"a": 12,
+"b": 7,
+"alternativas": [
+6,
+8,
+2,
+20
+],
+"margen": 0.01,
+"nivel": 4
+},
+{
+"id": "n2026-08-28",
+"tipo": "nueva",
+"fecha": "2026-08-28",
+"a": 2,
+"b": 7,
+"alternativas": [
+8,
+5,
+1,
+3
+],
+"margen": 0.049,
+"nivel": 4
+},
+{
+"id": "n2026-08-29",
+"tipo": "nueva",
+"fecha": "2026-08-29",
+"a": 5,
+"b": 1,
+"alternativas": [
+9,
+2,
+3,
+7
+],
+"margen": 0.026,
+"nivel": 4
+},
+{
+"id": "n2026-08-30",
+"tipo": "nueva",
+"fecha": "2026-08-30",
+"a": 5,
+"b": 1,
+"alternativas": [
+9,
+7,
+2,
+3
+],
+"margen": 0.062,
+"nivel": 4
+},
+{
+"id": "n2026-08-31",
+"tipo": "nueva",
+"fecha": "2026-08-31",
+"a": 5,
+"b": 9,
+"alternativas": [
+1,
+8,
+3,
+21
+],
+"margen": 0.008,
+"nivel": 4
+},
+{
+"id": "n2026-09-01",
+"tipo": "nueva",
+"fecha": "2026-09-01",
+"a": 5,
+"b": 9,
+"alternativas": [
+8,
+20,
+21,
+1
+],
+"margen": 0.328,
+"nivel": 2
+},
+{
+"id": "n2026-09-02",
+"tipo": "nueva",
+"fecha": "2026-09-02",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+8,
+17,
+1
+],
+"margen": 0.102,
+"nivel": 3
+},
+{
+"id": "n2026-09-03",
+"tipo": "nueva",
+"fecha": "2026-09-03",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+1,
+8,
+20
+],
+"margen": 0.843,
+"nivel": 1
+},
+{
+"id": "n2026-09-04",
+"tipo": "nueva",
+"fecha": "2026-09-04",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+1,
+16,
+11
+],
+"margen": 0.899,
+"nivel": 1
+},
+{
+"id": "n2026-09-05",
+"tipo": "nueva",
+"fecha": "2026-09-05",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+1,
+20,
+16
+],
+"margen": 0.805,
+"nivel": 1
+},
+{
+"id": "n2026-09-06",
+"tipo": "nueva",
+"fecha": "2026-09-06",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+1,
+20,
+8
+],
+"margen": 0.793,
+"nivel": 1
+},
+{
+"id": "n2026-09-07",
+"tipo": "nueva",
+"fecha": "2026-09-07",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+1,
+8,
+17
+],
+"margen": 0.879,
+"nivel": 1
+},
+{
+"id": "n2026-09-08",
+"tipo": "nueva",
+"fecha": "2026-09-08",
+"a": 5,
+"b": 9,
+"alternativas": [
+8,
+1,
+2,
+7
+],
+"margen": 0.027,
+"nivel": 4
+},
+{
+"id": "n2026-09-09",
+"tipo": "nueva",
+"fecha": "2026-09-09",
+"a": 8,
+"b": 5,
+"alternativas": [
+7,
+2,
+23,
+1
+],
+"margen": 0.099,
+"nivel": 4
+},
+{
+"id": "n2026-09-10",
+"tipo": "nueva",
+"fecha": "2026-09-10",
+"a": 8,
+"b": 5,
+"alternativas": [
+2,
+9,
+7,
+3
+],
+"margen": 0.31,
+"nivel": 2
+},
+{
+"id": "n2026-09-11",
+"tipo": "nueva",
+"fecha": "2026-09-11",
+"a": 9,
+"b": 5,
+"alternativas": [
+8,
+21,
+1,
+20
+],
+"margen": 0.075,
+"nivel": 4
+},
+{
+"id": "n2026-09-12",
+"tipo": "nueva",
+"fecha": "2026-09-12",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+20,
+1,
+16
+],
+"margen": 0.802,
+"nivel": 1
+},
+{
+"id": "n2026-09-13",
+"tipo": "nueva",
+"fecha": "2026-09-13",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+1,
+17,
+16
+],
+"margen": 0.652,
+"nivel": 1
+},
+{
+"id": "n2026-09-14",
+"tipo": "nueva",
+"fecha": "2026-09-14",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+1,
+8,
+17
+],
+"margen": 0.722,
+"nivel": 1
+},
+{
+"id": "n2026-09-15",
+"tipo": "nueva",
+"fecha": "2026-09-15",
+"a": 9,
+"b": 5,
+"alternativas": [
+8,
+21,
+20,
+1
+],
+"margen": 0.086,
+"nivel": 4
+},
+{
+"id": "n2026-09-16",
+"tipo": "nueva",
+"fecha": "2026-09-16",
+"a": 8,
+"b": 5,
+"alternativas": [
+7,
+20,
+1,
+9
+],
+"margen": 0.557,
+"nivel": 1
+},
+{
+"id": "n2026-09-17",
+"tipo": "nueva",
+"fecha": "2026-09-17",
+"a": 8,
+"b": 5,
+"alternativas": [
+7,
+2,
+20,
+12
+],
+"margen": 0.316,
+"nivel": 2
+},
+{
+"id": "n2026-09-18",
+"tipo": "nueva",
+"fecha": "2026-09-18",
+"a": 8,
+"b": 5,
+"alternativas": [
+3,
+20,
+9,
+7
+],
+"margen": 0.166,
+"nivel": 3
+},
+{
+"id": "n2026-09-19",
+"tipo": "nueva",
+"fecha": "2026-09-19",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+17,
+3,
+8
+],
+"margen": 0.298,
+"nivel": 2
+},
+{
+"id": "n2026-09-20",
+"tipo": "nueva",
+"fecha": "2026-09-20",
+"a": 9,
+"b": 5,
+"alternativas": [
+16,
+21,
+1,
+17
+],
+"margen": 0.705,
+"nivel": 1
+},
+{
+"id": "n2026-09-21",
+"tipo": "nueva",
+"fecha": "2026-09-21",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+16,
+1,
+20
+],
+"margen": 0.682,
+"nivel": 1
+},
+{
+"id": "n2026-09-22",
+"tipo": "nueva",
+"fecha": "2026-09-22",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+16,
+1,
+20
+],
+"margen": 0.776,
+"nivel": 1
+},
+{
+"id": "n2026-09-23",
+"tipo": "nueva",
+"fecha": "2026-09-23",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+16,
+1,
+17
+],
+"margen": 0.911,
+"nivel": 1
+},
+{
+"id": "n2026-09-24",
+"tipo": "nueva",
+"fecha": "2026-09-24",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+1,
+17,
+8
+],
+"margen": 0.82,
+"nivel": 1
+},
+{
+"id": "n2026-09-25",
+"tipo": "nueva",
+"fecha": "2026-09-25",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+17,
+1,
+20
+],
+"margen": 0.89,
+"nivel": 1
+},
+{
+"id": "n2026-09-26",
+"tipo": "nueva",
+"fecha": "2026-09-26",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+1,
+17,
+16
+],
+"margen": 0.876,
+"nivel": 1
+},
+{
+"id": "n2026-09-27",
+"tipo": "nueva",
+"fecha": "2026-09-27",
+"a": 11,
+"b": 9,
+"alternativas": [
+5,
+12,
+23,
+21
+],
+"margen": 0.046,
+"nivel": 4
+},
+{
+"id": "n2026-09-28",
+"tipo": "nueva",
+"fecha": "2026-09-28",
+"a": 11,
+"b": 9,
+"alternativas": [
+16,
+12,
+6,
+1
+],
+"margen": 0.473,
+"nivel": 1
+},
+{
+"id": "n2026-09-29",
+"tipo": "nueva",
+"fecha": "2026-09-29",
+"a": 11,
+"b": 6,
+"alternativas": [
+9,
+12,
+1,
+2
+],
+"margen": 0.369,
+"nivel": 2
+},
+{
+"id": "n2026-09-30",
+"tipo": "nueva",
+"fecha": "2026-09-30",
+"a": 11,
+"b": 23,
+"alternativas": [
+2,
+9,
+7,
+5
+],
+"margen": 0.024,
+"nivel": 4
+},
+{
+"id": "n2026-10-01",
+"tipo": "nueva",
+"fecha": "2026-10-01",
+"a": 9,
+"b": 5,
+"alternativas": [
+21,
+17,
+1,
+11
+],
+"margen": 0.124,
+"nivel": 3
+},
+{
+"id": "n2026-10-02",
+"tipo": "nueva",
+"fecha": "2026-10-02",
+"a": 16,
+"b": 9,
+"alternativas": [
+5,
+21,
+17,
+12
+],
+"margen": 0.023,
+"nivel": 4
+},
+{
+"id": "n2026-10-03",
+"tipo": "nueva",
+"fecha": "2026-10-03",
+"a": 17,
+"b": 16,
+"alternativas": [
+21,
+5,
+12,
+9
+],
+"margen": 0.13,
+"nivel": 3
+},
+{
+"id": "n2026-10-04",
+"tipo": "nueva",
+"fecha": "2026-10-04",
+"a": 17,
+"b": 16,
+"alternativas": [
+12,
+21,
+5,
+18
+],
+"margen": 0.305,
+"nivel": 2
+},
+{
+"id": "n2026-10-05",
+"tipo": "nueva",
+"fecha": "2026-10-05",
+"a": 17,
+"b": 12,
+"alternativas": [
+18,
+21,
+19,
+16
+],
+"margen": 0.189,
+"nivel": 3
+},
+{
+"id": "n2026-10-06",
+"tipo": "nueva",
+"fecha": "2026-10-06",
+"a": 12,
+"b": 6,
+"alternativas": [
+17,
+20,
+8,
+13
+],
+"margen": 0.318,
+"nivel": 2
+},
+{
+"id": "n2026-10-07",
+"tipo": "nueva",
+"fecha": "2026-10-07",
+"a": 12,
+"b": 6,
+"alternativas": [
+7,
+8,
+2,
+1
+],
+"margen": 0.002,
+"nivel": 4
+},
+{
+"id": "n2026-10-08",
+"tipo": "nueva",
+"fecha": "2026-10-08",
+"a": 17,
+"b": 8,
+"alternativas": [
+10,
+5,
+7,
+2
+],
+"margen": 0.039,
+"nivel": 4
+},
+{
+"id": "n2026-10-09",
+"tipo": "nueva",
+"fecha": "2026-10-09",
+"a": 18,
+"b": 17,
+"alternativas": [
+1,
+3,
+8,
+2
+],
+"margen": 0.003,
+"nivel": 4
+},
+{
+"id": "n2026-10-10",
+"tipo": "nueva",
+"fecha": "2026-10-10",
+"a": 3,
+"b": 1,
+"alternativas": [
+5,
+17,
+18,
+9
+],
+"margen": 0.088,
+"nivel": 4
+},
+{
+"id": "n2026-10-11",
+"tipo": "nueva",
+"fecha": "2026-10-11",
+"a": 1,
+"b": 3,
+"alternativas": [
+2,
+7,
+5,
+12
+],
+"margen": 0.112,
+"nivel": 3
+},
+{
+"id": "n2026-10-12",
+"tipo": "nueva",
+"fecha": "2026-10-12",
+"a": 9,
+"b": 1,
+"alternativas": [
+3,
+21,
+2,
+5
+],
+"margen": 0.015,
+"nivel": 4
+},
+{
+"id": "n2026-10-13",
+"tipo": "nueva",
+"fecha": "2026-10-13",
+"a": 3,
+"b": 1,
+"alternativas": [
+9,
+4,
+21,
+5
+],
+"margen": 0.112,
+"nivel": 3
+},
+{
+"id": "n2026-10-14",
+"tipo": "nueva",
+"fecha": "2026-10-14",
+"a": 11,
+"b": 1,
+"alternativas": [
+4,
+16,
+3,
+9
+],
+"margen": 0.01,
+"nivel": 4
+},
+{
+"id": "n2026-10-15",
+"tipo": "nueva",
+"fecha": "2026-10-15",
+"a": 17,
+"b": 3,
+"alternativas": [
+21,
+9,
+18,
+5
+],
+"margen": 0.078,
+"nivel": 4
+},
+{
+"id": "n2026-10-16",
+"tipo": "nueva",
+"fecha": "2026-10-16",
+"a": 10,
+"b": 21,
+"alternativas": [
+16,
+17,
+12,
+11
+],
+"margen": 0.016,
+"nivel": 4
+},
+{
+"id": "n2026-10-17",
+"tipo": "nueva",
+"fecha": "2026-10-17",
+"a": 10,
+"b": 16,
+"alternativas": [
+23,
+17,
+12,
+15
+],
+"margen": 0.282,
+"nivel": 2
+},
+{
+"id": "n2026-10-18",
+"tipo": "nueva",
+"fecha": "2026-10-18",
+"a": 10,
+"b": 13,
+"alternativas": [
+12,
+8,
+17,
+16
+],
+"margen": 0.09,
+"nivel": 4
+},
+{
+"id": "n2026-10-19",
+"tipo": "nueva",
+"fecha": "2026-10-19",
+"a": 12,
+"b": 17,
+"alternativas": [
+13,
+19,
+8,
+6
+],
+"margen": 0.149,
+"nivel": 3
+},
+{
+"id": "n2026-10-20",
+"tipo": "nueva",
+"fecha": "2026-10-20",
+"a": 23,
+"b": 6,
+"alternativas": [
+2,
+7,
+1,
+19
+],
+"margen": 0.012,
+"nivel": 4
+},
+{
+"id": "n2026-10-21",
+"tipo": "nueva",
+"fecha": "2026-10-21",
+"a": 1,
+"b": 3,
+"alternativas": [
+2,
+18,
+4,
+21
+],
+"margen": 0.278,
+"nivel": 2
+},
+{
+"id": "n2026-10-22",
+"tipo": "nueva",
+"fecha": "2026-10-22",
+"a": 1,
+"b": 3,
+"alternativas": [
+7,
+2,
+4,
+18
+],
+"margen": 0.194,
+"nivel": 3
+},
+{
+"id": "n2026-10-23",
+"tipo": "nueva",
+"fecha": "2026-10-23",
+"a": 1,
+"b": 3,
+"alternativas": [
+2,
+4,
+18,
+7
+],
+"margen": 0.641,
+"nivel": 1
+},
+{
+"id": "n2026-10-24",
+"tipo": "nueva",
+"fecha": "2026-10-24",
+"a": 1,
+"b": 3,
+"alternativas": [
+4,
+18,
+2,
+21
+],
+"margen": 0.449,
+"nivel": 1
+},
+{
+"id": "n2026-10-25",
+"tipo": "nueva",
+"fecha": "2026-10-25",
+"a": 1,
+"b": 4,
+"alternativas": [
+3,
+18,
+9,
+21
+],
+"margen": 0.015,
+"nivel": 4
+},
+{
+"id": "n2026-10-26",
+"tipo": "nueva",
+"fecha": "2026-10-26",
+"a": 1,
+"b": 3,
+"alternativas": [
+4,
+2,
+21,
+7
+],
+"margen": 0.063,
+"nivel": 4
+},
+{
+"id": "n2026-10-27",
+"tipo": "nueva",
+"fecha": "2026-10-27",
+"a": 1,
+"b": 3,
+"alternativas": [
+21,
+2,
+18,
+4
+],
+"margen": 0.108,
+"nivel": 3
+},
+{
+"id": "n2026-10-28",
+"tipo": "nueva",
+"fecha": "2026-10-28",
+"a": 16,
+"b": 4,
+"alternativas": [
+11,
+1,
+23,
+15
+],
+"margen": 0.082,
+"nivel": 4
+},
+{
+"id": "n2026-10-29",
+"tipo": "nueva",
+"fecha": "2026-10-29",
+"a": 11,
+"b": 16,
+"alternativas": [
+9,
+1,
+4,
+21
+],
+"margen": 0.131,
+"nivel": 3
+},
+{
+"id": "n2026-10-30",
+"tipo": "nueva",
+"fecha": "2026-10-30",
+"a": 16,
+"b": 11,
+"alternativas": [
+9,
+12,
+17,
+15
+],
+"margen": 0.094,
+"nivel": 4
+},
+{
+"id": "n2026-10-31",
+"tipo": "nueva",
+"fecha": "2026-10-31",
+"a": 16,
+"b": 21,
+"alternativas": [
+15,
+17,
+11,
+14
+],
+"margen": 0.418,
+"nivel": 1
+},
+{
+"id": "n2026-11-01",
+"tipo": "nueva",
+"fecha": "2026-11-01",
+"a": 16,
+"b": 10,
+"alternativas": [
+9,
+15,
+21,
+17
+],
+"margen": 0.82,
+"nivel": 1
+},
+{
+"id": "n2026-11-02",
+"tipo": "nueva",
+"fecha": "2026-11-02",
+"a": 16,
+"b": 10,
+"alternativas": [
+15,
+21,
+17,
+20
+],
+"margen": 0.861,
+"nivel": 1
+},
+{
+"id": "n2026-11-03",
+"tipo": "nueva",
+"fecha": "2026-11-03",
+"a": 16,
+"b": 17,
+"alternativas": [
+13,
+12,
+10,
+18
+],
+"margen": 0.382,
+"nivel": 2
+},
+{
+"id": "n2026-11-04",
+"tipo": "nueva",
+"fecha": "2026-11-04",
+"a": 12,
+"b": 16,
+"alternativas": [
+13,
+17,
+21,
+19
+],
+"margen": 0.093,
+"nivel": 4
+},
+{
+"id": "n2026-11-05",
+"tipo": "nueva",
+"fecha": "2026-11-05",
+"a": 16,
+"b": 12,
+"alternativas": [
+17,
+11,
+21,
+6
+],
+"margen": 0.006,
+"nivel": 4
+},
+{
+"id": "n2026-11-06",
+"tipo": "nueva",
+"fecha": "2026-11-06",
+"a": 16,
+"b": 12,
+"alternativas": [
+11,
+21,
+15,
+1
+],
+"margen": 0.269,
+"nivel": 2
+},
+{
+"id": "n2026-11-07",
+"tipo": "nueva",
+"fecha": "2026-11-07",
+"a": 12,
+"b": 11,
+"alternativas": [
+16,
+6,
+1,
+21
+],
+"margen": 0.054,
+"nivel": 4
+},
+{
+"id": "n2026-11-08",
+"tipo": "nueva",
+"fecha": "2026-11-08",
+"a": 12,
+"b": 11,
+"alternativas": [
+6,
+16,
+13,
+1
+],
+"margen": 0.06,
+"nivel": 4
+},
+{
+"id": "n2026-11-09",
+"tipo": "nueva",
+"fecha": "2026-11-09",
+"a": 6,
+"b": 12,
+"alternativas": [
+23,
+7,
+22,
+2
+],
+"margen": 0.115,
+"nivel": 3
+},
+{
+"id": "n2026-11-10",
+"tipo": "nueva",
+"fecha": "2026-11-10",
+"a": 6,
+"b": 12,
+"alternativas": [
+22,
+23,
+7,
+11
+],
+"margen": 0.221,
+"nivel": 2
+},
+{
+"id": "n2026-11-11",
+"tipo": "nueva",
+"fecha": "2026-11-11",
+"a": 12,
+"b": 6,
+"alternativas": [
+22,
+13,
+20,
+17
+],
+"margen": 0.727,
+"nivel": 1
+},
+{
+"id": "n2026-11-12",
+"tipo": "nueva",
+"fecha": "2026-11-12",
+"a": 12,
+"b": 6,
+"alternativas": [
+22,
+13,
+7,
+23
+],
+"margen": 0.687,
+"nivel": 1
+},
+{
+"id": "n2026-11-13",
+"tipo": "nueva",
+"fecha": "2026-11-13",
+"a": 12,
+"b": 22,
+"alternativas": [
+6,
+13,
+17,
+1
+],
+"margen": 0.446,
+"nivel": 1
+},
+{
+"id": "n2026-11-14",
+"tipo": "nueva",
+"fecha": "2026-11-14",
+"a": 22,
+"b": 7,
+"alternativas": [
+23,
+1,
+2,
+6
+],
+"margen": 0.024,
+"nivel": 4
+},
+{
+"id": "n2026-11-15",
+"tipo": "nueva",
+"fecha": "2026-11-15",
+"a": 22,
+"b": 23,
+"alternativas": [
+7,
+2,
+4,
+1
+],
+"margen": 0.164,
+"nivel": 3
+},
+{
+"id": "n2026-11-16",
+"tipo": "nueva",
+"fecha": "2026-11-16",
+"a": 1,
+"b": 7,
+"alternativas": [
+22,
+4,
+2,
+23
+],
+"margen": 0.032,
+"nivel": 4
+},
+{
+"id": "n2026-11-17",
+"tipo": "nueva",
+"fecha": "2026-11-17",
+"a": 22,
+"b": 1,
+"alternativas": [
+7,
+2,
+4,
+23
+],
+"margen": 0.25,
+"nivel": 2
+},
+{
+"id": "n2026-11-18",
+"tipo": "nueva",
+"fecha": "2026-11-18",
+"a": 22,
+"b": 1,
+"alternativas": [
+23,
+2,
+7,
+4
+],
+"margen": 0.461,
+"nivel": 1
+},
+{
+"id": "n2026-11-19",
+"tipo": "nueva",
+"fecha": "2026-11-19",
+"a": 22,
+"b": 1,
+"alternativas": [
+23,
+7,
+2,
+4
+],
+"margen": 0.579,
+"nivel": 1
+},
+{
+"id": "n2026-11-20",
+"tipo": "nueva",
+"fecha": "2026-11-20",
+"a": 4,
+"b": 22,
+"alternativas": [
+23,
+1,
+7,
+2
+],
+"margen": 0.132,
+"nivel": 3
+},
+{
+"id": "n2026-11-21",
+"tipo": "nueva",
+"fecha": "2026-11-21",
+"a": 1,
+"b": 23,
+"alternativas": [
+2,
+7,
+22,
+12
+],
+"margen": 0.091,
+"nivel": 4
+},
+{
+"id": "n2026-11-22",
+"tipo": "nueva",
+"fecha": "2026-11-22",
+"a": 4,
+"b": 1,
+"alternativas": [
+23,
+2,
+22,
+7
+],
+"margen": 0.025,
+"nivel": 4
+},
+{
+"id": "n2026-11-23",
+"tipo": "nueva",
+"fecha": "2026-11-23",
+"a": 4,
+"b": 1,
+"alternativas": [
+3,
+23,
+21,
+7
+],
+"margen": 0.084,
+"nivel": 4
+},
+{
+"id": "n2026-11-24",
+"tipo": "nueva",
+"fecha": "2026-11-24",
+"a": 23,
+"b": 7,
+"alternativas": [
+2,
+1,
+6,
+22
+],
+"margen": 0.067,
+"nivel": 4
+},
+{
+"id": "n2026-11-25",
+"tipo": "nueva",
+"fecha": "2026-11-25",
+"a": 23,
+"b": 7,
+"alternativas": [
+2,
+6,
+1,
+19
+],
+"margen": 0.184,
+"nivel": 3
+},
+{
+"id": "n2026-11-26",
+"tipo": "nueva",
+"fecha": "2026-11-26",
+"a": 1,
+"b": 23,
+"alternativas": [
+7,
+19,
+14,
+2
+],
+"margen": 0.046,
+"nivel": 4
+},
+{
+"id": "n2026-11-27",
+"tipo": "nueva",
+"fecha": "2026-11-27",
+"a": 1,
+"b": 3,
+"alternativas": [
+23,
+4,
+2,
+12
+],
+"margen": 0.054,
+"nivel": 4
+},
+{
+"id": "n2026-11-28",
+"tipo": "nueva",
+"fecha": "2026-11-28",
+"a": 1,
+"b": 11,
+"alternativas": [
+4,
+3,
+23,
+12
+],
+"margen": 0.183,
+"nivel": 3
+},
+{
+"id": "n2026-11-29",
+"tipo": "nueva",
+"fecha": "2026-11-29",
+"a": 4,
+"b": 1,
+"alternativas": [
+3,
+18,
+16,
+17
+],
+"margen": 0.138,
+"nivel": 3
+},
+{
+"id": "n2026-11-30",
+"tipo": "nueva",
+"fecha": "2026-11-30",
+"a": 4,
+"b": 16,
+"alternativas": [
+11,
+15,
+1,
+23
+],
+"margen": 0.29,
+"nivel": 2
+},
+{
+"id": "n2026-12-01",
+"tipo": "nueva",
+"fecha": "2026-12-01",
+"a": 11,
+"b": 4,
+"alternativas": [
+23,
+1,
+16,
+15
+],
+"margen": 0.129,
+"nivel": 3
+},
+{
+"id": "n2026-12-02",
+"tipo": "nueva",
+"fecha": "2026-12-02",
+"a": 4,
+"b": 16,
+"alternativas": [
+15,
+11,
+23,
+1
+],
+"margen": 0.069,
+"nivel": 4
+},
+{
+"id": "n2026-12-03",
+"tipo": "nueva",
+"fecha": "2026-12-03",
+"a": 16,
+"b": 4,
+"alternativas": [
+15,
+11,
+21,
+23
+],
+"margen": 0.439,
+"nivel": 1
+},
+{
+"id": "n2026-12-04",
+"tipo": "nueva",
+"fecha": "2026-12-04",
+"a": 16,
+"b": 4,
+"alternativas": [
+11,
+15,
+23,
+1
+],
+"margen": 0.213,
+"nivel": 2
+},
+{
+"id": "c2020-05-15",
+"tipo": "control",
+"fecha": "2020-05-15",
+"a": 13,
+"b": 12,
+"respuesta": 13,
+"margen": 0.467,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2020/05/19/informe-operativo-semanal-del-11-al-17-de-mayo-de-2020/"
+},
+{
+"id": "c2020-06-08",
+"tipo": "control",
+"fecha": "2020-06-08",
+"a": 8,
+"b": 5,
+"respuesta": 8,
+"margen": 0.536,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2020/06/20/el-tiempo-de-la-semana-del-8-al-14-de-junio-de-2020-resumen-tecnico/"
+},
+{
+"id": "c2020-06-25",
+"tipo": "control",
+"fecha": "2020-06-25",
+"a": 5,
+"b": 20,
+"respuesta": 5,
+"margen": 0.546,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2020/07/01/el-tiempo-de-la-semana-del-22-al-28-de-junio-de-2020-resumen-tecnico/"
+},
+{
+"id": "c2020-07-14",
+"tipo": "control",
+"fecha": "2020-07-14",
+"a": 8,
+"b": 5,
+"respuesta": 8,
+"margen": 0.37,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2020/07/27/el-tiempo-de-la-semana-del-13-al-19-de-julio-de-2020-resumen-tecnico/"
+},
+{
+"id": "c2020-07-29",
+"tipo": "control",
+"fecha": "2020-07-29",
+"a": 5,
+"b": 9,
+"respuesta": 5,
+"margen": 0.259,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2020/08/05/el-tiempo-de-la-semana-del-27-de-julio-al-2-de-agosto-de-2020-resumen-tecnico/"
+},
+{
+"id": "c2020-08-10",
+"tipo": "control",
+"fecha": "2020-08-10",
+"a": 20,
+"b": 5,
+"respuesta": 20,
+"margen": 0.207,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2020/08/19/el-tiempo-de-la-semana-del-10-al-16-de-agosto-de-2020-resumen-tecnico/"
+},
+{
+"id": "c2020-08-11",
+"tipo": "control",
+"fecha": "2020-08-11",
+"a": 20,
+"b": 5,
+"respuesta": 20,
+"margen": 0.686,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2020/08/19/el-tiempo-de-la-semana-del-10-al-16-de-agosto-de-2020-resumen-tecnico/"
+},
+{
+"id": "c2020-08-12",
+"tipo": "control",
+"fecha": "2020-08-12",
+"a": 20,
+"b": 5,
+"respuesta": 20,
+"margen": 0.531,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2020/08/19/el-tiempo-de-la-semana-del-10-al-16-de-agosto-de-2020-resumen-tecnico/"
+},
+{
+"id": "c2020-10-20",
+"tipo": "control",
+"fecha": "2020-10-20",
+"a": 6,
+"b": 12,
+"respuesta": 6,
+"margen": 0.28,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2020/10/27/el-tiempo-de-la-semana-del-19-al-25-de-octubre-de-2020-resumen-tecnico/"
+},
+{
+"id": "c2020-11-26",
+"tipo": "control",
+"fecha": "2020-11-26",
+"a": 13,
+"b": 12,
+"respuesta": 13,
+"margen": 0.629,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2020/12/03/el-tiempo-de-la-semana-del-23-al-29-de-noviembre-de-2020-resumen-tecnico/"
+},
+{
+"id": "c2021-06-27",
+"tipo": "control",
+"fecha": "2021-06-27",
+"a": 7,
+"b": 8,
+"respuesta": 7,
+"margen": 0.507,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2021/07/01/el-tiempo-de-la-semana-del-21-al-27-de-junio-de-2021-resumen-tecnico/"
+},
+{
+"id": "c2021-12-17",
+"tipo": "control",
+"fecha": "2021-12-17",
+"a": 16,
+"b": 11,
+"respuesta": 16,
+"margen": 0.728,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2021/12/23/el-tiempo-de-la-semana-del-13-al-19-de-diciembre-de-2021-resumen-tecnico/"
+},
+{
+"id": "c2021-12-18",
+"tipo": "control",
+"fecha": "2021-12-18",
+"a": 16,
+"b": 11,
+"respuesta": 16,
+"margen": 0.46,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2021/12/23/el-tiempo-de-la-semana-del-13-al-19-de-diciembre-de-2021-resumen-tecnico/"
+},
+{
+"id": "c2021-12-27",
+"tipo": "control",
+"fecha": "2021-12-27",
+"a": 22,
+"b": 23,
+"respuesta": 22,
+"margen": 0.324,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2022/01/04/el-tiempo-de-la-semana-del-27-de-diciembre-de-2021-al-2-de-enero-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2021-12-28",
+"tipo": "control",
+"fecha": "2021-12-28",
+"a": 4,
+"b": 22,
+"respuesta": 4,
+"margen": 0.64,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/01/04/el-tiempo-de-la-semana-del-27-de-diciembre-de-2021-al-2-de-enero-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-01-20",
+"tipo": "control",
+"fecha": "2022-01-20",
+"a": 16,
+"b": 17,
+"respuesta": 16,
+"margen": 0.556,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/01/27/el-tiempo-de-la-semana-del-17-al-23-de-enero-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-01-23",
+"tipo": "control",
+"fecha": "2022-01-23",
+"a": 16,
+"b": 11,
+"respuesta": 16,
+"margen": 0.514,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/01/27/el-tiempo-de-la-semana-del-17-al-23-de-enero-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-02-13",
+"tipo": "control",
+"fecha": "2022-02-13",
+"a": 7,
+"b": 23,
+"respuesta": 7,
+"margen": 0.311,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2022/02/21/el-tiempo-de-la-semana-del-7-de-enero-al-13-de-febrero-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-02-16",
+"tipo": "control",
+"fecha": "2022-02-16",
+"a": 3,
+"b": 1,
+"respuesta": 3,
+"margen": 0.436,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/02/28/el-tiempo-de-la-semana-del-14-al-20-de-febrero-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-02-24",
+"tipo": "control",
+"fecha": "2022-02-24",
+"a": 17,
+"b": 18,
+"respuesta": 17,
+"margen": 0.389,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2022/03/11/el-tiempo-de-la-semana-del-21-al-27-de-febrero-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-03-14",
+"tipo": "control",
+"fecha": "2022-03-14",
+"a": 13,
+"b": 12,
+"respuesta": 13,
+"margen": 0.308,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2022/03/28/el-tiempo-de-la-semana-del-14-al-20-de-marzo-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-03-15",
+"tipo": "control",
+"fecha": "2022-03-15",
+"a": 13,
+"b": 12,
+"respuesta": 13,
+"margen": 0.525,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/03/28/el-tiempo-de-la-semana-del-14-al-20-de-marzo-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-03-16",
+"tipo": "control",
+"fecha": "2022-03-16",
+"a": 13,
+"b": 19,
+"respuesta": 13,
+"margen": 0.475,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/03/28/el-tiempo-de-la-semana-del-14-al-20-de-marzo-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-03-24",
+"tipo": "control",
+"fecha": "2022-03-24",
+"a": 13,
+"b": 17,
+"respuesta": 13,
+"margen": 0.497,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/04/04/el-tiempo-de-la-semana-del-21-al-27-de-marzo-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-04-01",
+"tipo": "control",
+"fecha": "2022-04-01",
+"a": 10,
+"b": 23,
+"respuesta": 10,
+"margen": 0.417,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/04/13/el-tiempo-de-la-semana-del-28-de-marzo-al-3-de-abril-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-04-22",
+"tipo": "control",
+"fecha": "2022-04-22",
+"a": 12,
+"b": 6,
+"respuesta": 12,
+"margen": 0.348,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2022/05/05/el-tiempo-de-la-semana-del-18-al-24-de-abril-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-04-27",
+"tipo": "control",
+"fecha": "2022-04-27",
+"a": 12,
+"b": 13,
+"respuesta": 12,
+"margen": 0.454,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/05/12/el-tiempo-de-la-semana-del-25-de-abril-al-1-de-mayo-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-06-14",
+"tipo": "control",
+"fecha": "2022-06-14",
+"a": 9,
+"b": 5,
+"respuesta": 9,
+"margen": 0.729,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/06/27/el-tiempo-de-la-semana-del-13-al-19-de-junio-de-2022-resumen-tecnico/"
+},
+{
+"id": "c2022-07-29",
+"tipo": "control",
+"fecha": "2022-07-29",
+"a": 5,
+"b": 8,
+"respuesta": 5,
+"margen": 0.49,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/08/06/informe-operativo-semanal-del-25-al-31-de-julio-de-2022/"
+},
+{
+"id": "c2022-10-20",
+"tipo": "control",
+"fecha": "2022-10-20",
+"a": 6,
+"b": 7,
+"respuesta": 6,
+"margen": 0.415,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/11/03/2022-42-semana-del-17-al-23-de-octubre-de-2022/"
+},
+{
+"id": "c2022-10-28",
+"tipo": "control",
+"fecha": "2022-10-28",
+"a": 11,
+"b": 16,
+"respuesta": 11,
+"margen": 0.422,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/11/14/informe-operativo-semanal-del-24-al-30-de-octubre-de-2022/"
+},
+{
+"id": "c2022-11-04",
+"tipo": "control",
+"fecha": "2022-11-04",
+"a": 1,
+"b": 23,
+"respuesta": 1,
+"margen": 0.387,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2022/11/14/informe-operativo-semanal-del-31-de-octubre-al-6-de-noviembre-2022/"
+},
+{
+"id": "c2022-11-10",
+"tipo": "control",
+"fecha": "2022-11-10",
+"a": 11,
+"b": 4,
+"respuesta": 11,
+"margen": 0.397,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2022/11/29/informe-operativo-semanal-del-7-al-13-de-noviembre-2022/"
+},
+{
+"id": "c2022-11-12",
+"tipo": "control",
+"fecha": "2022-11-12",
+"a": 11,
+"b": 16,
+"respuesta": 11,
+"margen": 0.613,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/11/29/informe-operativo-semanal-del-7-al-13-de-noviembre-2022/"
+},
+{
+"id": "c2022-12-18",
+"tipo": "control",
+"fecha": "2022-12-18",
+"a": 11,
+"b": 4,
+"respuesta": 11,
+"margen": 0.468,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2022/12/23/informe-operativo-semanal-semana-del-12-al-18-de-diciembre-de-2022/"
+},
+{
+"id": "c2023-02-16",
+"tipo": "control",
+"fecha": "2023-02-16",
+"a": 17,
+"b": 16,
+"respuesta": 17,
+"margen": 0.669,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2023/02/28/informe-operativo-semanal-del-13-al-19-de-febrero-de-2023/"
+},
+{
+"id": "c2023-02-24",
+"tipo": "control",
+"fecha": "2023-02-24",
+"a": 12,
+"b": 6,
+"respuesta": 12,
+"margen": 0.532,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2023/03/05/informe-operativo-semanal-del-20-al-26-de-febrero-de-2023/"
+},
+{
+"id": "c2023-03-31",
+"tipo": "control",
+"fecha": "2023-03-31",
+"a": 1,
+"b": 2,
+"respuesta": 1,
+"margen": 0.475,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2023/04/09/informe-operativo-semanal-2023-13-semana-del-27-de-marzo-al-2-de-abril-de-2023/"
+},
+{
+"id": "c2023-04-12",
+"tipo": "control",
+"fecha": "2023-04-12",
+"a": 1,
+"b": 7,
+"respuesta": 1,
+"margen": 0.374,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2023/04/25/informe-operativo-semanal-del-10-al-16-de-abril-de-2023/"
+},
+{
+"id": "c2023-06-08",
+"tipo": "control",
+"fecha": "2023-06-08",
+"a": 12,
+"b": 20,
+"respuesta": 12,
+"margen": 0.364,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2023/06/20/informe-operativo-semanal-del-5-al-11-de-junio-de-2023/"
+},
+{
+"id": "c2023-06-09",
+"tipo": "control",
+"fecha": "2023-06-09",
+"a": 12,
+"b": 6,
+"respuesta": 12,
+"margen": 0.502,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2023/06/20/informe-operativo-semanal-del-5-al-11-de-junio-de-2023/"
+},
+{
+"id": "c2023-07-09",
+"tipo": "control",
+"fecha": "2023-07-09",
+"a": 9,
+"b": 5,
+"respuesta": 9,
+"margen": 0.766,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2023/07/20/informe-operativo-semanal-semana-del-3-al-9-de-julio-de-2023/"
+},
+{
+"id": "c2023-08-12",
+"tipo": "control",
+"fecha": "2023-08-12",
+"a": 9,
+"b": 5,
+"respuesta": 9,
+"margen": 0.492,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2023/08/19/informe-operativo-semanal-semana-del-7-al-13-de-agosto-de-2023/"
+},
+{
+"id": "c2023-08-15",
+"tipo": "control",
+"fecha": "2023-08-15",
+"a": 5,
+"b": 9,
+"respuesta": 5,
+"margen": 0.247,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2023/09/02/informe-operativo-semanal-del-14-al-20-de-agosto-de-2023/"
+},
+{
+"id": "c2023-11-09",
+"tipo": "control",
+"fecha": "2023-11-09",
+"a": 1,
+"b": 7,
+"respuesta": 1,
+"margen": 0.32,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2023/11/21/informe-operativo-semanal-del-6-al-12-de-noviembre-de-2023/"
+},
+{
+"id": "c2023-11-13",
+"tipo": "control",
+"fecha": "2023-11-13",
+"a": 4,
+"b": 1,
+"respuesta": 4,
+"margen": 0.438,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2023/11/27/informe-operativo-semanal-del-13-al-19-de-noviembre-de-2023/"
+},
+{
+"id": "c2023-11-21",
+"tipo": "control",
+"fecha": "2023-11-21",
+"a": 10,
+"b": 16,
+"respuesta": 10,
+"margen": 0.6,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2023/12/05/informe-operativo-semanal-semana-del-20-al-26-de-noviembre-de-2023/"
+},
+{
+"id": "c2023-12-26",
+"tipo": "control",
+"fecha": "2023-12-26",
+"a": 4,
+"b": 18,
+"respuesta": 4,
+"margen": 0.685,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2024/01/05/informe-operativo-semanal-del-25-al-31-de-diciembre-de-2023/"
+},
+{
+"id": "c2024-01-25",
+"tipo": "control",
+"fecha": "2024-01-25",
+"a": 4,
+"b": 9,
+"respuesta": 4,
+"margen": 0.632,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2024/02/08/informe-operativo-semanal-del-22-al-28-de-enero-de-2024/"
+},
+{
+"id": "c2024-01-28",
+"tipo": "control",
+"fecha": "2024-01-28",
+"a": 11,
+"b": 16,
+"respuesta": 11,
+"margen": 0.585,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2024/02/08/informe-operativo-semanal-del-22-al-28-de-enero-de-2024/"
+},
+{
+"id": "c2024-03-02",
+"tipo": "control",
+"fecha": "2024-03-02",
+"a": 7,
+"b": 23,
+"respuesta": 7,
+"margen": 0.379,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2024/03/23/informe-operativo-semanal-del-26-de-febrero-al-3-de-marzo-de-2024/"
+},
+{
+"id": "c2024-04-14",
+"tipo": "control",
+"fecha": "2024-04-14",
+"a": 9,
+"b": 5,
+"respuesta": 9,
+"margen": 0.441,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2024/04/21/informe-operativo-semanal-del-8-al-14-de-abril-de-2024/"
+},
+{
+"id": "c2024-04-16",
+"tipo": "control",
+"fecha": "2024-04-16",
+"a": 10,
+"b": 1,
+"respuesta": 10,
+"margen": 0.776,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2024/04/28/informe-operativo-semanal-del-15-al-21-de-abril-de-2024/"
+},
+{
+"id": "c2024-04-17",
+"tipo": "control",
+"fecha": "2024-04-17",
+"a": 10,
+"b": 16,
+"respuesta": 10,
+"margen": 0.602,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2024/04/28/informe-operativo-semanal-del-15-al-21-de-abril-de-2024/"
+},
+{
+"id": "c2024-06-10",
+"tipo": "control",
+"fecha": "2024-06-10",
+"a": 8,
+"b": 12,
+"respuesta": 8,
+"margen": 0.463,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2024/06/24/informe-operativo-semanal-del-10-al-16-de-junio-de-2024/"
+},
+{
+"id": "c2024-07-04",
+"tipo": "control",
+"fecha": "2024-07-04",
+"a": 5,
+"b": 9,
+"respuesta": 5,
+"margen": 0.306,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2024/07/16/informe-operativo-semanal-del-1-al-7-de-julio-de-2024/"
+},
+{
+"id": "c2024-07-18",
+"tipo": "control",
+"fecha": "2024-07-18",
+"a": 9,
+"b": 5,
+"respuesta": 9,
+"margen": 0.813,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2024/07/29/informe-operativo-semanal-del-15-al-21-de-julio-de-2024/"
+},
+{
+"id": "c2024-08-06",
+"tipo": "control",
+"fecha": "2024-08-06",
+"a": 5,
+"b": 9,
+"respuesta": 5,
+"margen": 0.336,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2024/08/19/informe-operativo-semanal-de-la-semana-del-5-al-11-de-agosto-de-2024/"
+},
+{
+"id": "c2024-11-02",
+"tipo": "control",
+"fecha": "2024-11-02",
+"a": 16,
+"b": 11,
+"respuesta": 16,
+"margen": 0.461,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2024/12/03/informe-operativo-semanal-del-28-de-octubre-al-3-de-noviembre-de-2024/"
+},
+{
+"id": "c2024-11-05",
+"tipo": "control",
+"fecha": "2024-11-05",
+"a": 11,
+"b": 16,
+"respuesta": 11,
+"margen": 0.607,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2024/12/05/informe-operativo-semanal-del-4-al-10-de-noviembre-de-2024/"
+},
+{
+"id": "c2024-11-15",
+"tipo": "control",
+"fecha": "2024-11-15",
+"a": 17,
+"b": 13,
+"respuesta": 17,
+"margen": 0.252,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2024/12/09/informe-operativo-semanal-del-11-al-18-de-noviembre-de-2024/"
+},
+{
+"id": "c2024-11-17",
+"tipo": "control",
+"fecha": "2024-11-17",
+"a": 17,
+"b": 12,
+"respuesta": 17,
+"margen": 0.663,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2024/12/09/informe-operativo-semanal-del-11-al-18-de-noviembre-de-2024/"
+},
+{
+"id": "c2024-12-08",
+"tipo": "control",
+"fecha": "2024-12-08",
+"a": 10,
+"b": 16,
+"respuesta": 10,
+"margen": 0.856,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2025/01/04/informe-operativo-semanal-del-2-al-8-de-diciembre-de-2024/"
+},
+{
+"id": "c2024-12-09",
+"tipo": "control",
+"fecha": "2024-12-09",
+"a": 10,
+"b": 16,
+"respuesta": 10,
+"margen": 0.81,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2025/01/08/informe-operativo-semanal-del-9-al-15-de-diciembre-de-2024/"
+},
+{
+"id": "c2025-01-09",
+"tipo": "control",
+"fecha": "2025-01-09",
+"a": 4,
+"b": 1,
+"respuesta": 4,
+"margen": 0.36,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2025/02/06/informe-operativo-semanal-del-6-al-12-de-enero-de-2025/"
+},
+{
+"id": "c2025-01-13",
+"tipo": "control",
+"fecha": "2025-01-13",
+"a": 16,
+"b": 10,
+"respuesta": 16,
+"margen": 0.739,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2025/02/13/informe-operativo-semanal-del-13-al-19-de-enero-de-2025/"
+},
+{
+"id": "c2025-01-21",
+"tipo": "control",
+"fecha": "2025-01-21",
+"a": 12,
+"b": 6,
+"respuesta": 12,
+"margen": 0.36,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2025/02/22/informe-operativo-semanal-del-20-al-26-de-enero-de-2025/"
+},
+{
+"id": "c2025-02-25",
+"tipo": "control",
+"fecha": "2025-02-25",
+"a": 1,
+"b": 7,
+"respuesta": 1,
+"margen": 0.422,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2025/03/29/informe-operativo-semanal-del-24-de-febrero-al-2-de-marzo-de-2025/"
+},
+{
+"id": "c2025-03-02",
+"tipo": "control",
+"fecha": "2025-03-02",
+"a": 17,
+"b": 13,
+"respuesta": 17,
+"margen": 0.395,
+"nivel": 2,
+"enlace": "https://aemetblog.es/2025/03/29/informe-operativo-semanal-del-24-de-febrero-al-2-de-marzo-de-2025/"
+},
+{
+"id": "c2025-03-04",
+"tipo": "control",
+"fecha": "2025-03-04",
+"a": 17,
+"b": 13,
+"respuesta": 17,
+"margen": 0.59,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2025/04/05/informe-operativo-semanal-del-3-al-9-de-marzo-de-2025/"
+},
+{
+"id": "c2025-06-28",
+"tipo": "control",
+"fecha": "2025-06-28",
+"a": 9,
+"b": 5,
+"respuesta": 9,
+"margen": 0.94,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2025/08/12/informe-semanal-operativo-del-23-al-29-de-junio-de-2025/"
+},
+{
+"id": "c2025-07-07",
+"tipo": "control",
+"fecha": "2025-07-07",
+"a": 8,
+"b": 5,
+"respuesta": 8,
+"margen": 0.668,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2025/08/26/informe-operativo-semanal-del-7-al-13-julio-de-2025/"
+},
+{
+"id": "c2025-07-24",
+"tipo": "control",
+"fecha": "2025-07-24",
+"a": 8,
+"b": 5,
+"respuesta": 8,
+"margen": 0.414,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2025/09/16/informe-operativo-semanal-del-21-al-27-de-julio-de-2025/"
+},
+{
+"id": "c2025-07-25",
+"tipo": "control",
+"fecha": "2025-07-25",
+"a": 8,
+"b": 5,
+"respuesta": 8,
+"margen": 0.416,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2025/09/16/informe-operativo-semanal-del-21-al-27-de-julio-de-2025/"
+},
+{
+"id": "c2025-12-08",
+"tipo": "control",
+"fecha": "2025-12-08",
+"a": 4,
+"b": 7,
+"respuesta": 4,
+"margen": 0.415,
+"nivel": 1,
+"enlace": "https://aemetblog.es/2026/03/10/informe-operativo-semanal-del-8-al-14-de-diciembre-de-2025/"
+}
+]
+}
