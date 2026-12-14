@@ -1,0 +1,45 @@
+# Publica la web (web/ + API estática) en GitHub Pages: tras cada pronóstico diario y con cada cambio de la web.
+# Mientras el repositorio sea privado no hace nada (Pages en privado exige GitHub Pro): al hacerlo público, activar
+# Pages con «Source: GitHub Actions» en Settings → Pages.
+name: Web
+
+on:
+  workflow_run:
+    workflows: ["Pronóstico diario"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["web/**", "patrones/web.py", "config/**", "datos/etiquetas.csv"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install pyyaml==6.0.4
+      - name: Construir _site
+        run: python -I -c "import sys; sys.path.insert(0, '.'); from patrones.web import main; main()"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: despliegue
+        uses: actions/deploy-pages@v4

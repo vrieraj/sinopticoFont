@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API de sinopticoFont</title>
+<meta name="description" content="Datos abiertos de sinopticoFont: pronóstico diario del patrón de Font, catálogo y días etiquetados, en JSON.">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  table.campos { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  table.campos th, table.campos td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--borde);
+                                     vertical-align: top; }
+  table.campos th { color: var(--texto-2); font-weight: 600; }
+  .tabla-caja { overflow-x: auto; }
+  #vivo pre { max-height: 22rem; }
+</style>
+</head>
+<body>
+<main class="dentro">
+  <h1>API: datos abiertos</h1>
+  <p>Todo lo que muestra esta web está en ficheros JSON estáticos que cualquiera puede leer: desde un programa,
+    otra web o una hoja de cálculo. Se actualizan cada día hacia las 09 UTC con la pasada de las 00 UTC del
+    ECMWF. Sin registro ni clave. Licencia <strong>CC BY 4.0</strong>: cita «sinopticoFont» y las fuentes (ECMWF,
+    AEMET). Sin garantía de servicio.</p>
+
+  <h2>Ficheros</h2>
+  <div class="tabla-caja"><table class="campos">
+    <thead><tr><th>Ruta</th><th>Contenido</th></tr></thead>
+    <tbody>
+      <tr><td><a href="api/ultimo.json"><code>api/ultimo.json</code></a></td><td>El pronóstico más reciente (15 días)</td></tr>
+      <tr><td><a href="api/indice.json"><code>api/indice.json</code></a></td><td>Fechas de pronóstico disponibles</td></tr>
+      <tr><td><code>api/AAAA/AAAA-MM-DD.json</code></td><td>El pronóstico de cada día (archivo, para medir la calidad)</td></tr>
+      <tr><td><a href="api/patrones.json"><code>api/patrones.json</code></a></td><td>Catálogo de los 23 patrones y sus familias</td></tr>
+      <tr><td><a href="api/etiquetas/indice.json"><code>api/etiquetas/indice.json</code></a></td><td>Años con días etiquetados y su número</td></tr>
+      <tr><td><code>api/etiquetas/AAAA.json</code></td><td>Días etiquetados de un año (patrón de AEMET, régimen, enlace al informe)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Ejemplos</h2>
+  <h3>Python</h3>
+<pre><code>import httpx
+base = "https://vrieraj.github.io/sinopticoFont/api"
+p = httpx.get(f"{base}/ultimo.json").json()
+for d in p["dias"][:8]:
+    print(d["fecha"], d["mostrado"], d["prob_mostrado"], d["estado"])
+
+etiquetas = httpx.get(f"{base}/etiquetas/2025.json").json()["dias"]</code></pre>
+  <h3>JavaScript</h3>
+<pre><code>const p = await (await fetch("https://vrieraj.github.io/sinopticoFont/api/ultimo.json")).json();
+console.log(p.dias[0].mostrado, p.transiciones);</code></pre>
+  <h3>Hoja de cálculo</h3>
+  <p class="pequeno">En Google Sheets, con un complemento de importación de JSON (por ejemplo, «ImportJSON») o con
+    Apps Script y <code>UrlFetchApp.fetch</code>.</p>
+
+  <h2>Pronóstico: campos</h2>
+  <div class="tabla-caja"><table class="campos">
+    <thead><tr><th>Campo</th><th>Significado</th></tr></thead>
+    <tbody>
+      <tr><td><code>pasada</code></td><td>Pasada del ECMWF usada («2026-12-13 00 UTC»)</td></tr>
+      <tr><td><code>miembros</code></td><td>Miembros del ensemble clasificados (50)</td></tr>
+      <tr><td><code>modelo</code></td><td>Fecha de entrenamiento y número de etiquetas</td></tr>
+      <tr><td><code>patrones</code></td><td>Orden de las probabilidades (1-23)</td></tr>
+      <tr><td><code>dias[]</code></td><td>Uno por día, de D+0 a D+14:</td></tr>
+      <tr><td>· <code>fecha</code>, <code>plazo</code></td><td>Día pronosticado y días de antelación</td></tr>
+      <tr><td>· <code>tramo</code></td><td><code>pronóstico</code> (D+0-7) o <code>tendencia</code> (D+8-14)</td></tr>
+      <tr><td>· <code>mostrado</code>, <code>prob_mostrado</code></td><td>Patrón mostrado (con histéresis: no cambia por poco) y su probabilidad</td></tr>
+      <tr><td>· <code>mas_probable</code></td><td>Patrón con más probabilidad, sin histéresis</td></tr>
+      <tr><td>· <code>estado</code>, <code>probables</code></td><td><code>definido</code> / <code>indefinido</code> y las situaciones probables (hasta 3)</td></tr>
+      <tr><td>· <code>duda</code></td><td>Los dos primeros muy igualados o el más probable no es el mostrado</td></tr>
+      <tr><td>· <code>acuerdo_miembros</code></td><td>Fracción de miembros cuyo patrón más probable es el mostrado</td></tr>
+      <tr><td>· <code>top3</code>, <code>probabilidades</code></td><td>Los 3 más probables y las 23 probabilidades</td></tr>
+      <tr><td>· <code>acierto_backtest</code></td><td>Acierto histórico a ese plazo (exacto y entre los 3 primeros)</td></tr>
+      <tr><td><code>transiciones[]</code></td><td><code>fecha</code>, <code>de</code>, <code>a</code>, <code>prob_a</code> y cuántas pasadas anteriores ya lo veían</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Días etiquetados: campos</h2>
+  <p class="pequeno"><code>fecha</code>; <code>patron</code> (1-23, <code>indefinido</code> o
+    <code>transicion</code>) y <code>patron_destino</code>; <code>regimen</code> euroatlántico (nao+, nao-,
+    bloqueo_escandinavo, dorsal_atlantica…) y <code>regimen_destino</code>; <code>origen</code> (aemet, experto,
+    votos), <code>peso</code>, <code>enlace</code> al informe de AEMET y <code>notas</code>. AEMET no participa
+    en este proyecto ni lo respalda; cada etiqueta enlaza a su fuente.</p>
+
+  <h2>En vivo</h2>
+  <div id="vivo"><p class="cargando">Cargando <code>api/indice.json</code>…</p></div>
+</main>
+<script src="comun.js"></script>
+<script>
+cabecera();
+(async () => {
+  try {
+    const [ind, et] = await Promise.all([json("api/indice.json"), json("api/etiquetas/indice.json")]);
+    const total = Object.values(et.anos).reduce((a, b) => a + b, 0);
+    document.getElementById("vivo").innerHTML = `
+      <p>Último pronóstico: <a href="api/ultimo.json">${ind.ultimo}</a> · ${ind.fechas.length} días archivados ·
+        ${total.toLocaleString("es-ES")} días etiquetados (${Object.entries(et.anos).map(([a, n]) => `<a href="api/etiquetas/${a}.json">${a}</a>: ${n}`).join(", ")}).</p>
+      <pre><code>${JSON.stringify(ind, null, 1).replace(/</g, "&lt;")}</code></pre>`;
+  } catch (e) {
+    document.getElementById("vivo").innerHTML = `<div class="error">No se pudo leer la API (${e.message}).</div>`;
+  }
+})();
+</script>
+</body>
+</html>

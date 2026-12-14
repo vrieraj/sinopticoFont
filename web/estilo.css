@@ -1,0 +1,120 @@
+/* sinopticoFont · estilos comunes. Colores por papel (tokens), con modo oscuro propio. */
+:root {
+  color-scheme: light;
+  --fondo: #f6f5f2;
+  --superficie: #fcfcfb;
+  --superficie-2: #f0efec;
+  --borde: #dddbd5;
+  --texto: #0b0b0b;
+  --texto-2: #52514e;
+  --texto-3: #7a7974;
+  --acento: #2a78d6;
+  --acento-texto: #1c5cab;
+  /* familias de patrones (paleta categórica validada, en orden fijo) */
+  /* el color es solo apoyo: va siempre con el número del patrón y el nombre de la familia (5 colores no se
+     distinguen todos entre sí con daltonismo) */
+  --fam-A: #eb6834;   /* verano y estancamiento */
+  --fam-B: #2a78d6;   /* flujo atlántico */
+  --fam-C: #1baf7a;   /* anticiclón sobre la Península */
+  --fam-D: #eda100;   /* altas al norte: bloqueo */
+  --fam-E: #e87ba4;   /* bajas al sur, suroeste o Mediterráneo */
+  /* rampa secuencial (probabilidad): de casi nada a mucho */
+  --seq-1: #cde2fb; --seq-2: #9ec5f4; --seq-3: #6da7ec; --seq-4: #3987e5; --seq-5: #256abf; --seq-6: #184f95;
+  --seq-texto-claro: #ffffff;
+  --aviso: #fab219;
+  --bien: #0ca30c;
+  --sombra: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
+  --radio: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --fondo: #121211; --superficie: #1a1a19; --superficie-2: #242423; --borde: #383835;
+    --texto: #f0efec; --texto-2: #c3c2b7; --texto-3: #918f86;
+    --acento: #3987e5; --acento-texto: #86b6ef;
+    --fam-A: #d95926; --fam-B: #3987e5; --fam-C: #199e70; --fam-D: #c98500; --fam-E: #d55181;
+    --seq-1: #1f3550; --seq-2: #184f95; --seq-3: #256abf; --seq-4: #3987e5; --seq-5: #6da7ec; --seq-6: #b7d3f6;
+    --seq-texto-claro: #0b0b0b;
+    --sombra: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fondo: #121211; --superficie: #1a1a19; --superficie-2: #242423; --borde: #383835;
+  --texto: #f0efec; --texto-2: #c3c2b7; --texto-3: #918f86;
+  --acento: #3987e5; --acento-texto: #86b6ef;
+  --fam-A: #d95926; --fam-B: #3987e5; --fam-C: #199e70; --fam-D: #c98500; --fam-E: #d55181;
+  --seq-1: #1f3550; --seq-2: #184f95; --seq-3: #256abf; --seq-4: #3987e5; --seq-5: #6da7ec; --seq-6: #b7d3f6;
+  --seq-texto-claro: #0b0b0b;
+  --sombra: none;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fondo); color: var(--texto);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--acento-texto); }
+img { max-width: 100%; height: auto; display: block; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; }
+h3 { font-size: 1rem; }
+code, pre { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: .88em; }
+pre { background: var(--superficie-2); border: 1px solid var(--borde); border-radius: 8px; padding: .8rem 1rem;
+      overflow-x: auto; }
+.pequeno { font-size: .85rem; color: var(--texto-2); }
+.apagado { color: var(--texto-3); }
+
+/* cabecera y pie */
+.cabecera { background: var(--superficie); border-bottom: 1px solid var(--borde); }
+.cabecera .dentro { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding-top: .7rem;
+                    padding-bottom: .7rem; }
+.marca { font-weight: 700; text-decoration: none; color: var(--texto); font-size: 1.1rem; }
+.marca span { color: var(--texto-3); font-weight: 400; }
+nav { display: flex; gap: .25rem; flex-wrap: wrap; margin-left: auto; }
+nav a { text-decoration: none; color: var(--texto-2); padding: .35rem .7rem; border-radius: 999px; }
+nav a:hover { background: var(--superficie-2); }
+nav a[aria-current="page"] { background: var(--superficie-2); color: var(--texto); font-weight: 600; }
+.tema { background: none; border: 1px solid var(--borde); border-radius: 999px; color: var(--texto-2);
+        padding: .3rem .6rem; cursor: pointer; font: inherit; font-size: .85rem; }
+.dentro { max-width: 1120px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+main.dentro { padding-top: 1.5rem; padding-bottom: 3rem; }
+footer { border-top: 1px solid var(--borde); color: var(--texto-3); font-size: .82rem; }
+footer .dentro { padding-top: 1.2rem; padding-bottom: 2rem; }
+
+/* tarjetas */
+.tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+           box-shadow: var(--sombra); padding: 1rem 1.1rem; }
+
+/* insignia de patrón: el número en color de texto, con una franja del color de su familia (apoyo, no código) */
+.insignia { display: inline-flex; align-items: center; justify-content: center; min-width: 2.2em; height: 2.1em;
+            padding: 0 .45em 0 .55em; border-radius: 7px; font-weight: 700; color: var(--texto);
+            background: var(--superficie-2); border: 1px solid var(--borde); border-left: 5px solid var(--fam, #888);
+            font-variant-numeric: tabular-nums; }
+.insignia.peque { min-width: 1.9em; height: 1.75em; font-size: .8rem; border-left-width: 4px; }
+.fam-A { --fam: var(--fam-A); } .fam-B { --fam: var(--fam-B); } .fam-C { --fam: var(--fam-C); }
+.fam-D { --fam: var(--fam-D); } .fam-E { --fam: var(--fam-E); }
+
+.leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .85rem; color: var(--texto-2); }
+.leyenda span { display: inline-flex; align-items: center; gap: .35rem; }
+.leyenda i { width: .8rem; height: .8rem; border-radius: 3px; background: var(--fam); display: inline-block; }
+
+/* utilidades */
+.fila { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+.rejilla { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.etiqueta { display: inline-block; font-size: .75rem; padding: .1rem .5rem; border-radius: 999px;
+            background: var(--superficie-2); color: var(--texto-2); border: 1px solid var(--borde); }
+.etiqueta.aviso { border-color: var(--aviso); }
+.etiqueta.bien { border-color: var(--bien); }
+.cargando { color: var(--texto-3); padding: 2rem 0; }
+.error { color: var(--texto); border-left: 3px solid #d03b3b; padding: .5rem 1rem; background: var(--superficie); }
+
+@media (max-width: 600px) {
+  .marca span { display: none; }
+  .cabecera .dentro { gap: .4rem; }
+  nav { margin-left: 0; order: 3; width: 100%; }
+  .tema { margin-left: auto; }
+  h1 { font-size: 1.35rem; }
+}

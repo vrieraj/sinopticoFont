@@ -136,6 +136,16 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
      **filtro por estación** (meses raros de Font) se descartó con datos: AEMET pone el 9 % de los días patrones en sus
      meses raros y quitarlos baja el top-1 de 43,1 a 41,6 % (el modelo ya ve la estación en los campos); por eso
      tampoco hace falta un LLM para eso. Todo en GitHub Actions (torch CPU en el runner; sin ONNX).
+   - **Hito 6 en curso (14/12/2026): web** (`web/` → `patrones/web.py` → `_site/`, fuera de git; vista previa
+     `python -m http.server -d _site`). Páginas: pronóstico (detalle del día con el mapa de ejemplo del patrón,
+     tira de 15 días en pronóstico/tendencia, indefinidos, mapa de calor de probabilidades, transiciones), catálogo
+     de los 23 patrones (mapas ERA5 de los días de Font, filtro por familia), API (documentación + estado en vivo) y
+     juego (maqueta, «en preparación»). API estática en `_site/api/`: pronósticos, `patrones.json` y
+     `etiquetas/AAAA.json` (acordado con el usuario). HTML + JS sin dependencias; modo oscuro; color de familia
+     solo como apoyo (5 colores no pasan la prueba de daltonismo por pares: va siempre con número y nombre).
+     Workflow `web.yml` (Pages) listo pero inactivo mientras el repo sea privado. Para el juego hay que hacer
+     mapas **sin título** (los de `docs/control_era5/patrones/` dicen el patrón). Ojo: `pkill -f` con un patrón
+     que aparece en el propio comando lo mata (usar `[x]` en el patrón y en un comando aparte).
 2. **Clasificador por elementos** (la idea del usuario: el predictor se fija en lo que destaca): detectar en cada mapa
    anticiclones, borrascas, dorsales, vaguadas y DANAs (posición, intensidad, extensión) → tabla de pocos rasgos con
    sentido → clasificador del patrón. Explicable («es un 4 porque hay un anticiclón sobre la Península»). Después,

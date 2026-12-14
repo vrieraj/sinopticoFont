@@ -156,6 +156,16 @@ igualados. Algunos días de control, con respuesta conocida, miden la fiabilidad
 ponderan sus respuestas y se etiquetan los días que faltan. Servirá también para medir **cuánto coinciden las
 personas entre sí**, el techo real del problema.
 
+## Web
+
+`web/` (HTML + JS sin dependencias) + la API → `_site/` con `patrones/web.py`; la publica en GitHub Pages el
+workflow [`web.yml`](.github/workflows/web.yml) cuando el repositorio sea público. Vista previa:
+
+```bash
+python -I -c "import sys; sys.path.insert(0, '.'); from patrones.web import main; main()"
+python -m http.server -d _site 8000      # http://localhost:8000
+```
+
 ## Uso local
 
 ```bash

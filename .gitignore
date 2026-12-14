@@ -11,3 +11,4 @@ datos/cache/
 *.pdf
 .ipynb_checkpoints/
 datos/*.log
+_site/

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pronóstico de patrones de Font</title>
+<meta name="description" content="Pronóstico diario a 15 días del patrón sinóptico de Font para la Península y Baleares, con su probabilidad, a partir del ensemble del ECMWF.">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .meta { color: var(--texto-2); font-size: .9rem; }
+  .hoy { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+  @media (max-width: 760px) { .hoy { grid-template-columns: 1fr; } }
+  .hoy .mapa { border-radius: 8px; overflow: hidden; border: 1px solid var(--borde); background: #fff; }
+  .titular { display: flex; gap: .8rem; align-items: center; }
+  .titular .insignia { font-size: 1.6rem; }
+  .titular h2 { margin: 0; font-size: 1.25rem; }
+  .cifra { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; margin: 1rem 0; }
+  .datos div { background: var(--superficie-2); border-radius: 8px; padding: .5rem .7rem; }
+  .datos b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .datos span { font-size: .78rem; color: var(--texto-2); }
+
+  /* barras de probabilidad del día elegido */
+  .barras { display: grid; grid-template-columns: auto minmax(0, 1fr) 3.2em; gap: 2px .6rem; align-items: center;
+            font-size: .88rem; }
+  .barras .nombre { display: flex; gap: .4rem; align-items: center; min-width: 0; }
+  .barras .nombre span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 16rem; }
+  .barras .pista { height: 14px; }
+  .barras .barra { height: 14px; background: var(--acento); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .barras .valor { text-align: right; font-variant-numeric: tabular-nums; color: var(--texto-2); }
+
+  /* tira de días */
+  .tramo { margin-top: 1.4rem; }
+  .tramo h3 { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .tira { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px, 1fr); gap: .5rem;
+          overflow-x: auto; padding-bottom: .4rem; scrollbar-width: thin; }
+  .dia { text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--superficie);
+         border: 1px solid var(--borde); border-radius: var(--radio); padding: .6rem .65rem; display: flex;
+         flex-direction: column; gap: .35rem; min-height: 8.2rem; }
+  .dia:hover { border-color: var(--texto-3); }
+  .dia[aria-pressed="true"] { outline: 2px solid var(--acento); outline-offset: 1px; }
+  .dia.tendencia { background: var(--fondo); border-style: dashed; }
+  .dia .cuando { font-size: .8rem; color: var(--texto-2); display: flex; justify-content: space-between; gap: .3rem; }
+  .dia .nom { font-size: .78rem; color: var(--texto-2); line-height: 1.25; }
+  .dia .prob { font-size: .95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dia .linea { height: 4px; background: var(--superficie-2); border-radius: 2px; overflow: hidden; margin-top: auto; }
+  .dia .linea i { display: block; height: 100%; background: var(--acento); border-radius: 0 2px 2px 0; }
+  .dia .alternativas { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; font-size: .78rem;
+                       color: var(--texto-2); }
+  .dia .alt { white-space: nowrap; display: inline-flex; align-items: center; gap: .2rem; }
+
+  /* mapa de calor */
+  .calor-caja { overflow-x: auto; }
+  table.calor { border-collapse: separate; border-spacing: 2px; font-size: .78rem; min-width: 640px; width: 100%; }
+  table.calor th { font-weight: 500; color: var(--texto-2); white-space: nowrap; }
+  table.calor thead th { padding: 0 2px .3rem; text-align: center; }
+  table.calor thead th.tend { color: var(--texto-3); }
+  table.calor tbody th { text-align: left; padding-right: .4rem; }
+  table.calor td { height: 26px; text-align: center; border-radius: 4px; font-variant-numeric: tabular-nums;
+                   background: var(--superficie-2); color: var(--texto); cursor: default; }
+  table.calor td.c1 { background: var(--seq-1); } table.calor td.c2 { background: var(--seq-2); }
+  table.calor td.c3 { background: var(--seq-3); } table.calor td.c4 { background: var(--seq-4); color: var(--seq-texto-claro); }
+  table.calor td.c5 { background: var(--seq-5); color: var(--seq-texto-claro); }
+  table.calor td.c6 { background: var(--seq-6); color: var(--seq-texto-claro); }
+  table.calor td.mostrado { box-shadow: inset 0 0 0 2px var(--texto); }
+  .escala { display: flex; gap: 2px; align-items: center; font-size: .78rem; color: var(--texto-2); flex-wrap: wrap; }
+  .escala i { width: 2rem; height: .8rem; border-radius: 3px; display: inline-block; }
+  .tooltip { position: fixed; z-index: 10; pointer-events: none; background: var(--superficie); color: var(--texto);
+             border: 1px solid var(--borde); border-radius: 8px; padding: .45rem .6rem; font-size: .82rem;
+             box-shadow: 0 4px 16px rgba(0,0,0,.15); max-width: 260px; display: none; }
+
+  /* transiciones */
+  .transiciones { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+  .transiciones li { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  .flecha { color: var(--texto-3); }
+</style>
+</head>
+<body>
+<main class="dentro">
+  <h1>Pronóstico del patrón sinóptico de Font</h1>
+  <p class="meta" id="meta">Cargando el último pronóstico…</p>
+
+  <section class="tarjeta hoy" id="detalle" aria-live="polite"></section>
+
+  <section aria-labelledby="t-dias">
+    <h2 id="t-dias">Próximos 15 días</h2>
+    <p class="pequeno">Elige un día para ver el detalle. <strong>Indefinido</strong>: ningún patrón destaca (el
+      primero no llega al 25 % o hay otros a menos de 10 puntos), y se dan las situaciones probables.</p>
+    <div class="tramo"><h3>Pronóstico <span class="pequeno">D+0 a D+7 · acierta casi como con el tiempo ya
+      conocido</span></h3><div class="tira" id="tira-pronostico"></div></div>
+    <div class="tramo"><h3>Tendencia <span class="pequeno">D+8 a D+14 · orientativa, menos fiable</span></h3>
+      <div class="tira" id="tira-tendencia"></div></div>
+  </section>
+
+  <section aria-labelledby="t-calor">
+    <h2 id="t-calor">Probabilidad de cada patrón</h2>
+    <p class="pequeno">Media de los 50 miembros del ensemble del ECMWF. Recuadro: patrón mostrado ese día. Solo
+      los patrones que llegan al 5 % algún día.</p>
+    <div class="calor-caja"><table class="calor" id="calor"></table></div>
+    <div class="escala" id="escala" style="margin-top:.5rem"></div>
+  </section>
+
+  <section aria-labelledby="t-trans">
+    <h2 id="t-trans">Cambios de patrón previstos</h2>
+    <p class="pequeno">Si un cambio aparece en varias pasadas seguidas del ECMWF, es fiable; si aparece y
+      desaparece, es ruido.</p>
+    <ul class="transiciones" id="transiciones"></ul>
+  </section>
+
+  <section aria-labelledby="t-como">
+    <h2 id="t-como">Cómo se hace</h2>
+    <p>Cada mañana se clasifican los 50 miembros del ensemble del ECMWF en cada día de los próximos 15 con un
+      modelo entrenado con 1.739 días que AEMET etiqueta en sus informes semanales. Acierta el patrón exacto el
+      ~43 % de los días y lo tiene entre los tres primeros el ~72 % (al azar: 4 %); los errores suelen ser entre
+      patrones vecinos. Detalle en el
+      <a href="https://github.com/vrieraj/sinopticoFont#readme">README</a>; datos en la <a href="api.html">API</a>.</p>
+  </section>
+</main>
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+<script src="comun.js"></script>
+<script src="pronostico.js"></script>
+</body>
+</html>

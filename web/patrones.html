@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patrones de Font</title>
+<meta name="description" content="Los 23 patrones sinópticos de Font para la Península y Baleares, con su día de ejemplo redibujado con ERA5.">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .filtros { display: flex; gap: .4rem; flex-wrap: wrap; margin: 1rem 0; }
+  .filtros button { font: inherit; font-size: .85rem; cursor: pointer; background: var(--superficie);
+                    color: var(--texto-2); border: 1px solid var(--borde); border-radius: 999px; padding: .3rem .8rem;
+                    border-left: 5px solid var(--fam, var(--borde)); }
+  .filtros button[aria-pressed="true"] { background: var(--superficie-2); color: var(--texto); font-weight: 600; }
+  .patron { display: flex; flex-direction: column; gap: .5rem; scroll-margin-top: 1rem; }
+  .patron .mapa { border-radius: 6px; overflow: hidden; border: 1px solid var(--borde); background: #fff; }
+  .patron h3 { margin: 0; display: flex; gap: .5rem; align-items: center; }
+  .patron dl { margin: 0; font-size: .85rem; display: grid; grid-template-columns: auto 1fr; gap: .15rem .6rem; }
+  .patron dt { color: var(--texto-3); }
+  .patron dd { margin: 0; color: var(--texto-2); }
+  .patron:target { outline: 2px solid var(--acento); }
+</style>
+</head>
+<body>
+<main class="dentro">
+  <h1>Los 23 patrones sinópticos de Font</h1>
+  <p>José María Font Tullot (<em>Climatología de España y Portugal</em>, 1983 y 2000) clasificó las situaciones
+    que afectan a la Península y Baleares en 23 tipos, según dónde están los anticiclones, las borrascas y la
+    corriente del oeste en altura. AEMET los recuperó en la
+    <a href="https://www.aemet.es/documentos/es/conocermas/recursos_en_linea/publicaciones_y_estudios/publicaciones/NT_27_AEMET/NT_27_AEMET.pdf">Nota Técnica 27</a>
+    (2019), con un día de ejemplo de cada tipo. Aquí, esos días redibujados con el reanálisis ERA5: altura de
+    500 hPa en color e isobaras cada 4 hPa. El código indica la latitud de la corriente del oeste (I medias, II
+    altas, III bajas), su forma (Z zonal, M meridiana, D depresión fría) y la estación (i invernal, e estival).</p>
+  <p class="pequeno">Las familias agrupan patrones que se parecen y que el modelo (y a veces los predictores)
+    confunden entre sí; son propias de este proyecto, no de Font.</p>
+  <div class="filtros" id="filtros" role="group" aria-label="Filtrar por familia"></div>
+  <div class="rejilla" id="rejilla"><p class="cargando">Cargando…</p></div>
+</main>
+<script src="comun.js"></script>
+<script>
+cabecera();
+(async () => {
+  const cat = await catalogo();
+  const MESES = ["", "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  let activa = null;
+  const pinta = () => {
+    document.getElementById("filtros").innerHTML =
+      `<button type="button" aria-pressed="${activa === null}" data-f="">Todas</button>` +
+      Object.entries(cat.familias).map(([k, f]) =>
+        `<button type="button" class="fam-${k}" aria-pressed="${activa === k}" data-f="${k}">${k} · ${f.nombre}</button>`).join("");
+    document.querySelectorAll("#filtros button").forEach(b => b.addEventListener("click", () => {
+      activa = b.dataset.f || null; pinta();
+    }));
+    document.getElementById("rejilla").innerHTML = cat.patrones.filter(p => !activa || p.familia === activa).map(p => `
+      <article class="tarjeta patron" id="p${p.numero}">
+        <h3>${insignia(cat, p.numero)} ${p.nombre}</h3>
+        <div class="mapa"><img src="${p.mapa}" loading="lazy" width="760" height="620"
+          alt="Patrón ${p.numero}, ${p.nombre}: día de ejemplo de Font redibujado con ERA5."></div>
+        <p class="pequeno" style="margin:0">${p.resumen}</p>
+        <dl>
+          <dt>Código</dt><dd>${p.codigo}</dd>
+          <dt>Familia</dt><dd>${p.familia} · ${cat.familias[p.familia].nombre}</dd>
+          <dt>Época</dt><dd>${p.estacion}</dd>
+          <dt>Más frecuente</dt><dd>${p.meses_frecuentes.map(m => MESES[m]).join(", ") || "—"}</dd>
+          <dt>Duración</dt><dd>${p.duracion}</dd>
+          <dt>Ejemplo</dt><dd>${p.fecha_ejemplo.split("-").reverse().join("/")} · ${String(p.hora_ejemplo_utc).padStart(2, "0")} UTC</dd>
+        </dl>
+      </article>`).join("");
+  };
+  pinta();
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+})();
+</script>
+</body>
+</html>
