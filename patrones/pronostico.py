@@ -72,6 +72,8 @@ def _analisis(fecha: pd.Timestamp, base: str) -> xr.Dataset | None:
             return ds
         except (FileNotFoundError, RuntimeError):
             continue
+    if not RUTA_BRUTOS.exists():                             # en la Action no está el cubo
+        return None
     with xr.open_dataset(RUTA_BRUTOS) as cubo:
         if fecha.to_datetime64() in cubo["fecha"].values:
             return cubo[list(ecmwf.CAMPOS.values())].sel(fecha=[fecha.to_datetime64()]).load()
@@ -185,11 +187,26 @@ def limpiar(hoy: pd.Timestamp) -> None:
         p.unlink()
 
 
-def main(fecha=None, base: str = ecmwf.ECMWF) -> None:
+def publicar_api(f: pd.Timestamp) -> None:
+    """La «API» (ficheros estáticos que sirve GitHub Pages): `ultimo.json` (= el pronóstico más reciente) e
+    `indice.json` (fechas disponibles)."""
+    fechas = sorted(p.stem for p in CARPETA.glob("*/*.json"))
+    (CARPETA / "ultimo.json").write_text(ruta(fechas[-1]).read_text())
+    (CARPETA / "indice.json").write_text(json.dumps(
+        {"ultimo": fechas[-1], "fechas": fechas, "ruta": "AAAA/AAAA-MM-DD.json",
+         "licencia": "CC BY 4.0 (datos: ECMWF open data, CC BY 4.0)"}, ensure_ascii=False, indent=1))
+
+
+def main(fecha=None, base: str = ecmwf.ECMWF, rehacer: bool = False) -> None:
+    """`fecha`: pasada de las 00 UTC (por omisión, hoy en UTC). Si ya hay JSON de ese día, no se repite."""
     f = pd.Timestamp(fecha or pd.Timestamp.now("UTC").date()).normalize()
+    if ruta(f).exists() and not rehacer:
+        log(f"{ruta(f)} ya existe")
+        return
     t = time.time()
     s = pronostico(f, base)
     limpiar(f)
+    publicar_api(f)
     log(f"{ruta(f)} ({time.time() - t:.0f} s)")
     for d in s["dias"]:
         alt = " / ".join(f"{x['patron']} ({100 * x['prob']:.0f} %)" for x in d["probables"])
