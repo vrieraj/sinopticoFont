@@ -148,11 +148,13 @@ Sin garantía de servicio: si un día falla el ECMWF o GitHub, ese día no hay p
 
 ## Juego de etiquetado (en preparación)
 
-Una página para **jugar a ser predictor**: primero se reconocen patrones claros (los ejemplos de Font y días en que
-AEMET y el modelo coinciden con mucha seguridad) y, según los aciertos, el jugador gana fiabilidad; después etiqueta
-días nuevos, y sus respuestas cuentan con un peso según esa fiabilidad. Servirá para medir **cuánto coinciden las
-personas entre sí** (el techo real del problema) y para conseguir etiquetas con las que mejorar el modelo. Junto con
-él, la web mostrará el pronóstico y permitirá votar el análisis de ayer.
+Un juego de comparar mapas, sin necesidad de conocer la clasificación de Font: se muestra un día «incógnita» y dos
+patrones de referencia, y se elige **a cuál se parece más** (o «otro», o «no lo sé»). Las parejas las propone el
+modelo con sus dos patrones más probables, así que cada respuesta resuelve justo sus dudas y sus confusiones más
+frecuentes. La dificultad sube poco a poco: primero días en que un patrón destaca claramente; después, días
+igualados. Algunos días de control, con respuesta conocida, miden la fiabilidad de cada jugador; con ella se
+ponderan sus respuestas y se etiquetan los días que faltan. Servirá también para medir **cuánto coinciden las
+personas entre sí**, el techo real del problema.
 
 ## Uso local
 

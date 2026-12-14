@@ -142,10 +142,16 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
    opcional, un **grafo** con esos elementos como nodos (no antes: el intento anterior con grafos fracasó por
    exceso de modelo).
 3. Elegir el mejor modelo (o el más sensato a largo plazo).
-4. **Juego de asignación de patrones en GitHub Pages** (amplía la idea de los votos): primero se evalúa al jugador con
-   patrones claros de Font (ejemplos de la NT-27 y días en que AEMET y el modelo coinciden con mucha confianza),
-   luego etiqueta días; escala de valores (fiabilidad del jugador = peso de sus etiquetas). Sirve para medir el
-   techo humano y para conseguir etiquetas con las que mejorar el modelo.
+4. **Juego de asignación de patrones en GitHub Pages** (amplía la idea de los votos). **Rediseño del usuario
+   (14/12/2026)**: en vez de evaluar y luego preguntar el patrón abiertamente, **comparación por pares/tríos**: «¿a
+   cuál se parece más este día?», con el mapa incógnita, dos patrones de referencia, «otro» y «no lo sé» (no hace
+   falta saber Font). Las parejas salen del modelo (sus dos primeros: refina las dudas y las confusiones frecuentes,
+   5↔20, 9↔5, 1↔2, 22↔23) y la **dificultad sube** de días con un patrón claramente por encima a días igualados.
+   Fiabilidad del jugador = días de control con respuesta conocida (AEMET y modelo de acuerdo) + coherencia con el
+   resto; nueva base de datos de colaboradores con puntuación → etiquetas `votos` con peso. Precedentes: Cyclone
+   Center (Dvorak convertido en preguntas visuales para voluntarios, BAMS 2015), Galaxy Zoo (peso por coherencia),
+   Dawid-Skene (matriz de confusión por jugador), Elo para jugador y día (Pelánek 2016), ESP Game (acuerdo).
+   Necesita guardar respuestas: GitHub Pages es estático (decidir backend).
 
 ## Decisiones del usuario (01-02/12/2026)
 
