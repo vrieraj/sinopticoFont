@@ -152,6 +152,10 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
    Center (Dvorak convertido en preguntas visuales para voluntarios, BAMS 2015), Galaxy Zoo (peso por coherencia),
    Dawid-Skene (matriz de confusión por jugador), Elo para jugador y día (Pelánek 2016), ESP Game (acuerdo).
    Necesita guardar respuestas: GitHub Pages es estático (decidir backend).
+   **Finalidad (usuario, 14/12/2026): mejorar el modelo y etiquetar más días.** Se empieza por los días de **2026
+   sin informe de AEMET** (desde el 20/04): cuando AEMET publique, se contrasta la etiqueta del juego con la suya
+   (prueba limpia de la fiabilidad de los jugadores y del sistema de puntuación) y, si funciona, se extiende a los
+   años sin etiquetas. Los días de control salen de otros días (con AEMET), nunca de los que se van a contrastar.
 
 ## Decisiones del usuario (01-02/12/2026)
 
