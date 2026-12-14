@@ -7,7 +7,8 @@ Flujo de cada día (pasada de las 00 UTC, publicada hacia las 08 UTC):
    control del ENS ya no está en el open data desde el 13/05/2026).
    Si no hay, el cubo de ERA5; si tampoco, sin tendencias (el boosting lo admite).
 3. Cada miembro con el modelo final (`modelos/final/`); probabilidad = media de los 50-51.
-4. Patrón mostrado con histéresis, empezando por el de ayer (D−1 del JSON de ayer), aviso de duda, acuerdo entre
+4. Patrón mostrado con histéresis (margen 0,3 hasta D+7 y 0,1 en la tendencia), empezando por el de ayer (D−1 del
+   JSON de ayer); estado «definido» o «indefinido» con las situaciones probables; aviso de duda, acuerdo entre
    miembros y **transiciones**: cambio del patrón mostrado de un día al siguiente, con cuántas de las pasadas
    anteriores (JSON de ayer y anteayer) ya lo veían (mismo cambio a ±1 día). Si varias pasadas seguidas lo ven, es
    fiable; si aparece y desaparece, es ruido (de una pasada a la siguiente cambia el patrón más probable el 10-20 %
@@ -38,6 +39,12 @@ CARPETA = RAIZ / "datos" / "pronosticos"
 ANALISIS = RAIZ / "datos" / "ecmwf" / "analisis"
 GUARDAR = 3                                           # pasadas completas que se guardan
 TRAMO_PRONOSTICO = 7                                  # D+0…D+7: como el pronóstico perfecto; después, «tendencia»
+MARGEN_TENDENCIA = 0.10   # histéresis más suave en D+8…D+14 (backtest: top-1 33,9 % frente a 32,3 % con 0,3)
+# «indefinido»: el más probable no llega a UMBRAL_INDEFINIDO o hay otros a menos de DELTA_PROBABLES → se dan las
+# situaciones probables (hasta 3). Backtest D+0-7: ~44 % de los días; AEMET está en la lista el 66 % (2,5 patrones de
+# media) y el resto acierta el 53 %. En D+8-14 lo son casi todos (la media de 50 miembros reparte la probabilidad).
+# Sin filtro por estación: AEMET pone el 9 % de los días patrones en sus «meses raros» de Font y quitarlos empeora.
+UMBRAL_INDEFINIDO, DELTA_PROBABLES, MAX_PROBABLES = 0.25, 0.10, 3
 # backtest de 2026 (docs/backtest_2026.md), ENS: % de acierto por plazo, para mostrarlo junto al pronóstico
 ACIERTO_TOP1 = [42.0, 47.1, 44.2, 42.4, 44.0, 48.2, 42.2, 41.0, 34.1, 35.8, 29.6, 33.3, 31.2, 27.8, 30.4]
 ACIERTO_TOP3 = [80.7, 80.5, 79.1, 77.6, 75.0, 75.9, 69.9, 68.7, 67.1, 67.9, 60.5, 58.0, 58.8, 57.0, 48.1]
@@ -92,6 +99,15 @@ def clasificar(m: ModeloFinal, ens: xr.Dataset, previos: list[xr.Dataset]) -> np
     return p.reshape(len(ens["miembro"]), len(ens["fecha"]), len(CLASES))
 
 
+def situacion(p: np.ndarray) -> dict:
+    """«definido» o «indefinido» con las situaciones probables (patrones a menos de DELTA_PROBABLES del primero)."""
+    cand = np.flatnonzero(p >= p.max() - DELTA_PROBABLES)
+    cand = cand[np.argsort(p[cand])[::-1]][:MAX_PROBABLES]
+    indefinido = p.max() < UMBRAL_INDEFINIDO or len(cand) > 1
+    return {"estado": "indefinido" if indefinido else "definido",
+            "probables": [{"patron": int(CLASES[k]), "prob": round(float(p[k]), 3)} for k in cand]}
+
+
 def _anterior(f: pd.Timestamp, dias: int) -> dict | None:
     r = ruta(f - pd.Timedelta(days=dias))
     return json.loads(r.read_text()) if r.exists() else None
@@ -126,7 +142,8 @@ def pronostico(fecha, base: str = ecmwf.ECMWF, m: ModeloFinal | None = None) -> 
     semilla = next((d for d in (anteriores[0]["dias"] if anteriores else []) if d["fecha"] == f"{f - pd.Timedelta(days=1):%Y-%m-%d}"), None)
     p_sec = np.vstack([np.array(semilla["probabilidades"])[None], p]) if semilla else p
     h = m.meta["histeresis"]
-    mos = histeresis(p_sec, h["margen"], h["suelo"])[1 if semilla else 0:]
+    margen = np.where(np.arange(len(p_sec)) - (1 if semilla else 0) <= TRAMO_PRONOSTICO, h["margen"], MARGEN_TENDENCIA)
+    mos = histeresis(p_sec, margen, h["suelo"])[1 if semilla else 0:]
     duda = marca(p, mos, h["delta_duda"])
     votos = pm.argmax(2)                                      # patrón más probable de cada miembro
     fechas = pd.DatetimeIndex(ens["fecha"].values)
@@ -139,6 +156,7 @@ def pronostico(fecha, base: str = ecmwf.ECMWF, m: ModeloFinal | None = None) -> 
             "tramo": "pronóstico" if t <= TRAMO_PRONOSTICO else "tendencia",
             "mostrado": int(CLASES[mos[t]]), "prob_mostrado": round(float(p[t, mos[t]]), 3),
             "mas_probable": int(CLASES[p[t].argmax()]), "duda": bool(duda[t]),
+            **situacion(p[t]),
             "acuerdo_miembros": round(float((votos[:, t] == mos[t]).mean()), 3),
             "top3": [{"patron": int(CLASES[k]), "prob": round(float(p[t, k]), 3)} for k in orden],
             "acierto_backtest": {"top1": ACIERTO_TOP1[t] / 100, "top3": ACIERTO_TOP3[t] / 100},
@@ -174,8 +192,10 @@ def main(fecha=None, base: str = ecmwf.ECMWF) -> None:
     limpiar(f)
     log(f"{ruta(f)} ({time.time() - t:.0f} s)")
     for d in s["dias"]:
+        alt = " / ".join(f"{x['patron']} ({100 * x['prob']:.0f} %)" for x in d["probables"])
         print(f"{d['fecha']} D+{d['plazo']:<2} {d['mostrado']:>2} ({100 * d['prob_mostrado']:.0f} %, "
-              f"miembros {100 * d['acuerdo_miembros']:.0f} %){' duda' if d['duda'] else ''}")
+              f"miembros {100 * d['acuerdo_miembros']:.0f} %)"
+              + (f"  indefinido: {alt}" if d["estado"] == "indefinido" else ""))
     for tr in s["transiciones"]:
         print(f"transición {tr['de']} → {tr['a']} el {tr['fecha']} (D+{tr['plazo']}): "
               f"{tr['pasadas_que_coinciden']}/{tr['pasadas_comparadas']} pasadas anteriores la veían")

@@ -28,10 +28,13 @@ SUELOS = [0.0, 0.10, 0.20]
 DELTAS = [0.05, 0.10, 0.15]
 
 
-def histeresis(p: np.ndarray, margen: float, suelo: float = 0.0, corte: np.ndarray | None = None) -> np.ndarray:
+def histeresis(p: np.ndarray, margen: float | np.ndarray, suelo: float = 0.0, corte: np.ndarray | None = None
+               ) -> np.ndarray:
     """Patrón mostrado (índice 0-22) día a día: se cambia si el más probable supera al de ayer en más de `margen` o
     si el de ayer cae por debajo de `suelo` (si no, se queda «enganchado» cuando la probabilidad se reparte).
+    `margen` puede ser uno por día (p. ej., menor en el tramo de tendencia del pronóstico).
     `corte[t]` = True reinicia (hueco en la serie)."""
+    mg = np.broadcast_to(np.asarray(margen, dtype=float), (len(p),))
     out = np.zeros(len(p), dtype=int)
     for t in range(len(p)):
         m = int(p[t].argmax())
@@ -39,7 +42,7 @@ def histeresis(p: np.ndarray, margen: float, suelo: float = 0.0, corte: np.ndarr
             out[t] = m
         else:
             prev = out[t - 1]
-            out[t] = m if (p[t, m] - p[t, prev] > margen or p[t, prev] < suelo) else prev
+            out[t] = m if (p[t, m] - p[t, prev] > mg[t] or p[t, prev] < suelo) else prev
     return out
 
 
