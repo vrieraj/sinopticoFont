@@ -2,8 +2,9 @@
 const PAGINAS = [
   ["index.html", "Pronóstico"],
   ["patrones.html", "Patrones"],
+  ["modelo.html", "Modelo"],
   ["api.html", "API"],
-  ["juego.html", "Juego"],
+  ["colabora.html", "Colabora"],
 ];
 
 function tema() {

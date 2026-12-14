@@ -23,41 +23,54 @@ function tarjetaDia(cat, d, elegido) {
     </button>`;
 }
 
-function detalle(cat, pr, d) {
+let MAPAS_OK = false;   // ¿hay mapas del pronóstico de esta misma pasada?
+
+function detalle(cat, pr, d, elegido = d.mostrado) {
   const p = cat.por[d.mostrado];
-  const orden = pr.patrones.map((n, i) => [n, d.probabilidades[i]]).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const max = orden[0][1];
+  const top = [...d.top3];
+  if (!top.some(x => x.patron === d.mostrado)) top.unshift({ patron: d.mostrado, prob: d.prob_mostrado });
   const titulo = d.fecha === hoyISO() ? "Hoy" : d.plazo === 0 ? "Día de la pasada" : `Dentro de ${d.plazo} días`;
-  const estado = d.estado === "indefinido"
-    ? `<p><span class="etiqueta aviso">Indefinido</span> Situaciones probables:
-        ${d.probables.map(x => `${insignia(cat, x.patron, true)} ${cat.por[x.patron].nombre} (${pct(x.prob)})`).join(" · ")}</p>`
-    : (d.duda ? `<p><span class="etiqueta aviso">Dudoso</span> el segundo patrón está cerca.</p>` : "");
+  const aviso = d.estado === "indefinido"
+    ? ` <span class="etiqueta aviso" title="Ningún patrón destaca: el primero no llega al 25 % o hay otros a menos de 10 puntos">indefinido</span>`
+    : d.duda ? ` <span class="etiqueta aviso" title="El segundo patrón está cerca">dudoso</span>` : "";
+  const ej = cat.por[elegido];
+  const mapa = MAPAS_OK
+    ? `<div class="mapa"><img src="mapas/pronostico/d${String(d.plazo).padStart(2, "0")}.png" width="760" height="620"
+         alt="Mapa del pronóstico para el ${fechaLarga(d.fecha)}: media de los miembros del ECMWF, altura de 500 hPa en color e isobaras."></div>`
+    : `<div class="sin-mapa">El mapa de esta pasada aún no está disponible.</div>`;
   document.getElementById("detalle").innerHTML = `
-    <div>
-      <p class="pequeno" style="margin:0 0 .3rem">${titulo} · ${fechaLarga(d.fecha)} · ${d.tramo === "tendencia" ? "tendencia" : "pronóstico"} a D+${d.plazo}</p>
-      <div class="titular">${insignia(cat, d.mostrado)}<div><h2>${p.nombre}</h2>
-        <span class="pequeno">Código ${p.codigo} · familia ${p.familia}: ${cat.familias[p.familia].nombre}</span></div></div>
-      ${estado}
-      <div class="datos">
-        <div><b>${pct(d.prob_mostrado)}</b><span>probabilidad del patrón mostrado</span></div>
-        <div><b>${pct(d.acuerdo_miembros)}</b><span>miembros del ECMWF que lo ven</span></div>
-        <div><b>${pct(d.acierto_backtest.top1)} / ${pct(d.acierto_backtest.top3)}</b><span>acierto histórico a este plazo (exacto / entre 3)</span></div>
-      </div>
-      <p class="pequeno">${p.resumen}</p>
-      <h3 style="margin-top:1rem">Patrones más probables</h3>
-      <div class="barras" role="list">
-        ${orden.map(([n, v]) => `
-          <div class="nombre" role="listitem">${insignia(cat, n, true)}<span>${cat.por[n].nombre}</span></div>
-          <div class="pista"><div class="barra" style="width:${(100 * v / max).toFixed(1)}%"></div></div>
-          <div class="valor">${pct(v)}</div>`).join("")}
-      </div>
-    </div>
     <figure style="margin:0">
-      <div class="mapa"><img src="${p.mapa}" alt="Mapa del día de ejemplo de Font del patrón ${d.mostrado} (${p.nombre}), redibujado con ERA5: altura de 500 hPa en color e isobaras." width="760" height="620"></div>
-      <figcaption class="pequeno" style="margin-top:.4rem">Ejemplo de Font del patrón ${d.mostrado}
-        (${p.fecha_ejemplo.split("-").reverse().join("/")}), redibujado con ERA5. No es el mapa previsto: es el
-        «retrato» del patrón. <a href="patrones.html#p${d.mostrado}">Ver el catálogo</a>.</figcaption>
-    </figure>`;
+      <p class="cuando-det"><strong>${titulo}</strong> · ${fechaLarga(d.fecha)} · ${d.tramo === "tendencia" ? "tendencia" : "pronóstico"} a D+${d.plazo}</p>
+      ${mapa}
+      <figcaption class="pequeno" style="margin-top:.4rem">Pronóstico del ECMWF (media de ${pr.miembros} miembros; a
+        varios días vista suaviza las borrascas). Mismo estilo que los mapas de los patrones: altura de 500 hPa en color
+        e isobaras cada 4 hPa. Más mapas en <a href="https://charts.ecmwf.int/" rel="noopener">ECMWF Charts</a>.</figcaption>
+    </figure>
+    <div>
+      <p class="cuando-det">Patrón asignado${aviso}</p>
+      <div class="titular">${insignia(cat, d.mostrado)}<div><h2>${p.nombre}</h2>
+        <span class="pequeno">${p.codigo} · familia ${p.familia}: ${cat.familias[p.familia].nombre}</span></div></div>
+      <p class="resumen-cifras"><b>${pct(d.prob_mostrado)}</b> de probabilidad · lo ven <b>${pct(d.acuerdo_miembros)}</b>
+        de los miembros · a este plazo acertamos el <b>${pct(d.acierto_backtest.top1)}</b> de las veces
+        (<b>${pct(d.acierto_backtest.top3)}</b> entre los tres primeros)</p>
+      <div class="top3" role="radiogroup" aria-label="Los tres patrones más probables: elige uno para ver su mapa de ejemplo">
+        ${top.slice(0, 3).map(x => `
+          <button type="button" class="op" role="radio" aria-checked="${x.patron === elegido}" data-p="${x.patron}">
+            ${insignia(cat, x.patron, true)}<span class="nombre">${cat.por[x.patron].nombre}</span>
+            <span class="valor">${pct(x.prob)}</span>
+            <span class="pista"><i style="width:${Math.round(100 * x.prob)}%"></i></span>
+          </button>`).join("")}
+      </div>
+      <div class="comparar">
+        <h3>Para comparar: el patrón ${elegido} según Font</h3>
+        <div class="mapa"><img src="${ej.mapa}" width="760" height="620"
+          alt="Día de ejemplo de Font del patrón ${elegido} (${ej.nombre}), redibujado con ERA5."></div>
+        <p class="pequeno" style="margin:.4rem 0 0">Ejemplo de Font (${ej.fecha_ejemplo.split("-").reverse().join("/")}),
+          redibujado con ERA5. ${ej.resumen} <a href="patrones.html#p${elegido}">Catálogo</a>.</p>
+      </div>
+    </div>`;
+  document.querySelectorAll("#detalle .op").forEach(b =>
+    b.addEventListener("click", () => detalle(cat, pr, d, +b.dataset.p)));
 }
 
 function calor(cat, pr) {
@@ -115,6 +128,10 @@ function transiciones(cat, pr) {
     const gen = new Date(pr.generado);
     document.getElementById("meta").innerHTML =
       `Pasada del ECMWF del ${fechaLarga(pr.pasada.slice(0, 10))} (00 UTC) · ${pr.miembros} miembros · calculado ${isNaN(gen) ? pr.generado : gen.toLocaleString("es-ES")} · modelo entrenado el ${pr.modelo.entrenado}`;
+    try {
+      const r = await fetch("mapas/pronostico/pasada.txt", { cache: "no-cache" });
+      MAPAS_OK = r.ok && (await r.text()).trim() === pr.pasada.slice(0, 10);
+    } catch (e) { MAPAS_OK = false; }
     const inicial = pr.dias.find(d => d.fecha === hoyISO()) || pr.dias[0];
     const pinta = elegido => {
       document.getElementById("tira-pronostico").innerHTML = pr.dias.filter(d => d.tramo !== "tendencia").map(d => tarjetaDia(cat, d, d === elegido)).join("");

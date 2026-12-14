@@ -146,6 +146,15 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
      Workflow `web.yml` (Pages) listo pero inactivo mientras el repo sea privado. Para el juego hay que hacer
      mapas **sin título** (los de `docs/control_era5/patrones/` dicen el patrón). Ojo: `pkill -f` con un patrón
      que aparece en el propio comando lo mata (usar `[x]` en el patrón y en un comando aparte).
+     **Revisión del usuario (14/12/2026)**: web como proyecto: Pronóstico · Patrones · **Modelo** (de dónde sale la
+     clasificación —no es de AEMET—, cómo decide, cuánto acierta por plazo, dónde falla: confusiones y acierto por
+     patrón desde `datos/modelo/evaluacion.json`, de `patrones/evaluacion_web.py`) · API · **Colabora** (antes
+     «Juego»: qué necesita el modelo, el juego y otras formas). Detalle del día: **mapa del pronóstico grande**
+     (media de los miembros del ENS, mismo estilo y dominio que los mapas de los patrones; `mapas_pronostico.py`,
+     ~2 MB/día) + patrón asignado con su top-3; al pulsar uno se ve su mapa de ejemplo para comparar. ECMWF Charts
+     (CC BY 4.0) solo enlazado: no hay forma estable de incrustarlo. Los mapas no van a `main` (crecería ~700 MB al
+     año): la Action los sube a la rama **`mapas`** (un solo commit, `push -f`) y `web.yml` los coge de ahí. Patrones
+     que el modelo casi nunca acierta: 2, 14, 15, 18, 19, 20, 21 (pocos días o muy confundidos).
 2. **Clasificador por elementos** (la idea del usuario: el predictor se fija en lo que destaca): detectar en cada mapa
    anticiclones, borrascas, dorsales, vaguadas y DANAs (posición, intensidad, extensión) → tabla de pocos rasgos con
    sentido → clasificador del patrón. Explicable («es un 4 porque hay un anticiclón sobre la Península»). Después,

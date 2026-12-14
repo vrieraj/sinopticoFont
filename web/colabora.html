@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colabora con sinopticoFont</title>
+<meta name="description" content="Ayuda a mejorar el pronóstico de patrones de Font: un juego de comparar mapas para etiquetar días, y otras formas de colaborar.">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .aviso-caja { border-left: 4px solid var(--aviso); }
+  .necesita { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin: 1rem 0; }
+  .necesita div { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+                  padding: .6rem .8rem; display: flex; gap: .6rem; align-items: center; font-size: .88rem; }
+  .necesita b { font-variant-numeric: tabular-nums; }
+  .pregunta { display: grid; gap: 1rem; }
+  .incognita { max-width: 520px; margin: 0 auto; width: 100%; }
+  .opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  @media (max-width: 560px) { .opciones { grid-template-columns: 1fr; } }
+  .opcion { font: inherit; color: inherit; text-align: left; background: var(--superficie); cursor: not-allowed;
+            border: 1px solid var(--borde); border-radius: var(--radio); padding: .6rem; display: flex;
+            flex-direction: column; gap: .4rem; }
+  .mapa { border-radius: 6px; overflow: hidden; border: 1px solid var(--borde); background: #fff; }
+  .botones { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+  .botones button { font: inherit; padding: .45rem 1rem; border-radius: 999px; border: 1px solid var(--borde);
+                    background: var(--superficie-2); color: var(--texto-2); cursor: not-allowed; }
+  ol.pasos li { margin-bottom: .5rem; }
+  .formas { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+</style>
+</head>
+<body>
+<main class="dentro">
+  <h1>Colabora</h1>
+  <p>El modelo aprende de los días que AEMET etiqueta en sus informes, y son pocos: 1.739 días, todos desde 2020,
+    y algunos patrones con apenas una decena. <strong>Cada día bien etiquetado lo mejora.</strong> Además, cuando
+    AEMET publique los informes que faltan, podremos comprobar cuánto acertamos entre todos.</p>
+
+  <h2>Qué necesita el modelo</h2>
+  <p>Saber distinguir los patrones que confunde (casi siempre vecinos: un anticiclón de verano con baja térmica, 5,
+    8 o 9; dos tipos de circulación del oeste, 22 o 23) y ver más ejemplos de los patrones raros, que ahora casi
+    nunca acierta:</p>
+  <div class="necesita" id="necesita"><p class="cargando">Cargando…</p></div>
+  <p class="pequeno">Días etiquetados por AEMET y acierto del modelo en cada uno. Detalle en <a href="modelo.html">Modelo</a>.</p>
+
+  <h2>El juego: ¿a qué patrón se parece más?</h2>
+  <div class="tarjeta aviso-caja"><strong>En preparación.</strong> Así funcionará; todavía no guarda respuestas.</div>
+  <p>No hace falta conocer la clasificación de Font. Se muestra el mapa de un día «incógnita» y dos patrones de
+    referencia, y eliges a cuál se parece más (o «otro», o «no lo sé»).</p>
+
+  <section class="tarjeta pregunta" aria-label="Ejemplo de pregunta">
+    <p class="pequeno" style="margin:0">Maqueta con los mapas del catálogo (en el juego, los mapas no dirán el patrón).</p>
+    <figure class="incognita" style="margin:0 auto">
+      <div class="mapa"><img src="mapas/09.png" alt="Mapa incógnita de ejemplo" width="760" height="620"></div>
+      <figcaption class="pequeno" style="text-align:center">Día incógnita</figcaption>
+    </figure>
+    <div class="opciones">
+      <button class="opcion" type="button" disabled><div class="mapa"><img src="mapas/05.png" alt="Referencia A" loading="lazy" width="760" height="620"></div><b>A</b></button>
+      <button class="opcion" type="button" disabled><div class="mapa"><img src="mapas/21.png" alt="Referencia B" loading="lazy" width="760" height="620"></div><b>B</b></button>
+    </div>
+    <div class="botones"><button type="button" disabled>Otro</button><button type="button" disabled>No lo sé</button></div>
+  </section>
+
+  <h3 style="margin-top:1.5rem">Cómo funcionará</h3>
+  <ol class="pasos">
+    <li><strong>Parejas del modelo.</strong> Las dos opciones son, casi siempre, los dos patrones más probables para ese
+      día según el modelo: cada respuesta resuelve justo sus dudas. A veces aparece otro patrón, para no dar siempre
+      por buena la idea del modelo; y si muchos responden «otro», el día pasa a revisión.</li>
+    <li><strong>Dificultad creciente.</strong> Primero días en que un patrón destaca claramente; después, días
+      igualados. La dificultad de cada día se ajusta con las respuestas (como el Elo del ajedrez).</li>
+    <li><strong>Días de control y fiabilidad.</strong> Algunos días tienen respuesta conocida (AEMET y el modelo
+      coinciden). Miden la fiabilidad de cada jugador, que decide cuánto pesan sus respuestas. «No lo sé» no resta:
+      es mejor que adivinar.</li>
+    <li><strong>Primero, 2026.</strong> Se empieza por los días de 2026 que AEMET aún no ha publicado; cuando lo haga,
+      compararemos con su etiqueta para comprobar que el sistema funciona. Después, los años sin etiquetas.</li>
+    <li><strong>Al modelo.</strong> Los días con suficientes respuestas y acuerdo entran como etiquetas (con menos
+      peso que las de AEMET) y el modelo se reentrena por lotes.</li>
+  </ol>
+  <p class="pequeno">Inspirado en proyectos de ciencia ciudadana como Cyclone Center (NOAA/Zooniverse), que convirtió
+    la técnica de Dvorak para huracanes en preguntas visuales para voluntarios, y Galaxy Zoo.</p>
+
+  <h2>Otras formas de colaborar</h2>
+  <div class="formas">
+    <div class="tarjeta"><h3>Si eres predictor</h3><p class="pequeno">Revisa los días dudosos o indefinidos del
+      pronóstico y dinos qué patrón ves. Tus correcciones entran como etiqueta de experto.</p></div>
+    <div class="tarjeta"><h3>Si tienes datos</h3><p class="pequeno">Series de días clasificados con Font (por ejemplo,
+      de estudios o de servicios meteorológicos) multiplicarían las etiquetas del modelo.</p></div>
+    <div class="tarjeta"><h3>Si programas</h3><p class="pequeno">Código abierto (EUPL-1.2) y datos abiertos en la
+      <a href="api.html">API</a>: ideas, errores y mejoras, bienvenidos en el repositorio.</p></div>
+  </div>
+</main>
+<script src="comun.js"></script>
+<script>
+cabecera();
+(async () => {
+  const [cat, m] = await Promise.all([catalogo(), json("api/modelo.json")]);
+  const pocos = m.por_patron.filter(p => p.dias > 0).sort((a, b) => a.top1 - b.top1 || a.dias - b.dias).slice(0, 8);
+  document.getElementById("necesita").innerHTML = pocos.map(p =>
+    `<div>${insignia(cat, p.patron)}<span>${cat.por[p.patron].nombre}<br><span class="apagado"><b>${p.dias}</b> días · acierta el <b>${pct(p.top1)}</b></span></span></div>`).join("");
+})();
+</script>
+</body>
+</html>

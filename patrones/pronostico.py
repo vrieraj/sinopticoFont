@@ -13,7 +13,8 @@ Flujo de cada día (pasada de las 00 UTC, publicada hacia las 08 UTC):
    anteriores (JSON de ayer y anteayer) ya lo veían (mismo cambio a ±1 día). Si varias pasadas seguidas lo ven, es
    fiable; si aparece y desaparece, es ruido (de una pasada a la siguiente cambia el patrón más probable el 10-20 %
    de las veces hasta D+4 y el 30-45 % desde D+7; backtest de 2026).
-5. Limpieza: de las pasadas completas solo se guardan las últimas `GUARDAR` (8 MB cada una); los JSON y los controles
+5. Mapas del pronóstico para la web (`mapas_pronostico.py`, media de los miembros; solo los de la última pasada).
+6. Limpieza: de las pasadas completas solo se guardan las últimas `GUARDAR` (8 MB cada una); los JSON y los controles
    del HRES a D+0 se quedan (para medir la calidad por plazo cuando lleguen las etiquetas).
 
 Uso: python -I -c "import sys; sys.path.insert(0, '.'); from patrones.pronostico import main; main()"
@@ -205,6 +206,11 @@ def main(fecha=None, base: str = ecmwf.ECMWF, rehacer: bool = False) -> None:
         return
     t = time.time()
     s = pronostico(f, base)
+    try:                                                   # mapas para la web: si fallan, el pronóstico vale igual
+        from patrones.mapas_pronostico import dibujar
+        dibujar(ecmwf.pasada(f, base))
+    except Exception as e:  # noqa: BLE001
+        log(f"sin mapas: {e!r}")
     limpiar(f)
     publicar_api(f)
     log(f"{ruta(f)} ({time.time() - t:.0f} s)")

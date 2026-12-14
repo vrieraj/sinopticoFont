@@ -15,3 +15,6 @@ scikit-learn==1.9.1
 joblib==1.6.0
 pyyaml==6.0.4
 torch==2.15.0+cpu
+# mapas del pronóstico para la web
+matplotlib==3.11.2
+cartopy==0.26.0

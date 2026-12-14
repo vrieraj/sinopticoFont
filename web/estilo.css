@@ -21,6 +21,9 @@
   /* rampa secuencial (probabilidad): de casi nada a mucho */
   --seq-1: #cde2fb; --seq-2: #9ec5f4; --seq-3: #6da7ec; --seq-4: #3987e5; --seq-5: #256abf; --seq-6: #184f95;
   --seq-texto-claro: #ffffff;
+  /* series de los gráficos (paleta categórica validada, orden fijo) */
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+  --rejilla: #e6e4de;
   --aviso: #fab219;
   --bien: #0ca30c;
   --sombra: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
@@ -35,6 +38,7 @@
     --fam-A: #d95926; --fam-B: #3987e5; --fam-C: #199e70; --fam-D: #c98500; --fam-E: #d55181;
     --seq-1: #1f3550; --seq-2: #184f95; --seq-3: #256abf; --seq-4: #3987e5; --seq-5: #6da7ec; --seq-6: #b7d3f6;
     --seq-texto-claro: #0b0b0b;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --rejilla: #2e2e2c;
     --sombra: none;
   }
 }
@@ -46,6 +50,7 @@
   --fam-A: #d95926; --fam-B: #3987e5; --fam-C: #199e70; --fam-D: #c98500; --fam-E: #d55181;
   --seq-1: #1f3550; --seq-2: #184f95; --seq-3: #256abf; --seq-4: #3987e5; --seq-5: #6da7ec; --seq-6: #b7d3f6;
   --seq-texto-claro: #0b0b0b;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --rejilla: #2e2e2c;
   --sombra: none;
 }
 

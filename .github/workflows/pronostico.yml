@@ -14,6 +14,10 @@ on:
         description: "Pasada de las 00 UTC (AAAA-MM-DD); vacío = hoy. data.ecmwf.int solo guarda ~4 días."
         required: false
         default: ""
+      rehacer:
+        description: "Repetir aunque ya exista el JSON de ese día"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,12 +42,20 @@ jobs:
       - name: Dependencias
         run: pip install -r requirements-pronostico.txt
 
+      - name: Caché de las costas (Natural Earth, cartopy)
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/cartopy
+          key: cartopy-naturalearth-50m
+
       - name: Pronóstico
         env:
           FECHA: ${{ inputs.fecha }}
+          REHACER: ${{ inputs.rehacer }}
         run: >
           python -I -c "import os, sys; sys.path.insert(0, '.');
-          from patrones.pronostico import main; main(os.environ.get('FECHA') or None)"
+          from patrones.pronostico import main;
+          main(os.environ.get('FECHA') or None, rehacer=os.environ.get('REHACER') == 'true')"
 
       - name: Commit
         run: |
@@ -56,4 +68,20 @@ jobs:
             git commit -m "Pronóstico $(git diff --cached --name-only -- 'datos/pronosticos/*/*.json' | xargs -n1 basename | sed 's/.json//' | tr '\n' ' ')"
             git pull --rebase
             git push
+          fi
+
+      - name: Mapas (rama `mapas`, un solo commit que se sobrescribe)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f datos/ecmwf/mapas/pasada.txt ]; then
+            cd datos/ecmwf/mapas
+            git init -q -b mapas
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -q -m "Mapas de la pasada $(cat pasada.txt)"
+            git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" mapas
+          else
+            echo "Sin mapas nuevos"
           fi

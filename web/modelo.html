@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo funciona el modelo</title>
+<meta name="description" content="De dónde sale la clasificación de sinopticoFont, cómo funciona el modelo, cuánto acierta y dónde falla.">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .flujo { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; counter-reset: paso;
+           margin: 1rem 0; }
+  .flujo div { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+               padding: .7rem .8rem; font-size: .9rem; position: relative; }
+  .flujo div::before { counter-increment: paso; content: counter(paso); display: inline-grid; place-items: center;
+                       width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--superficie-2);
+                       border: 1px solid var(--borde); font-weight: 700; font-size: .8rem; margin-bottom: .3rem; }
+  .flujo b { display: block; }
+  .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; margin: 1rem 0; }
+  .cifras div { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: .7rem .9rem; }
+  .cifras b { display: block; font-size: 1.7rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .cifras span { font-size: .82rem; color: var(--texto-2); }
+  .grafico { position: relative; }
+  .grafico { max-width: 860px; }
+  .grafico svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .grafico text { fill: var(--texto-2); font-size: 11px; font-family: inherit; }
+  .grafico .eje line, .grafico .rej { stroke: var(--rejilla); }
+  .leyenda-g { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .85rem; color: var(--texto-2); margin-bottom: .4rem; }
+  .leyenda-g span { display: inline-flex; align-items: center; gap: .4rem; }
+  .leyenda-g svg { width: 26px; height: 10px; }
+  .tooltip { position: absolute; z-index: 5; pointer-events: none; background: var(--superficie); color: var(--texto);
+             border: 1px solid var(--borde); border-radius: 8px; padding: .4rem .6rem; font-size: .8rem;
+             box-shadow: 0 4px 16px rgba(0,0,0,.15); display: none; white-space: nowrap; }
+  .barras { display: grid; grid-template-columns: auto minmax(0, 1fr) 7.5em; gap: 3px .6rem; align-items: center; font-size: .86rem; }
+  .barras .nombre { display: flex; gap: .4rem; align-items: center; min-width: 0; }
+  .barras .nombre span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barras .pista { height: 14px; position: relative; }
+  .barras .b3 { position: absolute; inset: 0 auto 0 0; background: var(--seq-2); border-radius: 0 4px 4px 0; }
+  .barras .b1 { position: absolute; inset: 3px auto 3px 0; background: var(--s1); border-radius: 0 3px 3px 0; }
+  .barras .valor { font-variant-numeric: tabular-nums; color: var(--texto-2); font-size: .8rem; }
+  .confusiones { list-style: none; padding: 0; display: grid; gap: .45rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .confusiones li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; align-items: center; }
+  .confusiones .par { display: inline-flex; gap: .3rem; align-items: center; white-space: nowrap; }
+  .dos-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+</style>
+</head>
+<body>
+<main class="dentro">
+  <h1>Cómo funciona el modelo</h1>
+
+  <h2>¿De dónde sale la clasificación?</h2>
+  <p><strong>No es de AEMET.</strong> AEMET nombra el patrón de Font de cada día en sus informes operativos semanales,
+    que describen la semana pasada y se publican con semanas o meses de retraso. No hay un pronóstico oficial del
+    patrón. Este proyecto <strong>aprende de esas etiquetas</strong> a reconocer el patrón en un mapa y después lo
+    aplica a los pronósticos del ECMWF: es una estimación automática, con su probabilidad, no una clasificación
+    oficial.</p>
+  <div class="flujo">
+    <div><b>Etiquetas de AEMET</b>1.739 días de 2020-2026 en que los informes nombran un patrón (con enlace a cada uno).</div>
+    <div><b>Mapas de esos días</b>Reanálisis ERA5: presión en superficie, altura de 500 hPa y temperatura a 850 hPa.</div>
+    <div><b>Aprendizaje</b>El modelo aprende qué rasgos del mapa corresponden a cada patrón.</div>
+    <div><b>Cada mañana</b>Clasifica los 50 escenarios del ECMWF para los próximos 15 días.</div>
+    <div><b>Probabilidad</b>La de cada patrón es la media de lo que le da el modelo en los 50 escenarios.</div>
+  </div>
+
+  <h2>Cómo decide</h2>
+  <div class="dos-col">
+    <div class="tarjeta"><h3>Detector de elementos</h3><p class="pequeno">Busca en el mapa lo que miraría un predictor:
+      anticiclones y borrascas (posición, intensidad), dorsales y vaguadas, DANAs, el flujo sobre la Península, cómo se
+      relacionan entre sí y cómo han cambiado desde ayer: unos 400 rasgos con sentido meteorológico, que combina un
+      <em>gradient boosting</em> (muchos árboles de decisión pequeños, cada uno corrige al anterior).</p></div>
+    <div class="tarjeta"><h3>Red neuronal (CNN)</h3><p class="pequeno">Mira el mapa entero como una imagen. Antes de ver
+      etiquetas se entrenó con ~31.000 días de ERA5 a reconocer «el mismo día con pequeños cambios», y así aprendió
+      sola qué formas importan. Ayuda sobre todo en los patrones raros.</p></div>
+    <div class="tarjeta"><h3>Jefe de sala</h3><p class="pequeno">Una regresión logística que aprendió cuánto fiarse de
+      cada experto y en qué patrones. Devuelve probabilidades <strong>calibradas</strong>: cuando dice 40 %, acierta
+      más o menos el 40 % de las veces.</p></div>
+    <div class="tarjeta"><h3>Lo que se muestra</h3><p class="pequeno">El patrón no cambia por una décima (histéresis,
+      como un termostato); si ninguno destaca, el día es <strong>indefinido</strong> y se dan las situaciones
+      probables; y los cambios de patrón se confirman si varias pasadas seguidas del ECMWF los ven.</p></div>
+  </div>
+
+  <h2>Cuánto acierta</h2>
+  <p class="pequeno" id="periodo">Validación dejando fuera años enteros: cada año lo predice un modelo que no lo ha visto.</p>
+  <div class="cifras" id="cifras"></div>
+
+  <h3 style="margin-top:1.5rem">Por días de antelación (pronósticos reales del ECMWF, enero-abril de 2026)</h3>
+  <div class="leyenda-g" id="leyenda-plazo"></div>
+  <div class="grafico" id="plazo"></div>
+  <p class="pequeno">Hasta una semana, el pronóstico acierta casi como si se conociera el tiempo de antemano: el error es
+    casi todo del clasificador. Después baja, pero sigue muy por encima de repetir el patrón de ayer.</p>
+
+  <h2>Dónde falla</h2>
+  <p id="familia-txt"></p>
+  <h3>Confusiones más frecuentes</h3>
+  <ul class="confusiones" id="confusiones"></ul>
+  <h3 style="margin-top:1.5rem">Acierto por patrón</h3>
+  <p class="pequeno">Barra fina: acierta el patrón exacto; barra ancha: lo tiene entre los tres primeros. Entre
+    paréntesis, los días con etiqueta: los patrones con pocos días son los que peor aprende.</p>
+  <div class="barras" id="por-patron"></div>
+
+  <h3 style="margin-top:1.5rem">Límites conocidos</h3>
+  <ul>
+    <li><strong>Las etiquetas son de personas.</strong> Entre patrones vecinos la elección es en parte subjetiva; el
+      techo del modelo lo marca la coherencia de las propias etiquetas.</li>
+    <li><strong>Pocos días para algunos patrones.</strong> Varios tienen menos de 30 días etiquetados (y AEMET solo
+      etiqueta desde 2020; 2021 casi no tiene informes).</li>
+    <li><strong>Episodios enteros mal vistos.</strong> Los errores no son días sueltos sino rachas con una confusión
+      sistemática (en 2026, tres semanas de 22 por 23).</li>
+    <li><strong>A más de una semana</strong>, la media de los 50 escenarios reparte la probabilidad: muchos días salen
+      indefinidos.</li>
+  </ul>
+  <h3>Lo que se probó y no funcionó</h3>
+  <p class="pequeno">Los centroides de Font (el método de Oria: 27 % de acierto frente a AEMET), suavizar la secuencia
+    con un modelo de Markov (estabiliza pero acierta menos), un modelo de lenguaje leyendo el mapa en texto (17 %),
+    canales «físicos» para la red, y un filtro por estación (AEMET pone el 9 % de los días patrones fuera de sus meses
+    típicos). Todo documentado en el <a href="https://github.com/vrieraj/sinopticoFont/tree/main/docs">repositorio</a>.</p>
+  <p><strong>¿Quieres ayudar a que falle menos?</strong> <a href="colabora.html">Colabora</a>.</p>
+</main>
+<script src="comun.js"></script>
+<script>
+cabecera();
+const SVG = "http://www.w3.org/2000/svg";
+
+function lineas(caja, datos) {
+  // datos: {x: [...], series: [{nombre, valores, color, guion}], max}
+  const W = 860, H = 330, m = { i: 44, d: 200, s: 12, b: 30 };
+  const x = i => m.i + (W - m.i - m.d) * i / (datos.x.length - 1);
+  const y = v => m.s + (H - m.s - m.b) * (1 - v);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Acierto por días de antelación">`;
+  for (let v = 0; v <= 1.0001; v += 0.2) {
+    s += `<line class="rej" x1="${m.i}" x2="${W - m.d}" y1="${y(v)}" y2="${y(v)}" stroke-width="1"/>`;
+    s += `<text x="${m.i - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)} %</text>`;
+  }
+  datos.x.forEach((d, i) => { if (i % 2 === 0) s += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">D+${d}</text>`; });
+  // etiquetas directas al final, separadas para que no se pisen
+  const fin = datos.series.map(se => ({ se, y: y(se.valores.at(-1)) })).sort((a, b) => a.y - b.y);
+  for (let k = 1; k < fin.length; k++) if (fin[k].y - fin[k - 1].y < 14) fin[k].y = fin[k - 1].y + 14;
+  datos.series.forEach(se => {
+    const d = se.valores.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${se.guion ? ` stroke-dasharray="${se.guion}"` : ""}/>`;
+  });
+  fin.forEach(({ se, y: yy }) => {
+    s += `<text x="${W - m.d + 8}" y="${yy + 4}" style="fill:var(--texto)">${se.nombre} ${Math.round(100 * se.valores.at(-1))} %</text>`;
+  });
+  s += `<line id="cruz" x1="0" x2="0" y1="${m.s}" y2="${H - m.b}" stroke="var(--texto-3)" stroke-width="1" visibility="hidden"/>`;
+  s += `<rect x="${m.i}" y="${m.s}" width="${W - m.i - m.d}" height="${H - m.s - m.b}" fill="transparent" id="zona"/>`;
+  s += "</svg><div class='tooltip'></div>";
+  caja.innerHTML = s;
+  const svg = caja.querySelector("svg"), tip = caja.querySelector(".tooltip"), cruz = caja.querySelector("#cruz");
+  const zona = caja.querySelector("#zona");
+  const mover = ev => {
+    const r = svg.getBoundingClientRect();
+    const px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(datos.x.length - 1, Math.round((px - m.i) / ((W - m.i - m.d) / (datos.x.length - 1)))));
+    cruz.setAttribute("x1", x(i)); cruz.setAttribute("x2", x(i)); cruz.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>D+${datos.x[i]}</b><br>` + datos.series.map(se => `${se.nombre}: ${Math.round(100 * se.valores[i])} %`).join("<br>");
+    tip.style.display = "block";
+    const left = x(i) * r.width / W + 12;
+    tip.style.left = Math.min(left, r.width - tip.offsetWidth - 4) + "px";
+    tip.style.top = "8px";
+  };
+  zona.addEventListener("pointermove", mover);
+  zona.addEventListener("pointerleave", () => { tip.style.display = "none"; cruz.setAttribute("visibility", "hidden"); });
+}
+
+(async () => {
+  const [cat, m] = await Promise.all([catalogo(), json("api/modelo.json")]);
+  const g = m.global;
+  document.getElementById("periodo").textContent =
+    `Validación con ${m.dias.toLocaleString("es-ES", { useGrouping: "always" })} días (${m.periodo}).`;
+  document.getElementById("cifras").innerHTML = [
+    [pct(g.top1), "acierta el patrón exacto"], [pct(g.top3), "lo tiene entre los tres primeros"],
+    [pct(g.familia), "acierta la familia de patrones"], [pct(g.azar), "acertaría al azar (1 de 23)"],
+    [pct(g.ece), "error de calibración: la probabilidad es fiable"],
+  ].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("");
+
+  const b = m.backtest_2026;
+  const series = [
+    { nombre: "Entre los 3 primeros", valores: b.ens_top3, color: "var(--s1)" },
+    { nombre: "Patrón exacto", valores: b.ens_top1, color: "var(--s2)" },
+    { nombre: "Con el tiempo ya conocido", valores: b.perfecto_top1, color: "var(--s3)", guion: "6 4" },
+    { nombre: "Repetir el de ayer", valores: b.persistencia_top1, color: "var(--s4)", guion: "2 4" },
+  ];
+  document.getElementById("leyenda-plazo").innerHTML = series.map(se =>
+    `<span><svg viewBox="0 0 26 10"><line x1="1" x2="25" y1="5" y2="5" stroke="${se.color}" stroke-width="2.5"${se.guion ? ` stroke-dasharray="${se.guion}"` : ""}/></svg>${se.nombre}</span>`).join("");
+  lineas(document.getElementById("plazo"), { x: b.plazos, series });
+
+  document.getElementById("familia-txt").innerHTML = `Casi siempre entre <strong>patrones vecinos</strong>: el
+    ${pct(m.errores_en_la_misma_familia)} de los errores son con un patrón de la misma familia (por ejemplo, un día de
+    verano con anticiclón y baja térmica: 5, 8, 9 o 20).`;
+  document.getElementById("confusiones").innerHTML = m.confusiones.slice(0, 8).map(c =>
+    `<li><span class="par">${insignia(cat, c.a, true)}<span class="apagado">↔</span>${insignia(cat, c.b, true)}</span>
+      <span class="pequeno">${c.dias} días · ${cat.por[c.a].nombre} / ${cat.por[c.b].nombre}</span></li>`).join("");
+
+  const filas = m.por_patron.filter(p => p.dias > 0).sort((a, b) => b.top1 - a.top1);
+  document.getElementById("por-patron").innerHTML = filas.map(p => `
+    <div class="nombre">${insignia(cat, p.patron, true)}<span>${cat.por[p.patron].nombre}</span></div>
+    <div class="pista" title="${p.patron}: exacto ${pct(p.top1)}, entre 3 ${pct(p.top3)}; ${p.dias} días${p.confundido_con.length ? "; se confunde con " + p.confundido_con.map(c => c.patron).join(", ") : ""}">
+      <div class="b3" style="width:${100 * p.top3}%"></div><div class="b1" style="width:${100 * p.top1}%"></div></div>
+    <div class="valor">${pct(p.top1)} · ${pct(p.top3)} <span class="apagado">(${p.dias})</span></div>`).join("");
+})();
+</script>
+</body>
+</html>

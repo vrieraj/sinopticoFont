@@ -38,6 +38,10 @@ jobs:
       - run: pip install pyyaml==6.0.4
       - name: Construir _site
         run: python -I -c "import sys; sys.path.insert(0, '.'); from patrones.web import main; main()"
+      - name: Mapas del último pronóstico (rama `mapas`)
+        run: |
+          mkdir -p _site/mapas/pronostico
+          if git fetch -q --depth 1 origin mapas; then git archive FETCH_HEAD | tar -x -C _site/mapas/pronostico; fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

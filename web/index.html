@@ -8,26 +8,29 @@
 <link rel="stylesheet" href="estilo.css">
 <style>
   .meta { color: var(--texto-2); font-size: .9rem; }
-  .hoy { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-  @media (max-width: 760px) { .hoy { grid-template-columns: 1fr; } }
-  .hoy .mapa { border-radius: 8px; overflow: hidden; border: 1px solid var(--borde); background: #fff; }
-  .titular { display: flex; gap: .8rem; align-items: center; }
-  .titular .insignia { font-size: 1.6rem; }
-  .titular h2 { margin: 0; font-size: 1.25rem; }
-  .cifra { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; margin: 1rem 0; }
-  .datos div { background: var(--superficie-2); border-radius: 8px; padding: .5rem .7rem; }
-  .datos b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-  .datos span { font-size: .78rem; color: var(--texto-2); }
-
-  /* barras de probabilidad del día elegido */
-  .barras { display: grid; grid-template-columns: auto minmax(0, 1fr) 3.2em; gap: 2px .6rem; align-items: center;
-            font-size: .88rem; }
-  .barras .nombre { display: flex; gap: .4rem; align-items: center; min-width: 0; }
-  .barras .nombre span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 16rem; }
-  .barras .pista { height: 14px; }
-  .barras .barra { height: 14px; background: var(--acento); border-radius: 0 4px 4px 0; min-width: 2px; }
-  .barras .valor { text-align: right; font-variant-numeric: tabular-nums; color: var(--texto-2); }
+  /* detalle del día: mapa del pronóstico grande + patrón asignado, top-3 y mapa de ejemplo para comparar */
+  .detalle { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+  @media (max-width: 900px) { .detalle { grid-template-columns: 1fr; } }
+  .mapa { border-radius: 8px; overflow: hidden; border: 1px solid var(--borde); background: #fff; }
+  .sin-mapa { aspect-ratio: 760 / 620; display: grid; place-items: center; text-align: center; padding: 1rem;
+              background: var(--superficie-2); color: var(--texto-2); border-radius: 8px; font-size: .9rem; }
+  .cuando-det { margin: 0 0 .5rem; color: var(--texto-2); font-size: .9rem; }
+  .titular { display: flex; gap: .7rem; align-items: center; }
+  .titular .insignia { font-size: 1.45rem; }
+  .titular h2 { margin: 0; font-size: 1.2rem; }
+  .resumen-cifras { font-size: .88rem; color: var(--texto-2); margin: .6rem 0 1rem; }
+  .resumen-cifras b { color: var(--texto); font-variant-numeric: tabular-nums; }
+  .top3 { display: grid; gap: .35rem; margin-bottom: 1rem; }
+  .op { font: inherit; color: inherit; text-align: left; cursor: pointer; background: var(--superficie);
+        border: 1px solid var(--borde); border-radius: 8px; padding: .45rem .6rem; display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto; gap: .2rem .6rem; align-items: center; }
+  .op:hover { border-color: var(--texto-3); }
+  .op[aria-checked="true"] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+  .op .nombre { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .op .valor { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .op .pista { grid-column: 2 / 4; height: 6px; background: var(--superficie-2); border-radius: 3px; overflow: hidden; }
+  .op .pista i { display: block; height: 100%; background: var(--acento); border-radius: 0 3px 3px 0; }
+  .comparar h3 { font-size: .95rem; margin: 0 0 .4rem; }
 
   /* tira de días */
   .tramo { margin-top: 1.4rem; }
@@ -80,7 +83,7 @@
   <h1>Pronóstico del patrón sinóptico de Font</h1>
   <p class="meta" id="meta">Cargando el último pronóstico…</p>
 
-  <section class="tarjeta hoy" id="detalle" aria-live="polite"></section>
+  <section class="tarjeta detalle" id="detalle" aria-live="polite"></section>
 
   <section aria-labelledby="t-dias">
     <h2 id="t-dias">Próximos 15 días</h2>
@@ -108,12 +111,12 @@
   </section>
 
   <section aria-labelledby="t-como">
-    <h2 id="t-como">Cómo se hace</h2>
-    <p>Cada mañana se clasifican los 50 miembros del ensemble del ECMWF en cada día de los próximos 15 con un
-      modelo entrenado con 1.739 días que AEMET etiqueta en sus informes semanales. Acierta el patrón exacto el
-      ~43 % de los días y lo tiene entre los tres primeros el ~72 % (al azar: 4 %); los errores suelen ser entre
-      patrones vecinos. Detalle en el
-      <a href="https://github.com/vrieraj/sinopticoFont#readme">README</a>; datos en la <a href="api.html">API</a>.</p>
+    <h2 id="t-como">¿De dónde sale este pronóstico?</h2>
+    <p>No es de AEMET: lo calcula cada mañana un modelo de aprendizaje automático de este proyecto, que aprendió a
+      reconocer los patrones de Font con 1.739 días que AEMET etiqueta en sus informes semanales, y que clasifica los
+      50 miembros del ensemble del ECMWF. Acierta el patrón exacto el ~43 % de los días y lo tiene entre los tres
+      primeros el ~72 % (al azar: 4 %). <a href="modelo.html">Cómo funciona y dónde falla</a> ·
+      <a href="colabora.html">cómo ayudar a mejorarlo</a>.</p>
   </section>
 </main>
 <div class="tooltip" id="tooltip" role="tooltip"></div>

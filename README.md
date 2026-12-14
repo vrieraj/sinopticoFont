@@ -146,7 +146,7 @@ Cuando sea público, sin token y también en GitHub Pages: `https://vrieraj.gith
 
 Sin garantía de servicio: si un día falla el ECMWF o GitHub, ese día no hay pronóstico.
 
-## Juego de etiquetado (en preparación)
+## Colabora: juego de etiquetado (en preparación)
 
 Un juego de comparar mapas, sin necesidad de conocer la clasificación de Font: se muestra un día «incógnita» y dos
 patrones de referencia, y se elige **a cuál se parece más** (o «otro», o «no lo sé»). Las parejas las propone el
@@ -159,7 +159,9 @@ personas entre sí**, el techo real del problema.
 ## Web
 
 `web/` (HTML + JS sin dependencias) + la API → `_site/` con `patrones/web.py`; la publica en GitHub Pages el
-workflow [`web.yml`](.github/workflows/web.yml) cuando el repositorio sea público. Vista previa:
+workflow [`web.yml`](.github/workflows/web.yml) cuando el repositorio sea público. Páginas: pronóstico (mapa del
+ECMWF junto al patrón asignado y su ejemplo), patrones, modelo (cómo funciona y dónde falla), API y colabora. Los
+mapas del pronóstico van en la rama `mapas` (se sobrescribe cada día). Vista previa:
 
 ```bash
 python -I -c "import sys; sys.path.insert(0, '.'); from patrones.web import main; main()"

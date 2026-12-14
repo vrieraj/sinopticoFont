@@ -4,7 +4,9 @@
 - `ultimo.json`, `indice.json`, `AAAA/AAAA-MM-DD.json`: los pronósticos (copia de `datos/pronosticos/`);
 - `patrones.json`: catálogo de los 23 tipos con su familia;
 - `etiquetas/AAAA.json` + `etiquetas/indice.json`: la base de datos de días etiquetados (de `datos/etiquetas.csv`);
-y los mapas de los 23 días de ejemplo de Font redibujados con ERA5 en `_site/mapas/NN.png`.
+- `modelo.json`: evaluación del modelo (`datos/modelo/evaluacion.json`, de `evaluacion_web.py`);
+los mapas del último pronóstico en `_site/mapas/pronostico/` (si están en `datos/ecmwf/mapas/`; en la Action, de
+la rama `mapas`) y los mapas de los 23 días de ejemplo de Font redibujados con ERA5 en `_site/mapas/NN.png`.
 
 Solo usa la biblioteca estándar y PyYAML (para la Action, sin numpy ni torch).
 Uso: python -I -c "import sys; sys.path.insert(0, '.'); from patrones.web import main; main()"
@@ -26,6 +28,8 @@ SITIO = RAIZ / "_site"
 PRONOSTICOS = RAIZ / "datos" / "pronosticos"
 ETIQUETAS = RAIZ / "datos" / "etiquetas.csv"
 MAPAS = RAIZ / "docs" / "control_era5" / "patrones"
+MAPAS_PRONOSTICO = RAIZ / "datos" / "ecmwf" / "mapas"
+EVALUACION = RAIZ / "datos" / "modelo" / "evaluacion.json"
 LICENCIA = "CC BY 4.0 · sinopticoFont. Etiquetas: AEMET (cada una enlaza a su informe). Pronóstico: ECMWF open data."
 
 
@@ -77,6 +81,9 @@ def main() -> None:
     (api / "patrones.json").write_text(json.dumps(catalogo_json(), ensure_ascii=False, indent=1))
     etiquetas_json(api / "etiquetas")
     shutil.copytree(MAPAS, SITIO / "mapas")
+    if MAPAS_PRONOSTICO.exists():                     # en local; en la Action vienen de la rama `mapas`
+        shutil.copytree(MAPAS_PRONOSTICO, SITIO / "mapas" / "pronostico")
+    shutil.copy(EVALUACION, api / "modelo.json")
     (SITIO / ".nojekyll").touch()
     print(f"{SITIO}: {sum(1 for _ in SITIO.rglob('*') if _.is_file())} ficheros")
 
