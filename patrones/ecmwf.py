@@ -1,8 +1,8 @@
 """Hito 5: pronósticos del ECMWF (ENS, 51 miembros) reducidos al dominio y a 1°, como el cubo de ERA5.
 
 De cada pasada de las 00 UTC se toman los pasos 12, 36, … 348 h (las 12 UTC de los días D+0 … D+14) y de cada paso
-solo msl, gh 500 hPa y t 850 hPa del control (cf, miembro 0) y de las 50 perturbaciones (pf, 1-50): 153 campos de un
-fichero de ~6 GB. El `.index` (JSON por líneas) da la posición de cada campo y se descargan solo esos trozos, en
+solo msl, gh 500 hPa y t 850 hPa del control (cf, miembro 0; el open data dejó de traerlo el 13/05/2026) y de las 50
+perturbaciones (pf, 1-50): 150-153 campos de un fichero de ~6 GB. El `.index` (JSON por líneas) da la posición de cada campo y se descargan solo esos trozos, en
 paralelo (unos 77 MB por paso, ~2 s). Después: recorte del dominio con medio grado de borde, media ponderada 5 × 5 a
 1° (`campos.a_1grado`) y unidades del cubo (hPa, m geopotenciales, °C).
 
@@ -55,8 +55,9 @@ def ruta(fecha: str | np.datetime64) -> "Path":
     return CARPETA / f"{f:%Y}" / f"{f:%Y-%m-%d}.nc"
 
 
-def _url(base: str, fecha: pd.Timestamp, paso: int) -> str:
-    return f"{base}/{fecha:%Y%m%d}/00z/ifs/0p25/enfo/{fecha:%Y%m%d}000000-{paso}h-enfo-ef"
+def _url(base: str, fecha: pd.Timestamp, paso: int, flujo: str = "enfo") -> str:
+    tipo = "ef" if flujo == "enfo" else "fc"
+    return f"{base}/{fecha:%Y%m%d}/00z/ifs/0p25/{flujo}/{fecha:%Y%m%d}000000-{paso}h-{flujo}-{tipo}"
 
 
 class _Ritmo:
@@ -100,18 +101,24 @@ def _get(c: httpx.Client, url: str, cabeceras: dict | None = None, esperado: int
     raise RuntimeError(f"{url}: {estado}")
 
 
-def _paso(c: httpx.Client, base: str, fecha: pd.Timestamp, paso: int) -> dict[str, np.ndarray]:
-    """{variable: (51, lat, lon) a 1°} de un paso."""
-    url = _url(base, fecha, paso)
+def _paso(c: httpx.Client, base: str, fecha: pd.Timestamp, paso: int, flujo: str = "enfo"
+          ) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """(números de miembro, {variable: (miembros, lat, lon) a 1°}) de un paso. `flujo`: "enfo" (ENS: control + 50
+    perturbaciones; desde el 13/05/2026 el open data ya no trae el control, solo las 50) u "oper" (HRES, 1 campo)."""
+    url = _url(base, fecha, paso, flujo)
+    tipos = ("cf", "pf") if flujo == "enfo" else ("fc",)
     indice = [json.loads(l) for l in _get(c, url + ".index").decode().splitlines() if l.strip()]
-    sel = [r for r in indice if (r["param"], r.get("levelist")) in CAMPOS and r.get("type") in ("cf", "pf")]
-    if len(sel) != len(CAMPOS) * MIEMBROS:
-        raise ValueError(f"{url}: {len(sel)} campos en el índice")
+    sel = [r for r in indice if (r["param"], r.get("levelist")) in CAMPOS and r.get("type") in tipos]
+    numeros = sorted({0 if r["type"] in ("cf", "fc") else int(r["number"]) for r in sel})
+    validos = (50, MIEMBROS) if flujo == "enfo" else (1,)
+    if len(numeros) not in validos or len(sel) != len(CAMPOS) * len(numeros):
+        raise ValueError(f"{url}: {len(sel)} campos, {len(numeros)} miembros en el índice")
+    fila = {n: k for k, n in enumerate(numeros)}
 
     def bajar(r):
         return r, _get(c, url + ".grib2", {"Range": f"bytes={r['_offset']}-{r['_offset'] + r['_length'] - 1}"}, 206)
 
-    out = {v: np.full((MIEMBROS, (FILAS.stop - FILAS.start - 1) // 4, (COLUMNAS.stop - COLUMNAS.start - 1) // 4),
+    out = {v: np.full((len(numeros), (FILAS.stop - FILAS.start - 1) // 4, (COLUMNAS.stop - COLUMNAS.start - 1) // 4),
                       np.nan, dtype="float32") for v in CAMPOS.values()}
     with ThreadPoolExecutor(HILOS) as ex:
         for r, datos in ex.map(bajar, sel):
@@ -119,14 +126,14 @@ def _paso(c: httpx.Client, base: str, fecha: pd.Timestamp, paso: int) -> dict[st
             try:
                 assert eccodes.codes_get(h, "Ni") == 1440 and eccodes.codes_get(h, "Nj") == 721
                 assert eccodes.codes_get(h, "step") == paso
-                miembro = 0 if eccodes.codes_get(h, "dataType") == "cf" else eccodes.codes_get(h, "number")
+                miembro = 0 if eccodes.codes_get(h, "dataType") in ("cf", "fc") else eccodes.codes_get(h, "number")
                 v = CAMPOS[(r["param"], r.get("levelist"))]
                 campo = eccodes.codes_get_values(h).reshape(721, 1440)[FILAS, COLUMNAS]
             finally:
                 eccodes.codes_release(h)
-            out[v][miembro] = a_1grado(CONVERSION[v](campo.astype("float64")))
+            out[v][fila[miembro]] = a_1grado(CONVERSION[v](campo.astype("float64")))
     assert all(np.isfinite(x).all() for x in out.values())
-    return out
+    return np.array(numeros), out
 
 
 def pasada(fecha: str | np.datetime64, base: str = AWS, rehacer: bool = False) -> xr.Dataset:
@@ -138,12 +145,15 @@ def pasada(fecha: str | np.datetime64, base: str = AWS, rehacer: bool = False) -
     t = time.time()
     with httpx.Client(timeout=120, limits=httpx.Limits(max_connections=HILOS)) as c:
         pasos = [_paso(c, base, f, p) for p in PASOS]
+    numeros = pasos[0][0]
+    assert all((n == numeros).all() for n, _ in pasos)
+    pasos = [x for _, x in pasos]
     lat = np.arange(LAT[1], LAT[0] - 1, -1.0)
     lon = np.arange(LON[0], LON[1] + 1, 1.0)
     fechas = pd.date_range(f, periods=DIAS).values
     ds = xr.Dataset({v: (("miembro", "fecha", "lat", "lon"), np.stack([p[v] for p in pasos], axis=1))
                      for v in CAMPOS.values()},
-                    coords={"miembro": np.arange(MIEMBROS), "fecha": fechas, "lat": lat, "lon": lon},
+                    coords={"miembro": numeros, "fecha": fechas, "lat": lat, "lon": lon},
                     attrs={"pasada": f"{f:%Y-%m-%d} 00 UTC", "fuente": base, "modelo": "ECMWF IFS ENS 0,25°",
                            "licencia": "CC BY 4.0, ECMWF"})
     destino.parent.mkdir(parents=True, exist_ok=True)
@@ -151,3 +161,15 @@ def pasada(fecha: str | np.datetime64, base: str = AWS, rehacer: bool = False) -
     destino.with_suffix(".tmp").rename(destino)
     log(f"pasada {f:%Y-%m-%d}: {time.time() - t:.0f} s")
     return ds
+
+
+def hres_d0(fecha: str | np.datetime64, base: str = AWS) -> xr.Dataset:
+    """HRES de las 00 UTC de `fecha` a las 12 UTC del mismo día (3 campos, unos segundos): hace de «análisis» de ese
+    día cuando no hay ERA5 (en tiempo real, para las tendencias del pronóstico)."""
+    f = pd.Timestamp(fecha)
+    with httpx.Client(timeout=120, limits=httpx.Limits(max_connections=HILOS)) as c:
+        _, x = _paso(c, base, f, PASOS[0], flujo="oper")
+    lat = np.arange(LAT[1], LAT[0] - 1, -1.0)
+    lon = np.arange(LON[0], LON[1] + 1, 1.0)
+    return xr.Dataset({v: (("fecha", "lat", "lon"), x[v]) for v in CAMPOS.values()},
+                      coords={"fecha": [f.to_datetime64()], "lat": lat, "lon": lon})

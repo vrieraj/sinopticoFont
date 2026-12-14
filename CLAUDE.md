@@ -123,6 +123,13 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
      siempre por encima de la persistencia (19 % a D+3, 5-12 % desde D+8) y de la climatología del mes (13 %). La
      media de 51 supera al control desde D+7 (D+10-14: ~30 % frente a 15-21 %). Brier del ENS 0,69-0,70 hasta D+5,
      0,85-0,89 a D+10-14; ECE 8-16 % (como el perfecto: algo sobreconfiado en 2026).
+     **Pronóstico diario** (`patrones/pronostico.py` → `datos/pronosticos/AAAA/AAAA-MM-DD.json`, ~12 KB; ~90 s en el
+     portátil): probabilidades por día, patrón mostrado con histéresis (encadenada con el JSON de ayer), más probable,
+     duda, acuerdo entre miembros, tramo (pronóstico D+0-7 / tendencia D+8-14), acierto del backtest por plazo y
+     **transiciones** con cuántas pasadas anteriores (ayer, anteayer) ya las veían. **El open data quitó el control
+     del ENS el 13/05/2026** (quedan 50 miembros): para los días previos de las tendencias se usa el **HRES a D+0**
+     (`ecmwf.hres_d0`; frente a ERA5, RMSE msl 0,35 hPa, z500 2,1 m, t850 0,7 °C). De una pasada a la siguiente el
+     patrón más probable de un mismo día cambia el 10-20 % de las veces hasta D+4 y el 30-45 % desde D+7.
 2. **Clasificador por elementos** (la idea del usuario: el predictor se fija en lo que destaca): detectar en cada mapa
    anticiclones, borrascas, dorsales, vaguadas y DANAs (posición, intensidad, extensión) → tabla de pocos rasgos con
    sentido → clasificador del patrón. Explicable («es un 4 porque hay un anticiclón sobre la Península»). Después,
@@ -210,9 +217,16 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
   `patrones/mapas.py` (`docs/control_era5/`). La errata «02 UTC» de la NT-27 (tipos 4, 5, 13-18) es 12 UTC: lo
   confirma el pie de Font («12 TMG»). El dominio de la NT-27 es algo mayor al N y al E: el anticiclón ruso del
   tipo 15 queda casi fuera del nuestro (vigilarlo en el hito 3).
-- **Inferencia**: ECMWF open data (paquete `ecmwf-opendata`), HRES y **ENS (51 miembros)** a 0,25°, hasta 15 días,
-  parámetros `msl`, `gh` (500 hPa) y `t` (850 hPa). CC BY 4.0. Solo guarda unos días hacia atrás: **archivar desde
-  el principio** las salidas reducidas (recorte a 1°) para poder medir la calidad del pronóstico.
+- **Inferencia**: ECMWF open data, **ENS (51 miembros)** de las 00 UTC a 0,25° (descarga propia por rangos,
+  `patrones/ecmwf.py`; sin HRES: la media del ENS gana al control), D+0…D+14 a las 12 UTC, `msl`, `gh` 500 hPa y
+  `t` 850 hPa. CC BY 4.0. data.ecmwf.int solo guarda unos días; el archivo de AWS, desde el 18/01/2023.
+  **Qué se archiva (decisión del 14/12/2026)**: no las pasadas completas (8 MB/día ≈ 3 GB/año; se pueden volver a
+  bajar de AWS), sino el JSON de probabilidades de cada día (`datos/pronosticos/`, para medir la calidad por plazo)
+  y el control a D+0 de cada pasada (`datos/ecmwf/analisis/`, KB; hace de análisis para las tendencias). De las
+  pasadas completas solo quedan las 3 últimas.
+- **Limpieza al pasar a producción** (decisión del usuario, 14/12/2026): cuando se cierre todo, borrar los ERA5
+  brutos de `datos/era5/descarga/` (4,8 GB; ya están en el cubo de 1°) salvo 2026 y los de los ejemplos de Font,
+  y cambiar `campos.py` para que añada días nuevos al cubo sin reconstruirlo desde esos ficheros.
 - **Dominio**: Atlántico norte y Europa occidental, ~**35°O-15°E × 25°N-60°N a 1°** (~36 × 51 puntos). Ajustarlo al
   de las figuras de la NT-27 si difiere. No ampliarlo «por si acaso»: diluye la señal.
 - **Preproceso**: anomalías respecto a la climatología del día del año (media móvil de 31 días, 1991-2020) y

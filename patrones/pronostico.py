@@ -1,0 +1,185 @@
+"""Hito 5: pronóstico diario de patrones de Font con el ECMWF ENS → `datos/pronosticos/AAAA/AAAA-MM-DD.json`.
+
+Flujo de cada día (pasada de las 00 UTC, publicada hacia las 08 UTC):
+1. Descarga de la pasada (51 miembros × D+0…D+14, `ecmwf.pasada`) desde data.ecmwf.int (o el archivo de AWS).
+2. Los 2 días anteriores, para las tendencias: en tiempo real no hay ERA5, así que se usa el **HRES a D+0 de las
+   pasadas de ayer y anteayer** (`ecmwf.hres_d0`, 3 campos; en caché en `datos/ecmwf/analisis/`, unos KB por día; el
+   control del ENS ya no está en el open data desde el 13/05/2026).
+   Si no hay, el cubo de ERA5; si tampoco, sin tendencias (el boosting lo admite).
+3. Cada miembro con el modelo final (`modelos/final/`); probabilidad = media de los 50-51.
+4. Patrón mostrado con histéresis, empezando por el de ayer (D−1 del JSON de ayer), aviso de duda, acuerdo entre
+   miembros y **transiciones**: cambio del patrón mostrado de un día al siguiente, con cuántas de las pasadas
+   anteriores (JSON de ayer y anteayer) ya lo veían (mismo cambio a ±1 día). Si varias pasadas seguidas lo ven, es
+   fiable; si aparece y desaparece, es ruido (de una pasada a la siguiente cambia el patrón más probable el 10-20 %
+   de las veces hasta D+4 y el 30-45 % desde D+7; backtest de 2026).
+5. Limpieza: de las pasadas completas solo se guardan las últimas `GUARDAR` (8 MB cada una); los JSON y los controles
+   del HRES a D+0 se quedan (para medir la calidad por plazo cuando lleguen las etiquetas).
+
+Uso: python -I -c "import sys; sys.path.insert(0, '.'); from patrones.pronostico import main; main()"
+     (`main('2026-04-19', base=ecmwf.AWS)` para una fecha pasada).
+"""
+from __future__ import annotations
+
+import json
+import time
+
+import numpy as np
+import pandas as pd
+import xarray as xr
+
+from patrones import ecmwf
+from patrones.campos import RUTA_BRUTOS
+from patrones.era5 import RAIZ
+from patrones.histeresis import histeresis, marca
+from patrones.linea_base import CLASES
+from patrones.modelo_final import ModeloFinal, tabla_rasgos
+
+CARPETA = RAIZ / "datos" / "pronosticos"
+ANALISIS = RAIZ / "datos" / "ecmwf" / "analisis"
+GUARDAR = 3                                           # pasadas completas que se guardan
+TRAMO_PRONOSTICO = 7                                  # D+0…D+7: como el pronóstico perfecto; después, «tendencia»
+# backtest de 2026 (docs/backtest_2026.md), ENS: % de acierto por plazo, para mostrarlo junto al pronóstico
+ACIERTO_TOP1 = [42.0, 47.1, 44.2, 42.4, 44.0, 48.2, 42.2, 41.0, 34.1, 35.8, 29.6, 33.3, 31.2, 27.8, 30.4]
+ACIERTO_TOP3 = [80.7, 80.5, 79.1, 77.6, 75.0, 75.9, 69.9, 68.7, 67.1, 67.9, 60.5, 58.0, 58.8, 57.0, 48.1]
+
+
+def log(m: str) -> None:
+    print(f"{time.strftime('%H:%M:%S')} {m}", flush=True)
+
+
+def ruta(fecha) -> "Path":
+    f = pd.Timestamp(fecha)
+    return CARPETA / f"{f:%Y}" / f"{f:%Y-%m-%d}.json"
+
+
+def _analisis(fecha: pd.Timestamp, base: str) -> xr.Dataset | None:
+    """HRES a D+0 de la pasada de `fecha` (caché → descarga → cubo de ERA5 → None)."""
+    destino = ANALISIS / f"{fecha:%Y}" / f"{fecha:%Y-%m-%d}.nc"
+    if destino.exists():
+        return xr.open_dataset(destino).load()
+    for fuente in dict.fromkeys([base, ecmwf.AWS]):
+        try:
+            ds = ecmwf.hres_d0(fecha, fuente)
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            ds.to_netcdf(destino)
+            return ds
+        except (FileNotFoundError, RuntimeError):
+            continue
+    with xr.open_dataset(RUTA_BRUTOS) as cubo:
+        if fecha.to_datetime64() in cubo["fecha"].values:
+            return cubo[list(ecmwf.CAMPOS.values())].sel(fecha=[fecha.to_datetime64()]).load()
+    return None
+
+
+def _previos(f: pd.Timestamp, base: str) -> list[xr.Dataset]:
+    """D−2 y D−1 seguidos (o solo D−1, o nada): las tendencias exigen días consecutivos."""
+    d1 = _analisis(f - pd.Timedelta(days=1), base)
+    if d1 is None:
+        return []
+    d2 = _analisis(f - pd.Timedelta(days=2), base)
+    return [d1] if d2 is None else [d2, d1]
+
+
+def clasificar(m: ModeloFinal, ens: xr.Dataset, previos: list[xr.Dataset]) -> np.ndarray:
+    """(miembros, días, 23)."""
+    n = len(previos)
+    tablas, campos = [], []
+    for k in ens["miembro"].values:
+        sec = xr.concat([*previos, ens.sel(miembro=k, drop=True)], dim="fecha")
+        tablas.append(tabla_rasgos(sec).iloc[n:])
+        campos.append(sec.isel(fecha=slice(n, None)))
+    p = m.probabilidades(xr.concat(campos, dim="fecha"), pd.concat(tablas))
+    return p.reshape(len(ens["miembro"]), len(ens["fecha"]), len(CLASES))
+
+
+def _anterior(f: pd.Timestamp, dias: int) -> dict | None:
+    r = ruta(f - pd.Timedelta(days=dias))
+    return json.loads(r.read_text()) if r.exists() else None
+
+
+def transiciones(fechas: pd.DatetimeIndex, mostrado: np.ndarray, p: np.ndarray, anteriores: list[dict]) -> list[dict]:
+    out = []
+    for t in range(1, len(fechas)):
+        de, a = int(CLASES[mostrado[t - 1]]), int(CLASES[mostrado[t]])
+        if de == a:
+            continue
+        coinciden = sum(any(tr["de"] == de and tr["a"] == a
+                            and abs((pd.Timestamp(tr["fecha"]) - fechas[t]).days) <= 1 for tr in j["transiciones"])
+                        for j in anteriores)
+        out.append({"fecha": f"{fechas[t]:%Y-%m-%d}", "plazo": t, "de": de, "a": a,
+                    "prob_a": round(float(p[t, mostrado[t]]), 3),
+                    "pasadas_que_coinciden": coinciden, "pasadas_comparadas": len(anteriores)})
+    return out
+
+
+def pronostico(fecha, base: str = ecmwf.ECMWF, m: ModeloFinal | None = None) -> dict:
+    f = pd.Timestamp(fecha).normalize()
+    m = m or ModeloFinal.cargar()
+    ens = ecmwf.pasada(f, base)
+    _analisis(f, base)                                       # el HRES a D+0 de hoy servirá mañana y pasado
+    previos = _previos(f, base)
+    pm = clasificar(m, ens, previos)                         # (51, 15, 23)
+    p = pm.mean(0)
+
+    # histéresis empezando por lo mostrado ayer (si hay JSON de ayer)
+    anteriores = [j for j in (_anterior(f, 1), _anterior(f, 2)) if j is not None]
+    semilla = next((d for d in (anteriores[0]["dias"] if anteriores else []) if d["fecha"] == f"{f - pd.Timedelta(days=1):%Y-%m-%d}"), None)
+    p_sec = np.vstack([np.array(semilla["probabilidades"])[None], p]) if semilla else p
+    h = m.meta["histeresis"]
+    mos = histeresis(p_sec, h["margen"], h["suelo"])[1 if semilla else 0:]
+    duda = marca(p, mos, h["delta_duda"])
+    votos = pm.argmax(2)                                      # patrón más probable de cada miembro
+    fechas = pd.DatetimeIndex(ens["fecha"].values)
+
+    dias = []
+    for t in range(len(fechas)):
+        orden = np.argsort(p[t])[::-1][:3]
+        dias.append({
+            "fecha": f"{fechas[t]:%Y-%m-%d}", "plazo": t,
+            "tramo": "pronóstico" if t <= TRAMO_PRONOSTICO else "tendencia",
+            "mostrado": int(CLASES[mos[t]]), "prob_mostrado": round(float(p[t, mos[t]]), 3),
+            "mas_probable": int(CLASES[p[t].argmax()]), "duda": bool(duda[t]),
+            "acuerdo_miembros": round(float((votos[:, t] == mos[t]).mean()), 3),
+            "top3": [{"patron": int(CLASES[k]), "prob": round(float(p[t, k]), 3)} for k in orden],
+            "acierto_backtest": {"top1": ACIERTO_TOP1[t] / 100, "top3": ACIERTO_TOP3[t] / 100},
+            "probabilidades": [round(float(x), 4) for x in p[t]],
+        })
+    salida = {
+        "pasada": f"{f:%Y-%m-%d} 00 UTC", "generado": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "fuente": "ECMWF IFS ENS, open data (CC BY 4.0)", "miembros": int(len(ens["miembro"])),
+        "modelo": {"entrenado": m.meta["entrenado"], "etiquetas": m.meta["etiquetas"],
+                   "hasta": m.meta["hasta"]},
+        "dias_previos": [f"{pd.Timestamp(d['fecha'].values[0]):%Y-%m-%d}" for d in previos],
+        "patrones": [int(c) for c in CLASES],
+        "dias": dias,
+        "transiciones": transiciones(fechas, mos, p, anteriores),
+    }
+    r = ruta(f)
+    r.parent.mkdir(parents=True, exist_ok=True)
+    r.write_text(json.dumps(salida, ensure_ascii=False, indent=1))
+    return salida
+
+
+def limpiar(hoy: pd.Timestamp) -> None:
+    """Borra las pasadas completas salvo las `GUARDAR` más recientes (hasta `hoy`)."""
+    pasadas = sorted(p for p in ecmwf.CARPETA.glob("*/*.nc") if pd.Timestamp(p.stem) <= hoy)
+    for p in pasadas[:-GUARDAR]:
+        p.unlink()
+
+
+def main(fecha=None, base: str = ecmwf.ECMWF) -> None:
+    f = pd.Timestamp(fecha or pd.Timestamp.now("UTC").date()).normalize()
+    t = time.time()
+    s = pronostico(f, base)
+    limpiar(f)
+    log(f"{ruta(f)} ({time.time() - t:.0f} s)")
+    for d in s["dias"]:
+        print(f"{d['fecha']} D+{d['plazo']:<2} {d['mostrado']:>2} ({100 * d['prob_mostrado']:.0f} %, "
+              f"miembros {100 * d['acuerdo_miembros']:.0f} %){' duda' if d['duda'] else ''}")
+    for tr in s["transiciones"]:
+        print(f"transición {tr['de']} → {tr['a']} el {tr['fecha']} (D+{tr['plazo']}): "
+              f"{tr['pasadas_que_coinciden']}/{tr['pasadas_comparadas']} pasadas anteriores la veían")
+
+
+if __name__ == "__main__":
+    main()
