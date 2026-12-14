@@ -161,7 +161,7 @@ def pronostico(fecha, base: str = ecmwf.ECMWF, m: ModeloFinal | None = None) -> 
             **situacion(p[t]),
             "acuerdo_miembros": round(float((votos[:, t] == mos[t]).mean()), 3),
             "top3": [{"patron": int(CLASES[k]), "prob": round(float(p[t, k]), 3)} for k in orden],
-            "acierto_backtest": {"top1": ACIERTO_TOP1[t] / 100, "top3": ACIERTO_TOP3[t] / 100},
+            "acierto_backtest": {"top1": round(ACIERTO_TOP1[t] / 100, 3), "top3": round(ACIERTO_TOP3[t] / 100, 3)},
             "probabilidades": [round(float(x), 4) for x in p[t]],
         })
     salida = {

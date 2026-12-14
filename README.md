@@ -1,29 +1,181 @@
 # sinopticoFont
 
-Pronóstico del **patrón sinóptico de Font** (23 tipos para la Península y Baleares) a partir del ECMWF a medio
-plazo, con su grado de confianza. Proyecto en construcción (privado hasta el hito 3). El plan completo está en
-`CLAUDE.md`.
+**Pronóstico diario del patrón sinóptico de Font** (23 tipos para la Península Ibérica y Baleares) a 15 días, con
+su probabilidad, a partir del ensemble del ECMWF. Se publica cada mañana como JSON abierto ([API](#api)) para que
+lo use quien quiera: boletines de riesgo de incendio, divulgación, investigación…
 
-## Arranque
+> Estado: en construcción (privado hasta cerrar todos los hitos). El plan de trabajo y las decisiones están en
+> [`CLAUDE.md`](CLAUDE.md); los experimentos, en [`docs/`](docs/).
+
+## Los patrones sinópticos de Font
+
+José María **Font Tullot** (*Climatología de España y Portugal*, 1983 y 2000) clasificó las situaciones
+atmosféricas que afectan a la Península y Baleares en **23 tipos**, según dónde están los anticiclones, las
+borrascas y la corriente del oeste en altura. Cada tipo trae un tiempo característico (lluvias en el oeste, poniente,
+calor seco, temporales de levante…), así que nombrar el patrón resume en una palabra el tiempo de varios días.
+
+AEMET recuperó la clasificación en la **Nota Técnica 27**, «Recuperación de la clasificación sinóptica de Font»
+(C. Santos, A. Subías y A. Roa, 2019; [PDF](https://www.aemet.es/documentos/es/conocermas/recursos_en_linea/publicaciones_y_estudios/publicaciones/NT_27_AEMET/NT_27_AEMET.pdf),
+[doi:10.31978/639-19-013-7](https://doi.org/10.31978/639-19-013-7)), con un día de ejemplo de cada tipo
+redibujado con el reanálisis ERA40 (resumen en aemetblog:
+[parte I](https://aemetblog.es/2022/03/29/recuperacion-de-la-clasificacion-sinoptica-de-font-reconstruccion-con-el-reanalisis-era40-parte-i/)
+y [parte II](https://aemetblog.es/2022/03/31/recuperacion-de-la-clasificacion-sinoptica-de-font-reconstruccion-con-el-reanalisis-era40-parte-ii/)).
+Desde entonces, los **informes operativos semanales** de AEMET en aemetblog.es nombran el patrón de Font de cada
+día: son nuestras etiquetas.
+
+**Peio Oria** (AEMET Navarra) y colaboradores clasificaron cada día de 2001-2015 con ERA5 y lo cruzaron con la
+estadística de incendios forestales (EGIF): los tipos **4, 5, 9 y 21** reúnen casi el **75 % de los incendios de más
+de 100 ha**; el **9** («Altas presiones sobre el Atlántico y Europa») es el de más peso, y en la cornisa cantábrica
+destaca el **4** (anticiclón peninsular, viento sur resecado). Además, los días al año del tipo 9 se han duplicado
+desde 1950. Ver «[Patrones sinópticos en la Península Ibérica y Baleares](https://aemetblog.es/2022/05/29/patrones-sinopticos-en-la-peninsula-iberica-y-baleares/)»
+(aemetblog, 2022) y la ponencia en las Jornadas de la AME
+([resumen](https://jornadas.ame-web.org/resumenes/086.pdf), [presentación](https://jornadas.ame-web.org/resumenes/Presentacion-086.pdf)).
+Por eso este pronóstico interesa a la prevención de incendios.
+
+| Nº | Código | Nombre | Nº | Código | Nombre |
+|---|---|---|---|---|---|
+| 1 | IZ | Altas presiones en el Atlántico subtropical | 13 | ID | Depresión del golfo de Cádiz |
+| 2 | IZ | Anticiclón subtropical atlántico | 14 | ID | Depresión balear |
+| 3 | IZ | Anticiclón atlántico-mediterráneo | 15 | IDi | Anticiclón ruso |
+| 4 | IZi | Anticiclón peninsular | 16 | IDi | Anticiclón británico-escandinavo |
+| 5 | IZe | Anticiclón de las Azores y depresión térmica peninsular | 17 | IDi | Anticiclón atlántico-europeo |
+| 6 | IMi | Depresión del golfo de Vizcaya | 18 | ID | Vaguada ibero-africana |
+| 7 | IM | Depresión británica | 19 | IIi | Depresión fría peninsular de invierno |
+| 8 | IMe | Anticiclón atlántico y depresión térmica peninsular | 20 | IIe | Depresión fría peninsular de verano |
+| 9 | IMe | Altas presiones sobre el Atlántico y Europa | 21 | II | Pantano barométrico |
+| 10 | IM | Depresión del golfo de Génova | 22 | IIIi | Intensa circulación zonal a bajas latitudes |
+| 11 | IMi | Anticiclón centroeuropeo | 23 | IIIi | Circulación ondulada a bajas latitudes |
+| 12 | ID | Depresión atlántico-ibérica | | | |
+
+Código de Font: latitud de la corriente del oeste (I medias, II altas, III bajas) + forma (Z zonal, M meridiana,
+D depresión fría separada) + estación (i invernal, e estival). Catálogo completo, con alias, meses típicos y fecha de
+ejemplo de la NT-27: [`config/patrones.yaml`](config/patrones.yaml).
+
+## Cómo funciona el modelo
+
+**1. Qué ve.** Cada día es una «foto» de 3 capas sobre el Atlántico norte y Europa occidental (35° O-15° E,
+25-60° N, a 1°): presión a nivel del mar, altura del geopotencial de 500 hPa y temperatura a 850 hPa, a las 12 UTC.
+Para aprender se usa el reanálisis **ERA5** (Copernicus, 1940-hoy); para pronosticar, el **ECMWF ENS**.
+
+**2. Con qué aprende.** 1.739 días que AEMET etiqueta con un patrón (2020-2026), sacados de sus informes semanales
+y de los resúmenes técnicos de aemetblog ([`datos/etiquetas.csv`](datos/etiquetas.csv), con enlace a cada informe).
+
+**3. Cómo decide.** Dos «expertos» y un «jefe de sala»:
+- **Detector de elementos** + *gradient boosting*: busca en el mapa lo que miraría un predictor (anticiclones y
+  borrascas con su posición e intensidad, dorsales y vaguadas, DANAs, el flujo sobre la Península), las relaciones
+  entre ellos («la alta está al noroeste de la baja») y cómo han cambiado respecto a ayer y anteayer: ~400 rasgos
+  con sentido meteorológico.
+- **Red neuronal convolucional (CNN)** pequeña que mira el mapa entero como una imagen. Antes de ver etiquetas se
+  entrenó con ~31.000 días de ERA5 a reconocer «el mismo día con pequeños cambios» (aprendizaje contrastivo), y así
+  aprendió por sí sola qué formas importan.
+- **Jefe de sala** (*stacking*): una regresión logística que aprendió cuánto fiarse de cada experto y en qué
+  patrones, y devuelve **probabilidades calibradas**: cuando dice 40 %, acierta más o menos el 40 % de las veces.
+
+**4. Del día al pronóstico.** Cada mañana se clasifican los **50 miembros del ensemble del ECMWF** (50 versiones
+ligeramente distintas del futuro) en cada día de D+0 a D+14; la probabilidad de cada patrón es la media. Así se
+juntan la duda del clasificador y la de la atmósfera.
+
+**5. Lo que se muestra.**
+- **Patrón mostrado**, con histéresis (como un termostato: no se cambia de patrón por una décima; hace falta que el
+  nuevo saque 30 puntos al de ayer, 10 en la tendencia).
+- **Indefinido** con las **situaciones probables** cuando ninguno pasa del 25 % o varios están a menos de 10 puntos.
+- **Transiciones**: cambios de patrón, con cuántas pasadas anteriores ya los veían (si el cambio aparece varios días
+  seguidos, es fiable; si aparece y desaparece, es ruido).
+
+**6. Cuánto acierta.** Validación dejando fuera años enteros: **43 % el patrón exacto, 72 % entre los tres más
+probables, 74 % la familia** (azar: 4 %). Con los pronósticos reales del ECMWF de enero-abril de 2026
+([`docs/backtest_2026.md`](docs/backtest_2026.md)):
+
+| Plazo | Patrón exacto | Entre los 3 primeros |
+|---|---|---|
+| D+0 a D+7 | 41-48 % | 69-81 % |
+| D+8 a D+9 | 34-36 % | 67-68 % |
+| D+10 a D+14 | 28-33 % | 48-61 % |
+
+Hasta D+7 el pronóstico acierta tanto como si se conociera el tiempo de antemano: casi todo el error es del
+clasificador, no de la atmósfera; de D+8 en adelante es una **tendencia**. Los errores son casi siempre entre
+patrones vecinos (5↔20, 9↔5, 1↔2, 22↔23), donde la elección del propio predictor es en parte subjetiva: por eso
+importan más la probabilidad y el top-3 que el patrón exacto.
+
+Lo que se probó y no funcionó (centroides de Font, HMM, LLM, canales físicos para la CNN, filtro por estación…) está
+documentado en [`docs/`](docs/) y en [`CLAUDE.md`](CLAUDE.md).
+
+## API
+
+Una GitHub Action ([`pronostico.yml`](.github/workflows/pronostico.yml)) calcula el pronóstico cada día con la
+pasada de las 00 UTC (a las 08:40 UTC; reintento a las 11:30) y publica ficheros JSON estáticos:
+
+| Fichero | Contenido |
+|---|---|
+| `datos/pronosticos/ultimo.json` | El pronóstico más reciente |
+| `datos/pronosticos/indice.json` | Fechas disponibles |
+| `datos/pronosticos/AAAA/AAAA-MM-DD.json` | El pronóstico de cada pasada (archivo) |
+
+Mientras el repositorio sea privado se leen con un token de GitHub de solo lectura:
+
+```python
+import httpx
+url = "https://raw.githubusercontent.com/vrieraj/sinopticoFont/main/datos/pronosticos/ultimo.json"
+p = httpx.get(url, headers={"Authorization": f"token {TOKEN}"}).json()
+for d in p["dias"][:8]:
+    print(d["fecha"], d["mostrado"], d["prob_mostrado"], d["estado"])
+```
+
+Cuando sea público, sin token y también en GitHub Pages: `https://vrieraj.github.io/sinopticoFont/api/ultimo.json`
+(accesible desde cualquier web o una hoja de cálculo).
+
+**Formato** (puede cambiar hasta la versión 1.0):
+
+| Campo | Significado |
+|---|---|
+| `pasada` | Pasada del ECMWF usada («2026-12-13 00 UTC») |
+| `miembros` | Miembros del ensemble clasificados (50) |
+| `modelo` | Fecha de entrenamiento y etiquetas usadas |
+| `patrones` | Orden de las probabilidades (1-23) |
+| `dias[]` | Uno por día, de D+0 a D+14: |
+| · `fecha`, `plazo` | Día pronosticado y días de antelación |
+| · `tramo` | `pronóstico` (D+0-7) o `tendencia` (D+8-14) |
+| · `mostrado`, `prob_mostrado` | Patrón mostrado (con histéresis) y su probabilidad |
+| · `mas_probable` | Patrón con más probabilidad (sin histéresis) |
+| · `estado`, `probables` | `definido` / `indefinido` y las situaciones probables (hasta 3) |
+| · `duda` | Los dos primeros muy igualados o el más probable no es el mostrado |
+| · `acuerdo_miembros` | Fracción de miembros cuyo patrón más probable es el mostrado |
+| · `top3`, `probabilidades` | Los 3 más probables y las 23 probabilidades |
+| · `acierto_backtest` | Acierto histórico a ese plazo (top-1 y top-3) |
+| `transiciones[]` | `fecha`, `de`, `a`, `prob_a` y `pasadas_que_coinciden` / `pasadas_comparadas` |
+
+Sin garantía de servicio: si un día falla el ECMWF o GitHub, ese día no hay pronóstico.
+
+## Juego de etiquetado (en preparación)
+
+Una página para **jugar a ser predictor**: primero se reconocen patrones claros (los ejemplos de Font y días en que
+AEMET y el modelo coinciden con mucha seguridad) y, según los aciertos, el jugador gana fiabilidad; después etiqueta
+días nuevos, y sus respuestas cuentan con un peso según esa fiabilidad. Servirá para medir **cuánto coinciden las
+personas entre sí** (el techo real del problema) y para conseguir etiquetas con las que mejorar el modelo. Junto con
+él, la web mostrará el pronóstico y permitirá votar el análisis de ayer.
+
+## Uso local
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest
+.venv/bin/pip install -r requirements-pronostico.txt      # pronóstico (o requirements-entrenar.txt para entrenar)
+.venv/bin/python -I -c "import sys; sys.path.insert(0, '.'); from patrones.pronostico import main; main()"
 ```
 
-## Contenido
+Entrenar desde cero exige descargar ERA5 del CDS de Copernicus (clave en `.env`) y unas horas de CPU; los pasos
+están en los docstrings de `patrones/` y en [`CLAUDE.md`](CLAUDE.md). El modelo entrenado está en
+[`modelos/final/`](modelos/final/).
 
-- `config/patrones.yaml`: catálogo de los 23 tipos de Font (número, código, nombre, alias de los informes, fecha de
-  ejemplo de la NT-27, meses típicos).
-- `patrones/catalogo.py`: carga y valida el catálogo; `buscar(nombre)` → número de patrón.
-- `docs/fuentes.md`: fuentes y condiciones de uso.
+## Licencia y atribución
 
-## Fuentes y licencias
+- **Código**: [EUPL-1.2](LICENSE).
+- **Datos propios** (etiquetas, pronósticos): **CC BY 4.0**. Citar «sinopticoFont» y las fuentes de abajo.
+- **ECMWF**: pronósticos de ECMWF open data, © ECMWF, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **ERA5**: contiene información modificada del Copernicus Climate Change Service (C3S); ni la Comisión Europea ni
+  el ECMWF responden del uso que se haga de ella.
+- **AEMET**: información elaborada utilizando, entre otras, la obtenida de la Agencia Estatal de Meteorología:
+  Nota Técnica 27 e informes operativos semanales y resúmenes técnicos de aemetblog.es (cada etiqueta enlaza a su
+  informe). **AEMET no participa en este proyecto ni lo respalda.**
+- **Clasificación**: Font Tullot (1983, 2000). Estudio de patrones e incendios: Oria et al. (AEMET, 2022).
 
-Código: EUPL-1.2. Datos propios: CC BY 4.0.
-
-Información elaborada utilizando, entre otras, la obtenida de la Agencia Estatal de Meteorología (AEMET): Nota
-Técnica 27 (Santos, Subías y Roa, 2019, https://doi.org/10.31978/639-19-013-7) e informes operativos semanales de
-aemetblog.es. **AEMET no participa en este proyecto ni lo respalda.** La clasificación es de Font-Tullot (2000,
-1983).
+Detalle de fuentes y condiciones de uso: [`docs/fuentes.md`](docs/fuentes.md).
