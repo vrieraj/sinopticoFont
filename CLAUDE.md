@@ -110,6 +110,19 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
      días anteriores); `.mostrar(p)` da patrón con histéresis y aviso de duda. Comprobado: desde los campos da lo
      mismo que desde la caché. Reentrenar cuando llegue un lote de informes (no cada semana). La Action necesitará
      torch (CPU) o exportar la CNN a ONNX.
+   - **Hito 5 en curso (14/12/2026): backtest con el ECMWF ENS real** (`patrones/ecmwf.py`, `patrones/backtest.py`,
+     `docs/backtest_2026.md`). Descarga propia (no `ecmwf-opendata`: lento): del `.index` (JSON por líneas) se
+     piden por rangos HTTP solo msl, gh 500 y t 850 de los 51 miembros (153 campos, ~77 MB por paso), pasos 12, 36…
+     348 h (12 UTC de D+0…D+14), recorte y media 5 × 5 a 1° como ERA5 → `datos/ecmwf/ens/AAAA/AAAA-MM-DD.nc`
+     (~8 MB por pasada, fuera de git). Archivo en AWS (`ecmwf-forecasts`, desde el 18/01/2023); S3 responde 503
+     «SlowDown» a ráfagas → pausa adaptativa común (`_Ritmo`) + reintentos con jitter; 109 pasadas en ~3 h.
+     Comprobado: D+0 frente a ERA5, RMSE msl 0,5 hPa, z500 3,6 m, t850 0,9 °C. Modelo congelado a 31/12/2025
+     (`modelo_final.main(hasta_2025=True)` → `datos/cache/modelo_hasta_2025/`); D−2 y D−1 para las tendencias, de
+     ERA5. Resultado (88 días por plazo, ±5 puntos): **el ENS vale lo que el pronóstico perfecto hasta D+6-7**
+     (top-1 41-48 % frente a 45 %; top-3 75-80 % hasta D+5), luego cae: D+8-9 ~35 %, D+10-14 ~30 % (top-3 ~60 %),
+     siempre por encima de la persistencia (19 % a D+3, 5-12 % desde D+8) y de la climatología del mes (13 %). La
+     media de 51 supera al control desde D+7 (D+10-14: ~30 % frente a 15-21 %). Brier del ENS 0,69-0,70 hasta D+5,
+     0,85-0,89 a D+10-14; ECE 8-16 % (como el perfecto: algo sobreconfiado en 2026).
 2. **Clasificador por elementos** (la idea del usuario: el predictor se fija en lo que destaca): detectar en cada mapa
    anticiclones, borrascas, dorsales, vaguadas y DANAs (posición, intensidad, extensión) → tabla de pocos rasgos con
    sentido → clasificador del patrón. Explicable («es un 4 porque hay un anticiclón sobre la Península»). Después,

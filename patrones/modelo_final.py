@@ -40,6 +40,7 @@ from patrones.pares import RUTA_TABLA, tabla_pares
 from patrones.tendencias import tabla_tendencias
 
 CARPETA = RAIZ / "modelos" / "final"
+CARPETA_2025 = RAIZ / "datos" / "cache" / "modelo_hasta_2025"   # para medir 2026 sin trampas (fuera de git)
 HISTERESIS = {"margen": 0.30, "suelo": 0.10, "delta_duda": 0.10}
 
 
@@ -69,13 +70,13 @@ class ModeloFinal:
     meta: dict
 
     @classmethod
-    def cargar(cls) -> "ModeloFinal":
-        meta = json.loads((CARPETA / "meta.json").read_text())
-        cnn = torch.load(CARPETA / "cnn.pt", weights_only=True)
+    def cargar(cls, carpeta=CARPETA) -> "ModeloFinal":
+        meta = json.loads((carpeta / "meta.json").read_text())
+        cnn = torch.load(carpeta / "cnn.pt", weights_only=True)
         red = Clasificador(Codificador(len(VARIABLES)), int(familia_de().max()) + 1)
         red.load_state_dict(cnn["estado"])
         norm = {k: tuple(v) for k, v in meta["normalizacion_cnn"].items()}
-        return cls(joblib.load(CARPETA / "boosting.joblib"), red.eval(), norm, joblib.load(CARPETA / "jefe.joblib"),
+        return cls(joblib.load(carpeta / "boosting.joblib"), red.eval(), norm, joblib.load(carpeta / "jefe.joblib"),
                    meta)
 
     def probabilidades(self, brutos: xr.Dataset, tabla: pd.DataFrame | None = None) -> np.ndarray:
@@ -94,9 +95,14 @@ class ModeloFinal:
                              "mas_probable": p.argmax(1) + 1, "duda": marca(p, mos, h["delta_duda"])})
 
 
-def main() -> None:
+def main(hasta_2025: bool = False) -> None:
+    """Con `hasta_2025`, solo con las etiquetas de 2020-2025 (el «congelado» de la simulación), en `CARPETA_2025`."""
     d = cargar()
-    CARPETA.mkdir(parents=True, exist_ok=True)
+    carpeta = CARPETA_2025 if hasta_2025 else CARPETA
+    carpeta.mkdir(parents=True, exist_ok=True)
+    if hasta_2025:
+        ent = d.fechas < simulacion.INICIO
+        d.fechas, d.y, d.peso = d.fechas[ent], d.y[ent], d.peso[ent]
     fechas_cubo = d.brutos["fecha"].values
     i_etq = np.searchsorted(fechas_cubo, d.fechas)
 
@@ -106,22 +112,25 @@ def main() -> None:
     tab = tab.loc[:, ~tab.columns.duplicated()]
     tab = pd.concat([tab, tabla_tendencias(tab)], axis=1)
     gb = nuevo_boosting().fit(tab.values[i_etq], d.y, sample_weight=d.peso)
-    joblib.dump(gb, CARPETA / "boosting.joblib", compress=3)
+    joblib.dump(gb, carpeta / "boosting.joblib", compress=3)
     log(f"boosting: {tab.shape[1]} rasgos, {len(d.y)} días ({time.time() - t:.0f} s)")
 
     # 2. CNN: ajuste fino con todas las etiquetas
     t = time.time()
     x_img, norm = imagenes(d)
     red = entrenar_red(x_img, i_etq, d.y, d.peso, torch.load(RUTA_MODELO)["estado"])
-    torch.save({"estado": red.state_dict()}, CARPETA / "cnn.pt")
+    torch.save({"estado": red.state_dict()}, carpeta / "cnn.pt")
     del x_img
     log(f"CNN ({time.time() - t:.0f} s)")
 
     # 3. jefe de sala: predicciones de cada año con modelos que no lo habían visto (todas en caché)
-    preds = {m: ensemble.predicciones(d, m) for m in ensemble.BASES}
-    xe = ensemble._entrada([ensemble.exteriores(d, preds[m]) for m in preds])
-    jefe = ensemble.LogisticRegression(C=simulacion.C_JEFE, max_iter=3000).fit(xe, d.y, sample_weight=d.peso)
-    joblib.dump(jefe, CARPETA / "jefe.joblib")
+    if hasta_2025:
+        jefe = simulacion.jefe_de_sala(cargar())
+    else:
+        preds = {m: ensemble.predicciones(d, m) for m in ensemble.BASES}
+        xe = ensemble._entrada([ensemble.exteriores(d, preds[m]) for m in preds])
+        jefe = ensemble.LogisticRegression(C=simulacion.C_JEFE, max_iter=3000).fit(xe, d.y, sample_weight=d.peso)
+    joblib.dump(jefe, carpeta / "jefe.joblib")
 
     meta = {
         "entrenado": time.strftime("%Y-%m-%d"),
@@ -134,11 +143,11 @@ def main() -> None:
                        "2026_congelado": {"top1": 0.455, "top3": 0.818, "brier": 0.697, "dias": 88}},
         "versiones": {"sklearn": sklearn.__version__, "torch": torch.__version__, "numpy": np.__version__},
     }
-    (CARPETA / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
-    log(f"guardado en {CARPETA}")
+    (carpeta / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
+    log(f"guardado en {carpeta}")
 
     # 4. comprobación: el camino de inferencia (rasgos calculados desde los campos) da lo mismo que el de la caché
-    final = ModeloFinal.cargar()
+    final = ModeloFinal.cargar(carpeta)
     trozo = d.brutos.sel(fecha=slice("2026-03-30", "2026-04-19"))
     p_nuevo = final.probabilidades(trozo)
     p_cache = final.probabilidades(trozo, tab.loc[trozo["fecha"].values])
