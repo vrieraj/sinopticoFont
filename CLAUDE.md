@@ -130,6 +130,12 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
      del ENS el 13/05/2026** (quedan 50 miembros): para los días previos de las tendencias se usa el **HRES a D+0**
      (`ecmwf.hres_d0`; frente a ERA5, RMSE msl 0,35 hPa, z500 2,1 m, t850 0,7 °C). De una pasada a la siguiente el
      patrón más probable de un mismo día cambia el 10-20 % de las veces hasta D+4 y el 30-45 % desde D+7.
+     **Petición del usuario (14/12/2026)**: histéresis más suave en la tendencia (margen 0,1 en D+8-14: top-1 33,9 %
+     frente a 32,3 %; cambios 12-13 %) y regla de **indefinido** con «situaciones probables» (el primero < 25 % o
+     otros a < 10 puntos, hasta 3; D+0-7: 44 % de los días, AEMET en la lista el 66 %; D+8-14: casi todos). El
+     **filtro por estación** (meses raros de Font) se descartó con datos: AEMET pone el 9 % de los días patrones en sus
+     meses raros y quitarlos baja el top-1 de 43,1 a 41,6 % (el modelo ya ve la estación en los campos); por eso
+     tampoco hace falta un LLM para eso. Todo en GitHub Actions (torch CPU en el runner; sin ONNX).
 2. **Clasificador por elementos** (la idea del usuario: el predictor se fija en lo que destaca): detectar en cada mapa
    anticiclones, borrascas, dorsales, vaguadas y DANAs (posición, intensidad, extensión) → tabla de pocos rasgos con
    sentido → clasificador del patrón. Explicable («es un 4 porque hay un anticiclón sobre la Península»). Después,
