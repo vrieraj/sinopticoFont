@@ -53,7 +53,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Sin cambios"
           else
-            git commit -m "Pronóstico $(jq -r .pasada datos/pronosticos/ultimo.json)"
+            git commit -m "Pronóstico $(git diff --cached --name-only -- 'datos/pronosticos/*/*.json' | xargs -n1 basename | sed 's/.json//' | tr '\n' ' ')"
             git pull --rebase
             git push
           fi
