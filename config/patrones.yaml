@@ -79,7 +79,7 @@ patrones:
     estacion: Invernal; máximo en diciembre y enero (también noviembre, febrero y marzo)
     duracion: Unos 5 días; puede superar 30
     resumen: Anticiclón subtropical desplazado al este y centrado sobre la Península, también en altura; estabilidad, nieblas e inversiones.
-    tiempo: "Buen tiempo en toda la Península bajo el anticiclón. Grandes diferencias de temperatura entre el día y la noche, heladas frecuentes en el interior y nieblas persistentes, sobre todo en la meseta Norte. El aire estancado acumula contaminación en ciudades y zonas industriales. Cuanto más dura, más frío y seco se vuelve el aire en el interior. A lo sumo, lluvias débiles en el norte. Con los tipos 5, 9 y 21 reúne casi el 75 % de los incendios de más de 100 ha (Oria); en el Cantábrico es el que más destaca, por el viento del sur resecado."
+    tiempo: "Buen tiempo en toda la Península bajo el anticiclón. Grandes diferencias de temperatura entre el día y la noche, heladas frecuentes en el interior y nieblas persistentes, sobre todo en la meseta Norte. El aire estancado acumula contaminación en ciudades y zonas industriales. Cuanto más dura, más frío y seco se vuelve el aire en el interior. A lo sumo, lluvias débiles en el norte. Con los tipos 5, 9 y 21 reúne casi el 75 % de los incendios de más de 100 ha (<a href=\"https://aemetblog.es/2022/05/29/patrones-sinopticos-en-la-peninsula-iberica-y-baleares/\">Oria, 2022</a>). Fuera de la vertiente cantábrica apenas se dan incendios con él, pero en las comarcas cantábricas hay muchos de 100 a 500 ha, atribuidos al viento del sur, seco, racheado y recalentado, que baja de la cordillera."
     pagina_nt27: 26
 
   - numero: 5
@@ -93,7 +93,7 @@ patrones:
     estacion: De finales de mayo a finales de septiembre; máximo en julio y agosto
     duracion: Muy persistente; a menudo más de 2 semanas
     resumen: Azores al oeste y baja térmica sobre la meseta sur; vaguada en altura con flujo del suroeste; tormentas de tarde y episodios de calor.
-    tiempo: "La situación típica del verano. Al norte y oeste llega aire atlántico templado: lluvias débiles pero a veces persistentes en el Cantábrico y viento del norte constante en la costa occidental. El resto queda bajo aire continental muy cálido y seco. Si en altura hay aire frío sobre la Península, se forman tormentas de tarde y primera hora de la noche, según el relieve. Levante en el sureste y episodios de calor frecuentes, sobre todo en el cuadrante suroriental. Con los tipos 4, 9 y 21 reúne casi el 75 % de los incendios de más de 100 ha (Oria)."
+    tiempo: "La situación típica del verano. Al norte y oeste llega aire atlántico templado: lluvias débiles pero a veces persistentes en el Cantábrico y viento del norte constante en la costa occidental. El resto queda bajo aire continental muy cálido y seco. Si en altura hay aire frío sobre la Península, se forman tormentas de tarde y primera hora de la noche, según el relieve. Levante en el sureste y episodios de calor frecuentes, sobre todo en el cuadrante suroriental. Con los tipos 4, 9 y 21 reúne casi el 75 % de los incendios de más de 100 ha (<a href=\"https://aemetblog.es/2022/05/29/patrones-sinopticos-en-la-peninsula-iberica-y-baleares/\">Oria, 2022</a>)."
     pagina_nt27: 27
 
   - numero: 6
@@ -149,7 +149,7 @@ patrones:
     estacion: De finales de mayo a principios de octubre; frecuente en julio y agosto
     duracion: Alrededor de una semana
     resumen: Azores retirado al oeste y altas extendidas por Europa; dorsal africana en altura sobre la Península; aire cálido estable y olas de calor.
-    tiempo: "El patrón de las olas de calor más intensas. Sin viento del norte en el oeste, el aire continental recalentado ocupa toda la Península. En altura, una lengua de aire cálido hace la atmósfera muy estable: el calor del suelo se acumula en una capa baja, sin nubes de evolución, y las temperaturas suben mucho. Solo se libran las costas cantábrica y gallega. Es el patrón con más peso en los incendios (Oria)."
+    tiempo: "El patrón de las olas de calor más intensas. Sin viento del norte en el oeste, el aire continental recalentado ocupa toda la Península. En altura, una lengua de aire cálido hace la atmósfera muy estable: el calor del suelo se acumula en una capa baja, sin nubes de evolución, y las temperaturas suben mucho. Solo se libran las costas cantábrica y gallega. Es el patrón con más peso en los incendios, por su advección seca y cálida desde el norte de África (<a href=\"https://aemetblog.es/2022/05/29/patrones-sinopticos-en-la-peninsula-iberica-y-baleares/\">Oria, 2022</a>)."
     pagina_nt27: 31
 
   - numero: 10
@@ -191,7 +191,7 @@ patrones:
     estacion: Cualquier mes salvo junio-agosto; no muy frecuente
     duracion: 3-12 días
     resumen: Vaguada hacia 20°W entre el anticiclón de Azores y otro europeo que se cierra en borrasca y DANA al oeste de la Península; temporales de lluvia.
-    tiempo: "Gran inestabilidad, con fuertes temporales de lluvia y a veces tormentas. Llegan sucesivamente aire subtropical y aire polar, y predomina uno u otro según el caso. Dura mientras buena parte de la Península está bajo la influencia de la borrasca, de 3 a 12 días."
+    tiempo: "Muy inestable: temporales de lluvia fuertes y, de vez en cuando, tormentas. Llegan sucesivamente aire subtropical y aire polar, y predomina uno u otro según el caso. Dura mientras buena parte de la Península está bajo la influencia de la borrasca, de 3 a 12 días."
     pagina_nt27: 34
 
   - numero: 13
@@ -317,7 +317,7 @@ patrones:
     estacion: Cualquier mes, con clara preferencia por el verano
     duracion: 3-15 días
     resumen: Sin gradiente bárico alrededor de la Península y calmas en altura; buen tiempo con tormentas ocasionales.
-    tiempo: "Sin gradiente de presión ni viento: el aire se estanca y se calienta sobre la Península. Tiempo generalmente bueno, con tormentas ocasionales, sobre todo en la mitad norte y el Mediterráneo. Los veranos en que abunda son muy secos en Europa occidental (como 1976). Con los tipos 4, 5 y 9 reúne casi el 75 % de los incendios de más de 100 ha (Oria)."
+    tiempo: "Sin gradiente de presión ni viento: el aire se estanca y se calienta sobre la Península. Tiempo generalmente bueno, con tormentas ocasionales, sobre todo en la mitad norte y el Mediterráneo. Los veranos en que abunda son muy secos en Europa occidental (como 1976). Con los tipos 4, 5 y 9 reúne casi el 75 % de los incendios de más de 100 ha (<a href=\"https://aemetblog.es/2022/05/29/patrones-sinopticos-en-la-peninsula-iberica-y-baleares/\">Oria, 2022</a>)."
     pagina_nt27: 43
 
   - numero: 22
@@ -331,7 +331,7 @@ patrones:
     estacion: Poco frecuente; sobre todo de diciembre a febrero
     duracion: Larga; hasta seis semanas con interrupciones
     resumen: Oeste amplio e intenso entre 30° y 50°N en superficie y altura barriendo la Península; los periodos de lluvia general más largos.
-    tiempo: "Responsable de los periodos más largos de lluvias generales, con fuertes temporales en la vertiente atlántica y el Cantábrico. Aire subtropical marítimo templado: inviernos suaves y muy lluviosos (como 1978-79). Raro en verano, cuando trae días frescos y algo lluviosos (como 1977)."
+    tiempo: "Trae las rachas más largas de lluvias generales, con temporales fuertes en la vertiente atlántica y el Cantábrico. Aire subtropical marítimo templado: inviernos suaves y muy lluviosos (como 1978-79). Raro en verano, cuando trae días frescos y algo lluviosos (como 1977)."
     pagina_nt27: 44
 
   - numero: 23

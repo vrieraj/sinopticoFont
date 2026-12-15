@@ -6,9 +6,9 @@ cabecera();
 
 const DIFICULTAD = { 1: -1.5, 2: -0.5, 3: 0.5, 4: 1.5 };
 const K = 0.35, OBJETIVO = Math.log(0.7 / 0.3), EXPLORAR = 0.15, CADA_CONTROL = 4, CONTROLES_INICIALES = 3;
-const CLAVE = "juego-sinopticofont";
+const CLAVE = CLAVE_JUGADOR;
 // En la vista previa local no se envían respuestas (no deben contar); la clasificación sí se lee.
-const LOCAL = ["localhost", "127.0.0.1", ""].includes(location.hostname);
+const LOCAL = ES_LOCAL;
 const ENVIAR = window.JUEGO?.endpoint && !LOCAL;
 const DIRECCION = "https://vrieraj.github.io/sinopticoFont/juego.html";   // la pública, también en vista previa
 const INVITACION = "¿A qué patrón se parece más? Un juego para etiquetar días con los patrones sinópticos de Font. " +
@@ -17,13 +17,12 @@ const INVITACION = "¿A qué patrón se parece más? Un juego para etiquetar dí
 let cat, items, estado, actual = null, t0 = 0, respondida = false;
 
 function nuevoEstado() {
-  const id = (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)),
-    b => b.toString(16).padStart(2, "0")).join(""));
-  return { jugador: id, alias: "", theta: -0.5, puntos: 0, racha: 0, respondidas: [], control_n: 0, control_ok: 0,
+  return { jugador: nuevoId(), alias: "", theta: -0.5, puntos: 0, racha: 0, respondidas: [], control_n: 0, control_ok: 0,
            pendientes: [] };
 }
 function cargarEstado() {
-  try { const e = JSON.parse(localStorage.getItem(CLAVE)); if (e && e.jugador) return e; } catch (e) { /* nada */ }
+  try { const e = JSON.parse(localStorage.getItem(CLAVE)); if (e && e.jugador) return { ...nuevoEstado(), ...e }; }
+  catch (e) { /* nada */ }   // (el pronóstico puede haber creado solo {jugador}: se completa)
   return nuevoEstado();
 }
 function guardarEstado() { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* nada */ } }

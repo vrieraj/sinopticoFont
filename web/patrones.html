@@ -71,7 +71,7 @@ cabecera();
           <dt>Ejemplo</dt><dd>${p.fecha_ejemplo.split("-").reverse().join("/")} · ${String(p.hora_ejemplo_utc).padStart(2, "0")} UTC</dd>
         </dl>
         ${p.tiempo ? `<details class="tiempo"><summary>Tiempo asociado</summary>
-          <p>${p.tiempo}</p>
+          <p>${p.tiempo.replace(/<a /g, '<a target="_blank" rel="noopener" ')}</p>
           <p class="fuente">Adaptado de Font (1983, 2000) en la ${p.nt27 ? `<a href="${p.nt27}" target="_blank" rel="noopener">Nota Técnica 27 de AEMET</a>` : "Nota Técnica 27 de AEMET"}, donde está el texto original del patrón.</p>
         </details>` : ""}
       </article>`).join("");

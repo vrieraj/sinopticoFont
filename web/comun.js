@@ -63,6 +63,24 @@ function insignia(cat, n, peque = false) {
   return `<span class="insignia${peque ? " peque" : ""} fam-${p.familia}" title="${n} · ${p.nombre} (familia ${p.familia}: ${fam})">${n}</span>`;
 }
 
+// Identificador anónimo del jugador, compartido por el juego y los votos del pronóstico (así cada voto lleva la
+// fiabilidad que el jugador demuestra en los días de control del juego). Se guarda en el dispositivo.
+const CLAVE_JUGADOR = "juego-sinopticofont";
+const ES_LOCAL = ["localhost", "127.0.0.1", ""].includes(location.hostname);   // vista previa: no se envía nada
+function nuevoId() {
+  return crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)),
+    b => b.toString(16).padStart(2, "0")).join("");
+}
+function jugadorAnonimo() {
+  let e = null;
+  try { e = JSON.parse(localStorage.getItem(CLAVE_JUGADOR)); } catch (x) { /* nada */ }
+  if (!e || !e.jugador) {
+    e = { jugador: nuevoId() };
+    try { localStorage.setItem(CLAVE_JUGADOR, JSON.stringify(e)); } catch (x) { /* nada */ }
+  }
+  return { jugador: e.jugador, alias: e.alias || null };
+}
+
 const pct = x => `${Math.round(100 * x)} %`;
 const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 function fechaCorta(iso) {

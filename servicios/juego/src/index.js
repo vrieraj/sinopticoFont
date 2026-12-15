@@ -2,6 +2,8 @@
 //
 // Sin cuentas: cada jugador es un identificador anónimo (UUID) que genera su navegador, con un alias opcional.
 //   POST /respuestas   {jugador, alias?, respuestas: [{item, fecha, a, b, izquierda, eleccion, ms, control, correcto}]}
+//   POST /votos        {jugador, alias?, pasada, fecha, plazo, mostrado, eleccion: "1".."23" | "otro"}
+//   GET  /votos?fecha=AAAA-MM-DD → reparto de votos de ese día (el último de cada jugador)
 //   GET  /exportar     (cabecera Authorization: Bearer <EXPORT_TOKEN>) → todas las respuestas, para la Action
 //   GET  /estado       → {respuestas, jugadores}: para comprobar que funciona
 //   GET  /clasificacion[?jugador=<uuid>] → los 20 primeros (alias, puntos, respuestas, fiabilidad) + tu puesto
@@ -53,6 +55,33 @@ async function recibir(req, env, c) {
   return json({ guardadas: sentencias.length }, 200, c);
 }
 
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+
+async function votar(req, env, c) {
+  let v;
+  try { v = await req.json(); } catch { return json({ error: "JSON no válido" }, 400, c); }
+  const jugador = texto(v.jugador, 64);
+  const e = String(v.eleccion ?? "");
+  const n = Number(e);
+  if (!jugador || !/^[0-9a-f-]{16,64}$/i.test(jugador) || !FECHA.test(v.pasada || "") || !FECHA.test(v.fecha || "")
+      || !Number.isInteger(v.plazo) || v.plazo < 0 || v.plazo > 20
+      || !(e === "otro" || (Number.isInteger(n) && n >= 1 && n <= 23)))
+    return json({ error: "voto no válido" }, 400, c);
+  await env.DB.prepare(`INSERT INTO votos (jugador, alias, pasada, fecha, plazo, mostrado, eleccion, recibido)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(jugador, texto(v.alias, 40), v.pasada, v.fecha, v.plazo, entero(v.mostrado), e, new Date().toISOString()).run();
+  return reparto(v.fecha, env, c);
+}
+
+async function reparto(fecha, env, c) {
+  if (!FECHA.test(fecha || "")) return json({ error: "fecha no válida" }, 400, c);
+  const { results } = await env.DB.prepare(
+    `SELECT eleccion, COUNT(*) AS n FROM votos v
+     WHERE fecha = ? AND id = (SELECT MAX(id) FROM votos w WHERE w.jugador = v.jugador AND w.fecha = v.fecha)
+     GROUP BY eleccion ORDER BY n DESC`).bind(fecha).all();
+  return json({ fecha, total: results.reduce((a, r) => a + r.n, 0), reparto: results }, 200, { ...c, "Cache-Control": "no-store" });
+}
+
 const TOP = 20;
 const POR_JUGADOR = `
   SELECT jugador,
@@ -93,12 +122,15 @@ export default {
       const r = await env.DB.prepare("SELECT COUNT(*) AS respuestas, COUNT(DISTINCT jugador) AS jugadores FROM respuestas").first();
       return json(r, 200, c);
     }
+    if (req.method === "POST" && url.pathname === "/votos") return votar(req, env, c);
+    if (req.method === "GET" && url.pathname === "/votos") return reparto(url.searchParams.get("fecha"), env, c);
     if (req.method === "GET" && url.pathname === "/clasificacion") return clasificacion(url, env, c);
     if (req.method === "GET" && url.pathname === "/exportar") {
       if (!env.EXPORT_TOKEN || req.headers.get("Authorization") !== `Bearer ${env.EXPORT_TOKEN}`)
         return json({ error: "no autorizado" }, 401, c);
       const { results } = await env.DB.prepare("SELECT * FROM respuestas ORDER BY id").all();
-      return json({ respuestas: results }, 200, c);
+      const votos = await env.DB.prepare("SELECT * FROM votos ORDER BY id").all();
+      return json({ respuestas: results, votos: votos.results }, 200, c);
     }
     return json({ error: "no encontrado" }, 404, c);
   },

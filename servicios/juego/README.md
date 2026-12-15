@@ -40,8 +40,11 @@ Para probar en local: `npx wrangler dev --local` (base de datos local en `.wrang
 - `GET /clasificacion?jugador=<uuid>`: los 20 primeros y tu puesto. Los puntos se calculan aquí con las respuestas
   guardadas (10 por acierto en un día de control, 3 por respuesta en un día por etiquetar), no los manda el
   navegador. Fiabilidad = aciertos en los días de control, con al menos 5.
+- `POST /votos` y `GET /votos?fecha=AAAA-MM-DD`: votos del pronóstico («¿no opinas lo mismo que el modelo?»),
+  con el mismo identificador anónimo que el juego; cuenta el último voto de cada jugador por día. Plazo 0 = el día
+  de la pasada (etiqueta); plazos mayores = opinión sobre el pronóstico (se contrasta cuando AEMET publique).
 - `GET /estado`: número de respuestas y jugadores.
-- `GET /exportar` con `Authorization: Bearer <EXPORT_TOKEN>`: todas las respuestas, para la Action semanal que
+- `GET /exportar` con `Authorization: Bearer <EXPORT_TOKEN>`: todas las respuestas y los votos, para la Action semanal que
   calcula la fiabilidad de cada jugador y las etiquetas por votos (hito 7).
 
 ## Compartir

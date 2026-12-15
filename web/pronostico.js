@@ -25,6 +25,43 @@ function tarjetaDia(cat, d, elegido) {
 
 let MAPAS_OK = false;   // ¿hay mapas del pronóstico de esta misma pasada?
 
+// ── votos («¿no opinas lo mismo que el modelo?»): anónimos, con el mismo identificador que el juego ──
+let VOTANDO = null;     // fecha del día que se está votando (null = vista normal)
+const CLAVE_VOTOS = "votos-sinopticofont";
+function misVotos() { try { return JSON.parse(localStorage.getItem(CLAVE_VOTOS)) || {}; } catch (e) { return {}; } }
+function guardarVoto(fecha, eleccion) {
+  const v = misVotos(); v[fecha] = eleccion;
+  try { localStorage.setItem(CLAVE_VOTOS, JSON.stringify(v)); } catch (e) { /* nada */ }
+}
+const textoVoto = (cat, e) => e === "otro" ? "ninguno encaja" : `el ${e} (${cat.por[e].nombre})`;
+function textoReparto(cat, r) {
+  if (!r || !r.total) return "";
+  return `Votos para este día (${r.total}): ` + r.reparto.map(x =>
+    `${x.eleccion === "otro" ? "ninguno" : x.eleccion} (${x.n})`).join(" · ");
+}
+async function enviarVoto(cat, pr, d, eleccion) {
+  const estado = document.getElementById("voto-estado");
+  guardarVoto(d.fecha, eleccion);
+  const url = window.JUEGO?.endpoint;
+  if (!url || ES_LOCAL) {
+    estado.textContent = `Anotado: ${textoVoto(cat, eleccion)}. (Vista previa: el voto no se envía.)`;
+    return;
+  }
+  estado.textContent = "Enviando…";
+  try {
+    const { jugador, alias } = jugadorAnonimo();
+    const r = await fetch(url.replace(/\/$/, "") + "/votos", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jugador, alias, pasada: pr.pasada.slice(0, 10), fecha: d.fecha, plazo: d.plazo,
+                             mostrado: d.mostrado, eleccion: String(eleccion) }),
+    });
+    if (!r.ok) throw new Error(r.status);
+    estado.innerHTML = `<strong>Gracias.</strong> Has votado ${textoVoto(cat, eleccion)}. ${textoReparto(cat, await r.json())}`;
+  } catch (e) {
+    estado.textContent = "No se pudo enviar el voto ahora mismo; prueba más tarde.";
+  }
+}
+
 function detalle(cat, pr, d, elegido = d.mostrado) {
   const p = cat.por[d.mostrado];
   const top = [...d.top3];
@@ -33,6 +70,10 @@ function detalle(cat, pr, d, elegido = d.mostrado) {
   const aviso = d.estado === "indefinido"
     ? ` <span class="etiqueta aviso" title="Ningún patrón destaca: el primero no llega al 25 % o hay otros a menos de 10 puntos">indefinido</span>`
     : d.duda ? ` <span class="etiqueta aviso" title="El segundo patrón está cerca">dudoso</span>` : "";
+  const votando = VOTANDO === d.fecha;
+  const mio = misVotos()[d.fecha];
+  const opciones = top.slice(0, 3).map(x => x.patron);
+  if (votando && !opciones.includes(elegido)) opciones.push(elegido);     // elegido en «Otro patrón…»
   const ej = cat.por[elegido];
   const mapa = MAPAS_OK
     ? `<div class="mapa"><img src="mapas/pronostico/d${String(d.plazo).padStart(2, "0")}.png" width="760" height="620"
@@ -44,6 +85,30 @@ function detalle(cat, pr, d, elegido = d.mostrado) {
       ${mapa}
     </div>
     <div class="der">
+      ${votando ? `
+      <p class="cuando-det">Tu voto · patrón asignado por el modelo: ${d.mostrado}</p>
+      <h2 class="voto-tit">Marca el patrón que te parece más acertado</h2>
+      <p class="pequeno voto-sub">Compara el mapa del pronóstico con el ejemplo de Font de cada patrón. Es anónimo y
+        ayuda a etiquetar días y a medir al modelo.</p>
+      <div class="top3" role="radiogroup" aria-label="Patrones para votar: elige uno para ver su mapa de ejemplo">
+        ${opciones.map(n => `
+          <button type="button" class="op" role="radio" aria-checked="${n === elegido}" data-p="${n}">
+            ${insignia(cat, n, true)}<span class="nombre">${cat.por[n].nombre}</span>
+            ${n === d.mostrado ? '<span class="valor pequeno">modelo</span>' : "<span></span>"}
+          </button>`).join("")}
+      </div>
+      <div class="voto-acciones">
+        <select id="otro-patron" aria-label="Elegir otro patrón">
+          <option value="">Otro patrón…</option>
+          ${cat.patrones.filter(x => !opciones.includes(x.numero)).map(x =>
+            `<option value="${x.numero}">${x.numero} · ${x.nombre}</option>`).join("")}
+        </select>
+        <button type="button" class="boton-voto principal" id="enviar-voto">Votar el ${elegido}</button>
+        <button type="button" class="boton-voto" id="ninguno">Ninguno encaja</button>
+        <button type="button" class="boton-voto" id="cancelar-voto">Volver</button>
+      </div>
+      <p class="pequeno voto-estado" id="voto-estado" aria-live="polite">${mio ? `Ya votaste ${textoVoto(cat, mio)}; puedes cambiarlo.` : ""}</p>`
+      : `
       <p class="cuando-det">Patrón asignado${aviso}</p>
       <div class="titular">${insignia(cat, d.mostrado)}<div><h2>${p.nombre}</h2>
         <span class="pequeno">${p.codigo} · familia ${p.familia}: ${cat.familias[p.familia].nombre}</span></div></div>
@@ -55,6 +120,8 @@ function detalle(cat, pr, d, elegido = d.mostrado) {
             <span class="pista"><i style="width:${Math.round(100 * x.prob)}%"></i></span>
           </button>`).join("")}
       </div>
+      <p class="discrepo"><button type="button" class="enlace" id="discrepo">¿No opinas lo mismo que el modelo?</button>
+        ${mio ? `<span class="pequeno">Tu voto: ${textoVoto(cat, mio)}</span>` : ""}</p>`}
       <div class="comparar">
         <h3>El patrón ${elegido} según Font (ejemplo del ${ej.fecha_ejemplo.split("-").reverse().join("/")})</h3>
         <div class="mapa"><img src="juego/mapas/ref/${String(elegido).padStart(2, "0")}.png" width="720" height="552"
@@ -70,6 +137,17 @@ function detalle(cat, pr, d, elegido = d.mostrado) {
     </div>`;
   document.querySelectorAll("#detalle .op").forEach(b =>
     b.addEventListener("click", () => detalle(cat, pr, d, +b.dataset.p)));
+  document.getElementById("discrepo")?.addEventListener("click", () => {
+    VOTANDO = d.fecha;
+    const m = misVotos()[d.fecha];
+    detalle(cat, pr, d, m && m !== "otro" ? +m : elegido);
+  });
+  if (votando) {
+    document.getElementById("otro-patron").addEventListener("change", e => { if (e.target.value) detalle(cat, pr, d, +e.target.value); });
+    document.getElementById("enviar-voto").addEventListener("click", () => enviarVoto(cat, pr, d, elegido));
+    document.getElementById("ninguno").addEventListener("click", () => enviarVoto(cat, pr, d, "otro"));
+    document.getElementById("cancelar-voto").addEventListener("click", () => { VOTANDO = null; detalle(cat, pr, d); });
+  }
 }
 
 function calor(cat, pr) {

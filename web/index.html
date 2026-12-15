@@ -29,6 +29,18 @@
   .op .valor { font-weight: 600; font-variant-numeric: tabular-nums; }
   .op .pista { grid-column: 2 / 4; height: 5px; background: var(--superficie-2); border-radius: 3px; overflow: hidden; }
   .op .pista i { display: block; height: 100%; background: var(--acento); border-radius: 0 3px 3px 0; }
+  .discrepo { margin: -.3rem 0 .7rem; display: flex; gap: .3rem .8rem; flex-wrap: wrap; align-items: baseline; }
+  .enlace { font: inherit; font-size: .88rem; background: none; border: none; padding: 0; color: var(--acento-texto);
+            text-decoration: underline; cursor: pointer; }
+  .voto-tit { font-size: 1.15rem; margin: 0 0 .2rem; }
+  .voto-sub { margin: 0 0 .6rem; }
+  .voto-acciones { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .4rem; }
+  .voto-acciones select { font: inherit; font-size: .85rem; padding: .3rem .4rem; border-radius: 8px; max-width: 100%;
+                          border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); }
+  .boton-voto { font: inherit; font-size: .85rem; padding: .3rem .8rem; border-radius: 999px; cursor: pointer;
+                border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); }
+  .boton-voto.principal { background: var(--acento); border-color: var(--acento); color: #fff; font-weight: 600; }
+  .voto-estado { margin: 0 0 .6rem; min-height: 1.2em; }
   .comparar { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .comparar h3 { font-size: .9rem; margin: 0 0 .35rem; color: var(--texto-2); font-weight: 600; }
   .comparar .mapa { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
@@ -132,6 +144,7 @@
 </main>
 <div class="tooltip" id="tooltip" role="tooltip"></div>
 <script src="comun.js"></script>
+<script src="juego-config.js"></script>
 <script src="pronostico.js"></script>
 </body>
 </html>
