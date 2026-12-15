@@ -1,9 +1,10 @@
 {
- "ultimo": "2026-12-14",
+ "ultimo": "2026-12-15",
  "fechas": [
   "2026-12-12",
   "2026-12-13",
-  "2026-12-14"
+  "2026-12-14",
+  "2026-12-15"
  ],
  "ruta": "AAAA/AAAA-MM-DD.json",
  "licencia": "CC BY 4.0 (datos: ECMWF open data, CC BY 4.0)"
