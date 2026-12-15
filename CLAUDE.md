@@ -168,8 +168,9 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
      (`GET /clasificacion`, puntos calculados en el servicio: 10 por acierto de control, 3 por respuesta nueva) y
      patrones que más/menos acierta el modelo. Cloudflare: cuenta del usuario (entra con GitHub), D1
      `sinopticofont-juego` creada con su tabla, `EXPORT_TOKEN` en Cloudflare y `JUEGO_EXPORT_TOKEN` en GitHub,
-     Worker subido; subdominio de la cuenta `sinoptico-ont.workers.dev` (lo creó el panel; renombrar solo desde
-     el panel). **Activar workers.dev falla con el error 10013** (API y wrangler): pendiente desde el panel.
+     **servicio en marcha (15/12/2026): https://sinopticofont-juego.sinopticofont.workers.dev** (en
+     `web/juego-config.js`). El subdominio y la activación de workers.dev solo funcionaron desde el panel (la API y
+     wrangler daban el error 10013).
      Ojo: `wrangler deploy` fuera de `servicios/juego` crea un `wrangler.jsonc` y sube `_site` como otro Worker
      (pasó una vez; borrado): usar siempre `--config wrangler.toml` desde esa carpeta.
 2. **Clasificador por elementos** (la idea del usuario: el predictor se fija en lo que destaca): detectar en cada mapa
