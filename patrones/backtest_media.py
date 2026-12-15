@@ -39,13 +39,15 @@ def main() -> None:
         clave = str(f)[:10]
         if clave in hechas:
             continue
-        for intento in range(4):
+        for intento in range(30):                           # S3 a veces da 503 «SlowDown» durante horas
             try:
                 ens = ecmwf.pasada(f)
                 break
-            except RuntimeError as e:                       # S3 saturado
+            except RuntimeError as e:
                 log(f"{clave}, intento {intento + 1}: {e}; espero 5 min")
                 time.sleep(300)
+        else:
+            raise RuntimeError(f"{clave}: S3 no responde")
         media = ens.mean("miembro").expand_dims(miembro=[0])
         hechas[clave] = clasificar_pasada(m, media, era)[0].astype("float32")      # (15, 23)
         np.savez_compressed(RUTA, media=np.array(hechas, dtype=object))
