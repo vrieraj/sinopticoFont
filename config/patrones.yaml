@@ -191,7 +191,7 @@ patrones:
     estacion: Cualquier mes salvo junio-agosto; no muy frecuente
     duracion: 3-12 días
     resumen: Vaguada hacia 20°W entre el anticiclón de Azores y otro europeo que se cierra en borrasca y DANA al oeste de la Península; temporales de lluvia.
-    tiempo: "Muy inestable: temporales de lluvia fuertes y, de vez en cuando, tormentas. Llegan sucesivamente aire subtropical y aire polar, y predomina uno u otro según el caso. Dura mientras buena parte de la Península está bajo la influencia de la borrasca, de 3 a 12 días."
+    tiempo: "Muy inestable: temporales de lluvia fuertes y, de vez en cuando, tormentas. Llegan sucesivamente aire subtropical y aire polar, y predomina uno u otro según el caso. Dura mientras buena parte de la Península está bajo la influencia de la borrasca, de 3 a 12 días. No se da en verano (de junio a agosto)."
     pagina_nt27: 34
 
   - numero: 13
@@ -205,7 +205,7 @@ patrones:
     estacion: Cualquier mes salvo julio y agosto
     duracion: Rara vez más de 3 días en el golfo
     resumen: Baja profundizada en el golfo de Cádiz, con DANA en altura; lluvias en el sur y la vertiente mediterránea.
-    tiempo: "Lluvias importantes en la mitad sur y en el Mediterráneo, que pueden ser muy intensas y tormentosas en Levante y el sureste. De la frecuencia de estas borrascas depende buena parte de la lluvia anual del suroeste. Suele ser aire polar que ha bajado mucho y se ha templado, muchas veces sin frentes definidos."
+    tiempo: "Lluvias importantes en la mitad sur y en el Mediterráneo, que pueden ser muy intensas y tormentosas en Levante y el sureste. De la frecuencia de estas borrascas depende buena parte de la lluvia anual del suroeste. Suele ser aire polar que ha bajado mucho y se ha templado, muchas veces sin frentes definidos. Es breve: rara vez dura más de 3 días."
     pagina_nt27: 35
 
   - numero: 14
