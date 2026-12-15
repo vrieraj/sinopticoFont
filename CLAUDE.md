@@ -136,6 +136,8 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
      **filtro por estación** (meses raros de Font) se descartó con datos: AEMET pone el 9 % de los días patrones en sus
      meses raros y quitarlos baja el top-1 de 43,1 a 41,6 % (el modelo ya ve la estación en los campos); por eso
      tampoco hace falta un LLM para eso. Todo en GitHub Actions (torch CPU en el runner; sin ONNX).
+   - **Hitos 5 y 6 cerrados el 15/12/2026** (pronóstico diario en la Action, corriendo solo; web dada por buena;
+     repo público y Pages activado ese día).
    - **Hito 6 en curso (14/12/2026): web** (`web/` → `patrones/web.py` → `_site/`, fuera de git; vista previa
      `python -m http.server -d _site`). Páginas: pronóstico (detalle del día con el mapa de ejemplo del patrón,
      tira de 15 días en pronóstico/tendencia, indefinidos, mapa de calor de probabilidades, transiciones), catálogo
@@ -386,7 +388,9 @@ probabilidad y el top-3 importan más. Etiquetas débiles (días sin detalle que
 | 6 | Web | GitHub Page con pronóstico + voto (giscus) | El usuario la da por buena |
 | 7 | Bucle semanal | Action: informes nuevos → etiquetas → calidad por plazo → prototipos; correcciones del experto en YAML | Un ciclo completo con un informe real |
 | 8 | Incendios ↔ patrones | HTML tipo presentación en la web: reproducir y ampliar a Oria (EGIF/EFFIS, Galicia) | El usuario la da por buena |
-| 9 | La Oficina | El boletín semanal consume el pronóstico (franja «patrón previsto» en la página sinóptica + dato para el comentario de IA) | PDF de prueba aprobado |
+
+- **Fuera de este proyecto (decisión del usuario, 15/12/2026)**: que el boletín semanal de La Oficina consuma la API
+  (franja «patrón previsto» + dato para el comentario de IA) se hace desde el repositorio de La Oficina.
 
 ## Estructura prevista
 

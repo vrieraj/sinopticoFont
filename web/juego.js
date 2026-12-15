@@ -7,6 +7,9 @@ cabecera();
 const DIFICULTAD = { 1: -1.5, 2: -0.5, 3: 0.5, 4: 1.5 };
 const K = 0.35, OBJETIVO = Math.log(0.7 / 0.3), EXPLORAR = 0.15, CADA_CONTROL = 4, CONTROLES_INICIALES = 3;
 const CLAVE = "juego-sinopticofont";
+// En la vista previa local no se envían respuestas (no deben contar); la clasificación sí se lee.
+const LOCAL = ["localhost", "127.0.0.1", ""].includes(location.hostname);
+const ENVIAR = window.JUEGO?.endpoint && !LOCAL;
 const DIRECCION = "https://vrieraj.github.io/sinopticoFont/juego.html";   // la pública, también en vista previa
 const INVITACION = "¿A qué patrón se parece más? Un juego para etiquetar días con los patrones sinópticos de Font. " +
   "Sin registro, desde el móvil:";
@@ -93,7 +96,7 @@ function mostrar() {
 
 async function enviar() {
   const url = window.JUEGO?.endpoint;
-  if (!url || !estado.pendientes.length) return;
+  if (!ENVIAR || !estado.pendientes.length) return;
   const lote = estado.pendientes.slice(0, 50);
   try {
     const r = await fetch(url.replace(/\/$/, "") + "/respuestas", {
@@ -147,7 +150,7 @@ function responder(eleccion) {   // eleccion: 0 | 1 (lado) | "otro" | "nose"
     eleccion: typeof eleccion === "number" ? (patron === actual.a ? "a" : "b") : eleccion,
     ms, control: actual.tipo === "control", correcto, explorada: !!actual.explorada,
   });
-  if (!window.JUEGO?.endpoint) estado.pendientes = estado.pendientes.slice(-500);   // modo práctica: solo local
+  if (!ENVIAR) estado.pendientes = estado.pendientes.slice(-500);   // modo práctica: solo local
   guardarEstado();
   pintarMarcador();
   enviar();
@@ -235,11 +238,11 @@ async function modelo() {
   compartir();
   clasificacion();
   document.getElementById("alias").value = estado.alias || "";
-  const modo = window.JUEGO?.endpoint
-    ? "Tus respuestas se envían de forma anónima para etiquetar días."
+  const modo = ENVIAR ? "Tus respuestas se envían de forma anónima para etiquetar días."
+    : LOCAL ? "Vista previa local: tus respuestas aquí no se envían ni cuentan."
     : "Modo práctica: de momento las respuestas no se envían.";
   document.getElementById("aviso-modo").textContent = modo;
-  document.getElementById("modo").textContent = window.JUEGO?.endpoint ? "" : "modo práctica";
+  document.getElementById("modo").textContent = ENVIAR ? "" : LOCAL ? "vista previa: no cuenta" : "modo práctica";
   try {
     [cat, items] = await Promise.all([catalogo(), json("api/juego/items.json").then(x => x.items)]);
   } catch (e) {
@@ -254,9 +257,6 @@ async function modelo() {
   document.getElementById("otro").addEventListener("click", () => responder("otro"));
   document.getElementById("nose").addEventListener("click", () => responder("nose"));
   document.getElementById("siguiente").addEventListener("click", mostrar);
-  document.getElementById("reiniciar").addEventListener("click", () => {
-    if (confirm("¿Borrar tu progreso y empezar de cero?")) { estado = nuevoEstado(); guardarEstado(); mostrar(); }
-  });
   document.addEventListener("keydown", e => {
     if (document.getElementById("partida").hidden || e.target.tagName === "INPUT") return;
     if (!respondida && (e.key === "ArrowLeft" || e.key === "1")) responder(0);
