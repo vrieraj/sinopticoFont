@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Juego de patrones</title>
 <meta name="description" content="¿A qué patrón se parece más este mapa? Ayuda a etiquetar días con la clasificación de Font comparando mapas.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sinopticoFont">
+<meta property="og:title" content="¿A qué patrón se parece más? · Juego de patrones sinópticos">
+<meta property="og:description" content="Compara mapas del tiempo con los patrones de Font y ayuda a etiquetar días. Sin registro, desde el móvil.">
+<meta property="og:url" content="https://vrieraj.github.io/sinopticoFont/juego.html">
+<meta property="og:image" content="https://vrieraj.github.io/sinopticoFont/juego-portada.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="estilo.css">
 <style>
   .marcador { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; font-size: .9rem; color: var(--texto-2);
@@ -38,7 +48,35 @@
   .boton.principal { background: var(--acento); border-color: var(--acento); color: #fff; font-weight: 600; }
   .boton:disabled { opacity: .5; cursor: default; }
   .respuesta { text-align: center; min-height: 3rem; margin: 0; }
-  .intro { max-width: 720px; }
+  .portada { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 1.5rem 2.5rem; align-items: start; }
+  .portada[hidden] { display: none; }
+  @media (max-width: 760px) { .portada { grid-template-columns: 1fr; } }
+  .compartir { text-align: center; }
+  .compartir h2 { margin-top: 0; font-size: 1rem; }
+  .compartir .qr { width: 180px; height: 180px; margin: .4rem auto .7rem; background: #fff; padding: 6px;
+                   border-radius: 8px; border: 1px solid var(--borde); }
+  .compartir .botones { gap: .4rem; }
+  .compartir .boton { font-size: .85rem; padding: .35rem .8rem; }
+  a.boton { text-decoration: none; display: inline-block; }
+  .compartir .hecho { min-height: 1.3em; margin: .4rem 0 0; }
+  .que-es { border-left: 3px solid var(--acento); padding: .1rem 0 .1rem .9rem; margin: 0 0 1rem; }
+  .bloques { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1rem;
+             margin-top: 2.5rem; align-items: start; }
+  .bloques h2 { margin-top: 0; }
+  table.clasif { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .clasif th, .clasif td { padding: .35rem .4rem; text-align: right; border-bottom: 1px solid var(--borde); }
+  .clasif th { font-weight: 600; color: var(--texto-2); font-size: .8rem; }
+  .clasif th:nth-child(2), .clasif td:nth-child(2) { text-align: left; overflow-wrap: break-word; }
+  @media (max-width: 480px) { table.clasif { font-size: .82rem; } .clasif th, .clasif td { padding: .3rem .25rem; } }
+  .clasif td:first-child { color: var(--texto-3); width: 2.2rem; }
+  .clasif tr.tu td { background: var(--superficie-2); font-weight: 600; }
+  .clasif tr.salto td { text-align: center; color: var(--texto-3); border-bottom: none; }
+  .lista-patrones { list-style: none; padding: 0; margin: .3rem 0 1rem; display: grid; gap: .45rem; }
+  .lista-patrones li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; }
+  .lista-patrones .insignia { min-width: 2.6em; }
+  .lista-patrones .nombre { font-size: .9rem; line-height: 1.25; }
+  .lista-patrones .nombre small { display: block; color: var(--texto-3); font-size: .78rem; }
+  .lista-patrones .cifra { font-variant-numeric: tabular-nums; font-weight: 600; }
   .alias { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
   .alias input { font: inherit; padding: .4rem .6rem; border-radius: 8px; border: 1px solid var(--borde);
                  background: var(--superficie); color: var(--texto); }
@@ -48,19 +86,34 @@
 <main class="dentro">
   <h1>¿A qué patrón se parece más?</h1>
 
-  <section class="intro" id="intro">
+  <section class="portada" id="intro">
+  <div>
+    <p class="que-es">Un juego de <a href="index.html">sinopticoFont</a>, que traduce el pronóstico del ECMWF a los 23
+      <a href="patrones.html">patrones sinópticos de Font</a> con un modelo de aprendizaje automático. Necesitamos más
+      días etiquetados para que aprenda mejor: <a href="colabora.html">para qué sirve tu ayuda</a>.</p>
     <p>Verás el mapa de un día y dos patrones de Font. Elige <strong>a cuál se parece más</strong>, «otro» si no se
       parece a ninguno, o «no lo sé». No hace falta saber de meteorología: compara dónde están las altas y las bajas
       (isobaras) y la forma de los colores (la altura de 500 hPa: rojo, aire cálido y alto; azul, frío y bajo).</p>
     <ul class="pequeno">
       <li>La mayoría de los días son de 2026 y aún no tienen etiqueta: tus respuestas ayudan a etiquetarlos.</li>
       <li>Algunos tienen respuesta conocida: sirven para medir tu fiabilidad y te dicen si acertaste.</li>
-      <li>Empieza fácil y se pone más difícil según aciertas. Sin registro: tu progreso se guarda en este navegador.</li>
+      <li>Empieza fácil y se pone más difícil según aciertas. Sin registro: entra y juega. Si vuelves desde el mismo móvil u ordenador, sigues donde lo dejaste.</li>
     </ul>
     <div class="alias"><label for="alias">Alias (opcional, para la clasificación):</label>
       <input id="alias" maxlength="40" autocomplete="nickname"></div>
     <button class="boton principal" id="empezar" type="button">Empezar</button>
     <p class="pequeno" id="aviso-modo"></p>
+  </div>
+  <aside class="tarjeta compartir" aria-labelledby="t-compartir">
+    <h2 id="t-compartir">Invita a jugar</h2>
+    <img class="qr" src="qr-juego.svg" alt="Código QR con la dirección del juego" width="180" height="180">
+    <div class="botones">
+      <button class="boton principal" type="button" id="compartir" hidden>Compartir</button>
+      <a class="boton" id="whatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <button class="boton" type="button" id="copiar">Copiar enlace</button>
+    </div>
+    <p class="pequeno hecho" id="hecho" aria-live="polite"></p>
+  </aside>
   </section>
 
   <section id="partida" hidden>
@@ -90,6 +143,24 @@
       Copernicus). Referencias: días de ejemplo de Font. <a href="colabora.html">Para qué sirve</a> ·
       <button class="boton" type="button" id="reiniciar" style="font-size:.8rem;padding:.2rem .7rem">Empezar de cero</button></p>
   </section>
+
+  <div class="bloques">
+    <section class="tarjeta" aria-labelledby="t-clasif">
+      <h2 id="t-clasif">Clasificación</h2>
+      <p class="pequeno" id="clasif-resumen">10 puntos por acierto en los días con respuesta conocida y 3 por cada
+        día por etiquetar que respondes. La fiabilidad, con al menos 5 días de control.</p>
+      <div id="clasif"><p class="cargando">Cargando…</p></div>
+    </section>
+    <section class="tarjeta" aria-labelledby="t-modelo">
+      <h2 id="t-modelo">Dónde más falta hace tu ayuda</h2>
+      <p class="pequeno">Acierto del modelo por patrón (validación por años, 2020-2025). Los que más le cuestan
+        son justo los días donde más ayudan tus respuestas. <a href="modelo.html">Más sobre el modelo</a>.</p>
+      <h3>Los que más le cuestan</h3>
+      <ul class="lista-patrones" id="peores"></ul>
+      <h3>Los que mejor reconoce</h3>
+      <ul class="lista-patrones" id="mejores"></ul>
+    </section>
+  </div>
 </main>
 <script src="comun.js"></script>
 <script src="juego-config.js"></script>

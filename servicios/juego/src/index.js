@@ -4,6 +4,9 @@
 //   POST /respuestas   {jugador, alias?, respuestas: [{item, fecha, a, b, izquierda, eleccion, ms, control, correcto}]}
 //   GET  /exportar     (cabecera Authorization: Bearer <EXPORT_TOKEN>) → todas las respuestas, para la Action
 //   GET  /estado       → {respuestas, jugadores}: para comprobar que funciona
+//   GET  /clasificacion[?jugador=<uuid>] → los 20 primeros (alias, puntos, respuestas, fiabilidad) + tu puesto
+//        Puntos calculados aquí con las respuestas guardadas (no los manda el navegador): 10 por acierto en las de
+//        control y 3 por respuesta («a», «b» u «otro») en los días por etiquetar.
 // Variables: ORIGENES (orígenes permitidos, separados por comas), EXPORT_TOKEN (secreto: `wrangler secret put`).
 
 const MAX_LOTE = 50;
@@ -50,6 +53,36 @@ async function recibir(req, env, c) {
   return json({ guardadas: sentencias.length }, 200, c);
 }
 
+const TOP = 20;
+const POR_JUGADOR = `
+  SELECT jugador,
+         (SELECT alias FROM respuestas r2 WHERE r2.jugador = r.jugador AND alias IS NOT NULL AND alias != ''
+          ORDER BY id DESC LIMIT 1) AS alias,
+         COUNT(*) AS respuestas,
+         SUM(control = 1 AND correcto IS NOT NULL) AS controles,
+         SUM(control = 1 AND correcto = 1) AS aciertos,
+         SUM(CASE WHEN control = 1 AND correcto = 1 THEN 10
+                  WHEN control = 0 AND eleccion != 'nose' THEN 3 ELSE 0 END) AS puntos
+  FROM respuestas r GROUP BY jugador`;
+
+async function clasificacion(url, env, c) {
+  const { results } = await env.DB.prepare(`${POR_JUGADOR} ORDER BY puntos DESC, respuestas DESC`).all();
+  const fila = (j, i) => ({
+    puesto: i + 1, alias: j.alias || null, puntos: j.puntos, respuestas: j.respuestas,
+    fiabilidad: j.controles >= 5 ? Math.round(100 * j.aciertos / j.controles) / 100 : null,
+  });
+  const yo = url.searchParams.get("jugador");
+  const i = yo ? results.findIndex(j => j.jugador === yo) : -1;
+  const totales = await env.DB.prepare(
+    "SELECT COUNT(*) AS respuestas, COUNT(DISTINCT jugador) AS jugadores, " +
+    "COUNT(DISTINCT CASE WHEN control = 0 THEN fecha END) AS dias FROM respuestas").first();
+  return json({
+    totales,
+    primeros: results.slice(0, TOP).map((j, k) => ({ ...fila(j, k), tu: k === i })),
+    tu: i >= 0 ? fila(results[i], i) : null,
+  }, 200, { ...c, "Cache-Control": "no-store" });
+}
+
 export default {
   async fetch(req, env) {
     const c = cors(req, env);
@@ -60,6 +93,7 @@ export default {
       const r = await env.DB.prepare("SELECT COUNT(*) AS respuestas, COUNT(DISTINCT jugador) AS jugadores FROM respuestas").first();
       return json(r, 200, c);
     }
+    if (req.method === "GET" && url.pathname === "/clasificacion") return clasificacion(url, env, c);
     if (req.method === "GET" && url.pathname === "/exportar") {
       if (!env.EXPORT_TOKEN || req.headers.get("Authorization") !== `Bearer ${env.EXPORT_TOKEN}`)
         return json({ error: "no autorizado" }, 401, c);

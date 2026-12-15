@@ -8,4 +8,4 @@ ORIGENES = "https://vrieraj.github.io,http://localhost:8000"
 [[d1_databases]]
 binding = "DB"
 database_name = "sinopticofont-juego"
-database_id = "PENDIENTE"   # lo da `wrangler d1 create sinopticofont-juego`
+database_id = "b6c6db76-740b-49ad-bfef-e763b1b02840"

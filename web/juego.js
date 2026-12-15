@@ -7,6 +7,9 @@ cabecera();
 const DIFICULTAD = { 1: -1.5, 2: -0.5, 3: 0.5, 4: 1.5 };
 const K = 0.35, OBJETIVO = Math.log(0.7 / 0.3), EXPLORAR = 0.15, CADA_CONTROL = 4, CONTROLES_INICIALES = 3;
 const CLAVE = "juego-sinopticofont";
+const DIRECCION = "https://vrieraj.github.io/sinopticoFont/juego.html";   // la pública, también en vista previa
+const INVITACION = "¿A qué patrón se parece más? Un juego para etiquetar días con los patrones sinópticos de Font. " +
+  "Sin registro, desde el móvil:";
 
 let cat, items, estado, actual = null, t0 = 0, respondida = false;
 
@@ -97,7 +100,7 @@ async function enviar() {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ jugador: estado.jugador, alias: estado.alias || null, respuestas: lote }),
     });
-    if (r.ok) { estado.pendientes = estado.pendientes.slice(lote.length); guardarEstado(); }
+    if (r.ok) { estado.pendientes = estado.pendientes.slice(lote.length); guardarEstado(); clasificacion(); }
   } catch (e) { /* se reintenta en la siguiente respuesta */ }
 }
 
@@ -125,7 +128,7 @@ function responder(eleccion) {   // eleccion: 0 | 1 (lado) | "otro" | "nose"
       estado.theta += K * ((correcto ? 1 : 0) - pAcierto(estado.theta, DIFICULTAD[actual.nivel]));
       if (!correcto && typeof eleccion === "number") botones[eleccion].classList.add("mal");
       estado.racha = correcto ? estado.racha + 1 : 0;
-      estado.puntos += correcto ? 10 + Math.min(estado.racha, 5) * 2 : 0;
+      estado.puntos += correcto ? 10 : 0;          // misma regla que la clasificación (servicio)
     }
     const enlace = actual.enlace ? ` <a href="${actual.enlace}" rel="noopener" target="_blank">Informe de AEMET</a>.` : "";
     res.innerHTML = eleccion === "nose"
@@ -161,12 +164,80 @@ function empezar() {
   mostrar();
 }
 
+// ── compartir ──
+function compartir() {
+  const texto = `${INVITACION} ${DIRECCION}`;
+  document.getElementById("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(texto);
+  const hecho = document.getElementById("hecho");
+  if (navigator.share) {
+    const b = document.getElementById("compartir");
+    b.hidden = false;
+    b.addEventListener("click", () => navigator.share({ title: "Juego de patrones de Font", text: INVITACION, url: DIRECCION })
+      .catch(() => { /* cancelado */ }));
+  }
+  document.getElementById("copiar").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(DIRECCION); hecho.textContent = "Enlace copiado."; }
+    catch (e) { hecho.textContent = DIRECCION; }
+  });
+}
+
+// ── clasificación (del servicio: los puntos se calculan allí con las respuestas guardadas) ──
+const escapar = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+async function clasificacion() {
+  const caja = document.getElementById("clasif");
+  const url = window.JUEGO?.endpoint;
+  if (!url) {
+    caja.innerHTML = `<p class="pequeno">La clasificación se activará cuando el servicio de respuestas esté en marcha. De
+      momento el juego funciona en modo práctica.</p>`;
+    return;
+  }
+  let d;
+  try {
+    const r = await fetch(`${url.replace(/\/$/, "")}/clasificacion?jugador=${encodeURIComponent(estado.jugador)}`);
+    if (!r.ok) throw new Error(r.status);
+    d = await r.json();
+  } catch (e) {
+    caja.innerHTML = `<p class="pequeno">No se pudo cargar la clasificación ahora mismo.</p>`;
+    return;
+  }
+  const nombre = j => j.alias ? escapar(j.alias) : `<span class="apagado">anónimo</span>`;
+  const fila = j => `<tr${j.tu ? ' class="tu"' : ""}><td>${j.puesto}</td><td>${nombre(j)}${j.tu ? " (tú)" : ""}</td>
+    <td>${j.puntos}</td><td>${j.respuestas}</td><td>${j.fiabilidad == null ? "—" : pct(j.fiabilidad)}</td></tr>`;
+  const t = d.totales || {};
+  const cuerpo = d.primeros.map(fila).join("") +
+    (d.tu && !d.primeros.some(j => j.tu) ? `<tr class="salto"><td colspan="5">…</td></tr>${fila({ ...d.tu, tu: true })}` : "");
+  caja.innerHTML = d.primeros.length
+    ? `<table class="clasif"><thead><tr><th>#</th><th>Jugador</th><th>Puntos</th><th>Respuestas</th><th>Fiabilidad</th></tr></thead>
+       <tbody>${cuerpo}</tbody></table>
+       <p class="pequeno">${t.jugadores} ${t.jugadores === 1 ? "jugador" : "jugadores"} · ${t.respuestas} respuestas ·
+       ${t.dias} días de 2026 con alguna respuesta.</p>`
+    : `<p class="pequeno">Aún no hay nadie. ¡Sé el primero!</p>`;
+}
+
+// ── dónde falla el modelo (api/modelo.json, de patrones/evaluacion_web.py) ──
+async function modelo() {
+  let m;
+  try { m = await json("api/modelo.json"); } catch (e) { return; }
+  const pp = m.por_patron.filter(p => p.dias >= 15 && cat.por[p.patron]);
+  const orden = [...pp].sort((x, y) => x.top1 - y.top1);
+  const li = (p, conf) => {
+    const c = conf && p.confundido_con?.[0];
+    return `<li>${insignia(cat, p.patron)}<span class="nombre">${cat.por[p.patron].nombre}
+      ${c ? `<small>lo confunde con el ${c.patron} (${cat.por[c.patron].nombre})</small>` : ""}</span>
+      <span class="cifra" title="Acierto del modelo (primera opción)">${pct(p.top1)}</span></li>`;
+  };
+  document.getElementById("peores").innerHTML = orden.slice(0, 5).map(p => li(p, true)).join("");
+  document.getElementById("mejores").innerHTML = orden.slice(-5).reverse().map(p => li(p, false)).join("");
+}
+
 (async () => {
   estado = cargarEstado();
+  compartir();
+  clasificacion();
   document.getElementById("alias").value = estado.alias || "";
   const modo = window.JUEGO?.endpoint
     ? "Tus respuestas se envían de forma anónima para etiquetar días."
-    : "Modo práctica: de momento las respuestas solo se guardan en este navegador.";
+    : "Modo práctica: de momento las respuestas no se envían.";
   document.getElementById("aviso-modo").textContent = modo;
   document.getElementById("modo").textContent = window.JUEGO?.endpoint ? "" : "modo práctica";
   try {
@@ -175,6 +246,7 @@ function empezar() {
     document.getElementById("intro").insertAdjacentHTML("beforeend", `<div class="error">No se pudieron cargar las preguntas (${e.message}).</div>`);
     return;
   }
+  modelo();
   if (estado.respondidas.length) document.getElementById("empezar").textContent = "Seguir jugando";
   document.getElementById("empezar").addEventListener("click", empezar);
   if (new URLSearchParams(location.search).has("jugar")) empezar();   // enlace directo a la partida
@@ -183,7 +255,7 @@ function empezar() {
   document.getElementById("nose").addEventListener("click", () => responder("nose"));
   document.getElementById("siguiente").addEventListener("click", mostrar);
   document.getElementById("reiniciar").addEventListener("click", () => {
-    if (confirm("¿Borrar tu progreso en este navegador y empezar de cero?")) { estado = nuevoEstado(); guardarEstado(); mostrar(); }
+    if (confirm("¿Borrar tu progreso y empezar de cero?")) { estado = nuevoEstado(); guardarEstado(); mostrar(); }
   });
   document.addEventListener("keydown", e => {
     if (document.getElementById("partida").hidden || e.target.tagName === "INPUT") return;

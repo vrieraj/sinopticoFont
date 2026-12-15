@@ -13,3 +13,11 @@ datos/cache/
 datos/*.log
 _site/
 datos/juego/mapas/
+
+# Cloudflare (estado local de wrangler)
+.wrangler/
+node_modules/
+
+.dev.vars*
+!.dev.vars.example
+!.env.example
