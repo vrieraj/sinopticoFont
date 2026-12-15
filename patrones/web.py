@@ -36,6 +36,10 @@ JUEGO = RAIZ / "datos" / "juego"
 LICENCIA = "CC BY 4.0 · sinopticoFont. Etiquetas: AEMET (cada una enlaza a su informe). Pronóstico: ECMWF open data."
 
 
+NT27 = ("https://www.aemet.es/documentos/es/conocermas/recursos_en_linea/publicaciones_y_estudios/publicaciones/"
+        "NT_27_AEMET/NT_27_AEMET.pdf")
+
+
 def catalogo_json() -> dict:
     cat = yaml.safe_load((RAIZ / "config" / "patrones.yaml").read_text())["patrones"]
     fam = yaml.safe_load((RAIZ / "config" / "familias.yaml").read_text())["familias"]
@@ -48,6 +52,8 @@ def catalogo_json() -> dict:
             "resumen": p.get("resumen", ""), "estacion": p.get("estacion", ""), "duracion": p.get("duracion", ""),
             "fecha_ejemplo": str(p["fecha_ejemplo"]), "hora_ejemplo_utc": p["hora_ejemplo_utc"],
             "meses_frecuentes": p.get("meses_frecuentes", []), "mapa": f"mapas/{p['numero']:02d}.png",
+            "tiempo": p.get("tiempo", ""),
+            "nt27": f"{NT27}#page={p['pagina_nt27']}" if p.get("pagina_nt27") else None,
         })
     return {"fuente": "Font Tullot (1983, 2000); AEMET, Nota Técnica 27 (2019)",
             "familias": {k: {"nombre": f["nombre"], "patrones": f["patrones"]} for k, f in fam.items()},
