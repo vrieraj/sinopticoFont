@@ -201,6 +201,9 @@ def publicar_api(f: pd.Timestamp) -> None:
 def main(fecha=None, base: str = ecmwf.ECMWF, rehacer: bool = False) -> None:
     """`fecha`: pasada de las 00 UTC (por omisión, hoy en UTC). Si ya hay JSON de ese día, no se repite."""
     f = pd.Timestamp(fecha or pd.Timestamp.now("UTC").date()).normalize()
+    if fecha is None and pd.Timestamp.now("UTC").hour < 7:   # la pasada de las 00 UTC sale hacia las 7-8 UTC
+        log("aún no está la pasada de hoy (GitHub a veces lanza tarde la del día anterior): nada que hacer")
+        return
     if ruta(f).exists() and not rehacer:
         log(f"{ruta(f)} ya existe")
         return
