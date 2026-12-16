@@ -28,12 +28,15 @@ SUELOS = [0.0, 0.10, 0.20]
 DELTAS = [0.05, 0.10, 0.15]
 
 
-def histeresis(p: np.ndarray, margen: float | np.ndarray, suelo: float = 0.0, corte: np.ndarray | None = None
-               ) -> np.ndarray:
+def histeresis(p: np.ndarray, margen: float | np.ndarray, suelo: float = 0.0, corte: np.ndarray | None = None,
+               apoyo: np.ndarray | None = None, apoyo_min: float = 0.0) -> np.ndarray:
     """Patrón mostrado (índice 0-22) día a día: se cambia si el más probable supera al de ayer en más de `margen` o
     si el de ayer cae por debajo de `suelo` (si no, se queda «enganchado» cuando la probabilidad se reparte).
     `margen` puede ser uno por día (p. ej., menor en el tramo de tendencia del pronóstico).
-    `corte[t]` = True reinicia (hueco en la serie)."""
+    `corte[t]` = True reinicia (hueco en la serie).
+    `apoyo[t, k]` (pronóstico con el ENS): fracción de miembros cuyo patrón más probable es k; también se cambia si el
+    de ayer lo dan menos de `apoyo_min` (si no, puede quedarse un patrón que ningún miembro da: 22/12/2026, el 7 con
+    el 15 % de probabilidad y 0 de 50 miembros frente al 1 con el 40 % y 42 de 50)."""
     mg = np.broadcast_to(np.asarray(margen, dtype=float), (len(p),))
     out = np.zeros(len(p), dtype=int)
     for t in range(len(p)):
@@ -42,7 +45,8 @@ def histeresis(p: np.ndarray, margen: float | np.ndarray, suelo: float = 0.0, co
             out[t] = m
         else:
             prev = out[t - 1]
-            out[t] = m if (p[t, m] - p[t, prev] > mg[t] or p[t, prev] < suelo) else prev
+            sin_apoyo = apoyo is not None and apoyo[t, prev] < apoyo_min
+            out[t] = m if (p[t, m] - p[t, prev] > mg[t] or p[t, prev] < suelo or sin_apoyo) else prev
     return out
 
 

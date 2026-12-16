@@ -52,6 +52,10 @@ ACIERTO_TOP1 = [42.0, 47.1, 44.2, 42.4, 44.0, 48.2, 42.2, 41.0, 34.1, 35.8, 29.6
 ACIERTO_TOP3 = [80.7, 80.5, 79.1, 77.6, 75.0, 75.9, 69.9, 68.7, 67.1, 67.9, 60.5, 58.0, 58.8, 57.0, 48.1]
 
 
+# además de la histéresis del modelo: se deja de mostrar un patrón si lo dan menos del 10 % de los miembros
+APOYO_MIN = 0.1
+
+
 def log(m: str) -> None:
     print(f"{time.strftime('%H:%M:%S')} {m}", flush=True)
 
@@ -155,9 +159,11 @@ def pronostico(fecha, base: str = ecmwf.ECMWF, m: ModeloFinal | None = None) -> 
     p_sec = np.vstack([np.array(semilla["probabilidades"])[None], p]) if semilla else p
     h = m.meta["histeresis"]
     margen = np.where(np.arange(len(p_sec)) - (1 if semilla else 0) <= TRAMO_PRONOSTICO, h["margen"], MARGEN_TENDENCIA)
-    mos = histeresis(p_sec, margen, h["suelo"])[1 if semilla else 0:]
-    duda = marca(p, mos, h["delta_duda"])
     votos = pm.argmax(2)                                      # patrón más probable de cada miembro
+    apoyo = np.stack([np.bincount(votos[:, t], minlength=len(CLASES)) / len(votos) for t in range(votos.shape[1])])
+    apoyo_sec = np.vstack([np.ones((1, len(CLASES))), apoyo]) if semilla else apoyo
+    mos = histeresis(p_sec, margen, h["suelo"], apoyo=apoyo_sec, apoyo_min=APOYO_MIN)[1 if semilla else 0:]
+    duda = marca(p, mos, h["delta_duda"])
     fechas = pd.DatetimeIndex(ens["fecha"].values)
 
     dias = []
