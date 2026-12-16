@@ -138,6 +138,36 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
      tampoco hace falta un LLM para eso. Todo en GitHub Actions (torch CPU en el runner; sin ONNX).
    - **Hitos 5 y 6 cerrados el 15/12/2026** (pronóstico diario en la Action, corriendo solo; web dada por buena;
      repo público y Pages activado ese día).
+   - **Cambios del 15-16/12/2026** (después del cierre):
+     - **Votos del pronóstico** (`web/pronostico.js`, `POST/GET /votos` del Worker, tabla `votos` en D1): botón
+       «¿No opinas lo mismo que el modelo?» → «Marca el patrón que te parece más acertado» (top-3 sin porcentajes,
+       desplegable con el resto, «Ninguno encaja», mapa de ejemplo debajo); reparto visible solo después de votar.
+       Votos en cualquier día; cuenta el último de cada jugador por día; mismo UUID anónimo que el juego
+       (`comun.js`: `jugadorAnonimo`), así el votante trae su fiabilidad. Plazo 0 = etiqueta; plazos > 0 = opinión
+       que se contrasta cuando AEMET publique. **Los votos solo serán etiqueta con consenso** (Dawid-Skene, hito 7).
+       El juego no deja borrar respuestas (sin «Empezar de cero») y la vista local no envía nada.
+     - **Patrones: «Tiempo asociado»** (`tiempo` y `pagina_nt27` en `config/patrones.yaml`; redacción propia
+       adaptada de la NT-27, con enlace a su página). Revisado por un agente independiente: tipos 4, 5, 9 y 21 con
+       la nota de incendios y enlace a Oria (2022); tipo 12 «no se da en verano», tipo 13 «rara vez más de 3 días»
+       (aceptados por el usuario; la anécdota del verano de 1971 del tipo 2, descartada).
+     - **Fuentes de incendios con patrones** (`docs/fuentes_incendios.md`, agente): TFG de Vigo (Barbado
+       Monterrubio, 2024, Font × incendios de Galicia; pedir el TFG completo) y CNN de AEMET para Font (Castro Arias
+       et al., con las etiquetas subjetivas del ATAP); de la unidad de Valencia o Botella y Soriano, nada con patrones.
+     - **Mapa del pronóstico = media de los miembros que dan el patrón mostrado** (`pronostico.mapa_dia`, campo
+       `mapa: {patron, miembros}` de cada día del JSON; `mapas_pronostico.dibujar(ens, seleccion)`); si ninguno lo
+       da, los del patrón que dan más miembros. Antes era la media de los 50, que a varios días vista se suaviza y
+       parece otro patrón: `patrones/backtest_media.py` (parado a las 44 de 109 pasadas por decisión del usuario; S3
+       daba 503 durante horas): mismo top-1 hasta D+7 (mismo patrón el 74-90 % de los días), pero a D+11-14 el mapa
+       medio acierta el 27 % frente al 48 % del voto de los miembros (mismo patrón solo el 31 %).
+     - **Histéresis con apoyo de los miembros** (`histeresis(..., apoyo, apoyo_min)`, `APOYO_MIN = 0,1` en
+       `pronostico.py`): también se cambia si el patrón de ayer lo dan menos del 10 % de los miembros. Caso: 22/12,
+       se mostraba el 7 (15 %, 0 de 50 miembros) frente al 1 (40 %, 42 de 50).
+     - Incidencias: `deploy-pages` a veces no encuentra el artefacto recién subido («No artifacts named
+       github-pages»): se arregla relanzando (`gh run rerun`); si se repite, poner reintento. data.ecmwf.int dio
+       **401** a la Action tras bajar la misma pasada dos veces en el día: en ese caso, rehacer desde la copia local
+       (`main(fecha, rehacer=True)` usa el `.nc` guardado), hacer commit del JSON, subir `datos/ecmwf/mapas` a la
+       rama `mapas` (`git init` en una copia, `push -f`) y lanzar `Web` a mano (subir `datos/pronosticos` no la
+       lanza). GitHub retrasa los cron horas: si a media mañana no está, `gh workflow run "Pronóstico diario"`.
    - **Hito 6 en curso (14/12/2026): web** (`web/` → `patrones/web.py` → `_site/`, fuera de git; vista previa
      `python -m http.server -d _site`). Páginas: pronóstico (detalle del día con el mapa de ejemplo del patrón,
      tira de 15 días en pronóstico/tendencia, indefinidos, mapa de calor de probabilidades, transiciones), catálogo
