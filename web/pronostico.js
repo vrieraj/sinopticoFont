@@ -132,7 +132,9 @@ function detalle(cat, pr, d, elegido = d.mostrado) {
     <div class="pie-det">
       <b>${pct(d.prob_mostrado)}</b> de probabilidad · lo ven <b>${pct(d.acuerdo_miembros)}</b> de los miembros ·
       a este plazo acertamos el <b>${pct(d.acierto_backtest.top1)}</b> de las veces (<b>${pct(d.acierto_backtest.top3)}</b> entre los tres primeros)
-      <p class="pequeno">Izquierda: pronóstico del ECMWF (media de ${pr.miembros} miembros). Derecha: día de ejemplo de
+      <p class="pequeno">Izquierda: pronóstico del ECMWF, ${d.mapa
+          ? `media de los ${d.mapa.miembros.length} de ${pr.miembros} escenarios que dan el patrón ${d.mapa.patron} (la de todos, a varios días vista, se suaviza tanto que parece otro patrón)`
+          : `media de los ${pr.miembros} escenarios`}. Derecha: día de ejemplo de
         Font redibujado con ERA5. <a href="patrones.html#p${elegido}">Ver el patrón en el catálogo</a>.</p>
     </div>`;
   document.querySelectorAll("#detalle .op").forEach(b =>

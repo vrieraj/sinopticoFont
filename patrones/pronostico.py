@@ -13,7 +13,8 @@ Flujo de cada día (pasada de las 00 UTC, publicada hacia las 08 UTC):
    anteriores (JSON de ayer y anteayer) ya lo veían (mismo cambio a ±1 día). Si varias pasadas seguidas lo ven, es
    fiable; si aparece y desaparece, es ruido (de una pasada a la siguiente cambia el patrón más probable el 10-20 %
    de las veces hasta D+4 y el 30-45 % desde D+7; backtest de 2026).
-5. Mapas del pronóstico para la web (`mapas_pronostico.py`, media de los miembros; solo los de la última pasada).
+5. Mapas del pronóstico para la web (`mapas_pronostico.py`): cada día, media de los miembros que dan el patrón mostrado
+   (no de todos: a varios días vista esa media suaviza y parece otro patrón); solo los de la última pasada.
 6. Limpieza: de las pasadas completas solo se guardan las últimas `GUARDAR` (8 MB cada una); los JSON y los controles
    del HRES a D+0 se quedan (para medir la calidad por plazo cuando lleguen las etiquetas).
 
@@ -102,6 +103,14 @@ def clasificar(m: ModeloFinal, ens: xr.Dataset, previos: list[xr.Dataset]) -> np
     return p.reshape(len(ens["miembro"]), len(ens["fecha"]), len(CLASES))
 
 
+def mapa_dia(votos: np.ndarray, mostrado: int) -> dict:
+    """Qué miembros se promedian para el mapa del día: los que dan el patrón mostrado (si ninguno lo da, por la
+    histéresis, los del patrón que más miembros dan). La media de todos los miembros, a más de una semana, suaviza
+    tanto que parece otro patrón (`patrones/backtest_media.py`: a D+11-14 acierta el 27 % frente al 48 % del voto)."""
+    k = mostrado if (votos == mostrado).any() else int(np.bincount(votos).argmax())
+    return {"patron": int(CLASES[k]), "miembros": [int(i) for i in np.flatnonzero(votos == k)]}
+
+
 def situacion(p: np.ndarray) -> dict:
     """«definido» o «indefinido» con las situaciones probables (patrones a menos de DELTA_PROBABLES del primero)."""
     cand = np.flatnonzero(p >= p.max() - DELTA_PROBABLES)
@@ -161,6 +170,7 @@ def pronostico(fecha, base: str = ecmwf.ECMWF, m: ModeloFinal | None = None) -> 
             "mas_probable": int(CLASES[p[t].argmax()]), "duda": bool(duda[t]),
             **situacion(p[t]),
             "acuerdo_miembros": round(float((votos[:, t] == mos[t]).mean()), 3),
+            "mapa": mapa_dia(votos[:, t], mos[t]),
             "top3": [{"patron": int(CLASES[k]), "prob": round(float(p[t, k]), 3)} for k in orden],
             "acierto_backtest": {"top1": round(ACIERTO_TOP1[t] / 100, 3), "top3": round(ACIERTO_TOP3[t] / 100, 3)},
             "probabilidades": [round(float(x), 4) for x in p[t]],
@@ -211,7 +221,7 @@ def main(fecha=None, base: str = ecmwf.ECMWF, rehacer: bool = False) -> None:
     s = pronostico(f, base)
     try:                                                   # mapas para la web: si fallan, el pronóstico vale igual
         from patrones.mapas_pronostico import dibujar
-        dibujar(ecmwf.pasada(f, base))
+        dibujar(ecmwf.pasada(f, base), [d["mapa"] for d in s["dias"]])
     except Exception as e:  # noqa: BLE001
         log(f"sin mapas: {e!r}")
     limpiar(f)
