@@ -53,3 +53,39 @@ Estado de verificación: **[V]** = abrí el documento y leí título, autores y 
 2. Para traducir las otras clasificaciones a Font (Jenkinson-Collison en Zaragoza/Cantabria; norte/NO/O/sur en Cataluña), usar la dirección del flujo geostrófico de nuestro clasificador por elementos (`patrones/elementos.py`).
 3. El patrón común en la literatura: flujos del E/NE (Cantábrico, interior, Portugal), foehn y poniente en el Mediterráneo, olas de calor y tormentas secas (rayos). Es coherente con lo de Oria (tipos 4, 5, 9, 21).
 4. Las etiquetas del ATAP (Castro Arias et al.) son la serie diaria de Font de AEMET desde 2020: la petición que el usuario ya planea a AEMET debería citar este trabajo.
+
+## Análise de 300 lumes en Galicia (2004-2024), Equipo de Toén
+
+**Hermo Olveira, P.; Martínez Méndez, M.; García Fernández, J.; Fernández Pereira, M.; Gómez Fernández, P.** «Análise
+de 300 lumes en Galicia (2004-2024)». Equipo de Toén (bombeiros forestais), 55 págs. + anexos, en gallego, sin fecha
+(PDF de noviembre de 2025). Copia local, **fuera de git** (documento de terceros, no se publica):
+`docs/referencias/AnaliseLumes2004_2024.pdf`. Facilitado por el usuario el 16/12/2026. **[V]** (leído entero salvo
+las figuras).
+
+- **Datos**: los ~300 incendios de Galicia de **más de 250 ha** de 2004-2024 (< 1 % de los incendios, ~70 % de la
+  superficie del último decenio; perímetros de X-Lumes/SPIF), con fecha; fichas de más de 50 con datos de
+  superficie (T, viento, HR, sequía) y sondeos (Haines, FireCape, DCAPE, K). **La lista de incendios con su fecha y su
+  situación no viene en el documento** (los anexos son tablas de tipología: viento, topográficos, convectivos):
+  pedirla a los autores sería lo más valioso para cruzarla con nuestras etiquetas.
+- **Font en Galicia** (asignación propia, no de AEMET):
+  - **5 y 8** (anticiclón de Azores en cuña por Gran Bretaña + baja térmica peninsular): **nordés**; HR > 50 % en la
+    costa norte, < 40 % por la tarde en Rías Baixas e interior (foehn); viento fuerte de la ría de Vilagarcía al
+    norte. El 86 % de sus incendios, en **agosto** (ej.: 4-14/08/2006, 10/08/2016, Verín 18/08/2005).
+  - **9** (anticiclón desde el norte de África sobre la Península): aire muy seco y cálido, también de noche; hace
+    falta un perturbador (DANA, frente) y **lo peligroso es cómo se sale de él** (transición). Incendios repartidos de
+    julio a octubre (ej.: 14-22/07/2022, días previos al 15/10/2017).
+  - **21** (pantano barométrico): masa cálida y seca sin viento general (parte de **octubre de 2011**; los peores
+    días fueron los de transición).
+  - **11** (baja al oeste de Lisboa, anticiclón desplazado a Europa): **viento del sur**, HR baja y mucha
+    inestabilidad; dura horas o un día (lo clasifican como 11 con un solo día por su peso). El 88 % en **septiembre-
+    octubre**. Cuatro episodios en 8 años: **15/10/2017** (Ophelia), **13/09/2020**, **06/09/2021** (Ribas de Sil),
+    **12/10/2023** (Trabada). Intermedio 9→11: masa africana + DANA al oeste de Lisboa (viento del sur en altura
+    que baja por la tarde; perfil en «V» invertida).
+- **Tendencias**: ~60 % de los incendios con paso de frente o entrada de inestabilidad, ~40 % con situación estable
+  (nordés); en el último decenio, las de cambio e inestabilidad son el **90 %**. Bajan los ligados a 5/8 y suben los
+  de 9 (citan a Oria). Agosto pasa del 62 % de los incendios > 250 ha en el primer decenio al 31 % en el último.
+  Convectivos: del 14 % al 46 %. Pierde peso el viento del nordés y gana el del sur. Hay incendios > 250 ha en todos
+  los meses salvo enero, mayo y noviembre.
+- **Utilidad**: **muy alta** para el hito 8 en Galicia: hipótesis concretas por patrón (5/8 nordés-agosto, 9 calor y
+  salida, 11 sur-otoño, 21 octubre 2011) y por **transición** (justifica mirar los días de cambio de patrón, no solo
+  el patrón del día), y fechas de episodios para comprobar qué patrón da nuestro modelo con ERA5.

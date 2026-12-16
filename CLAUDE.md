@@ -153,6 +153,19 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
      - **Fuentes de incendios con patrones** (`docs/fuentes_incendios.md`, agente): TFG de Vigo (Barbado
        Monterrubio, 2024, Font × incendios de Galicia; pedir el TFG completo) y CNN de AEMET para Font (Castro Arias
        et al., con las etiquetas subjetivas del ATAP); de la unidad de Valencia o Botella y Soriano, nada con patrones.
+     - **Siguiente línea (16/12/2026, usuario): influencia meteorológica de cada patrón en Galicia y en sus
+       incendios** (es el hito 8 empezando por Galicia). Fuente base: «Análise de 300 lumes en Galicia (2004-2024)»,
+       Equipo de Toén (bomberos forestales; `docs/referencias/AnaliseLumes2004_2024.pdf`, **fuera de git**: es de
+       terceros; resumen en `docs/fuentes_incendios.md`). Incendios > 250 ha con Font asignado por ellos:
+       **5/8** nordés, 86 % en agosto (04-14/08/2006); **9** masa africana, peligrosa al salir de ella; **21** pantano
+       barométrico (octubre de 2011); **11** viento sur, 88 % en septiembre-octubre (15/10/2017, 13/09/2020,
+       06/09/2021, 12/10/2023). Tendencia: bajan los de 5/8, suben 9 e inestabilidad/transición (90 % en el último
+       decenio), convectivos 14 → 46 %. **El PDF no trae la lista de incendios con fecha**: pedirla a los autores (o
+       sacar los > 250 ha de X-Lumes/EGIF/EFFIS). Ideas: clasificar 1940-hoy con el modelo final sobre el cubo ERA5
+       (patrón por día para toda la serie), cruzar con los incendios de Galicia y con la meteo de superficie por
+       patrón (T, HR, viento, dirección; ERA5 o estaciones de MeteoGalicia) y mirar las **transiciones** (días de
+       salida del 9, entrada del 11), no solo el patrón del día. Ojo: nuestro modelo no acierta bien el 21 (ver
+       «patrones que casi nunca acierta»).
      - **Mapa del pronóstico = media de los miembros que dan el patrón mostrado** (`pronostico.mapa_dia`, campo
        `mapa: {patron, miembros}` de cada día del JSON; `mapas_pronostico.dibujar(ens, seleccion)`); si ninguno lo
        da, los del patrón que dan más miembros. Antes era la media de los 50, que a varios días vista se suaviza y
