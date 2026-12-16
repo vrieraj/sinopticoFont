@@ -1,6 +1,8 @@
 # Pronóstico diario de patrones de Font con el ECMWF ENS (hito 5).
-# La pasada de las 00 UTC se publica en data.ecmwf.int hacia las 08 UTC: se prueba a las 08:40 y, si aún no estaba
-# (o falló), otra vez a las 11:30 (si el JSON del día ya existe, no se repite). Hace commit de
+# La pasada de las 00 UTC del ENS se publica en data.ecmwf.int hacia las 07:40 UTC (AWS, ~07:46). El cron de GitHub se
+# retrasa horas o ni se lanza: el disparo de verdad lo hace cron-job.org (trabajo «sinopticoFont-pronostico», POST a
+# /actions/workflows/pronostico.yml/dispatches a las 07:52 y 08:52 UTC). Los cron de aquí quedan de respaldo; si el
+# JSON del día ya existe, no se repite, y si la pasada aún no está, no hace nada. Hace commit de
 # datos/pronosticos/AAAA/AAAA-MM-DD.json, ultimo.json e indice.json.
 name: Pronóstico diario
 

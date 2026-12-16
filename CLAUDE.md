@@ -167,7 +167,7 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
        **401** a la Action tras bajar la misma pasada dos veces en el día: en ese caso, rehacer desde la copia local
        (`main(fecha, rehacer=True)` usa el `.nc` guardado), hacer commit del JSON, subir `datos/ecmwf/mapas` a la
        rama `mapas` (`git init` en una copia, `push -f`) y lanzar `Web` a mano (subir `datos/pronosticos` no la
-       lanza). GitHub retrasa los cron horas: si a media mañana no está, `gh workflow run "Pronóstico diario"`.
+       lanza). GitHub retrasa los cron horas (o no los lanza): desde el 16/12/2026 dispara la Action **cron-job.org** (trabajo «sinopticoFont-pronostico», 07:52 y 08:52 UTC; el ENS sale a las ~07:40 UTC), con un token fino de GitHub (solo este repo, Actions: escritura); los cron del workflow quedan de respaldo. Si a media mañana no está, `gh workflow run "Pronóstico diario"`.
    - **Hito 6 en curso (14/12/2026): web** (`web/` → `patrones/web.py` → `_site/`, fuera de git; vista previa
      `python -m http.server -d _site`). Páginas: pronóstico (detalle del día con el mapa de ejemplo del patrón,
      tira de 15 días en pronóstico/tendencia, indefinidos, mapa de calor de probabilidades, transiciones), catálogo
