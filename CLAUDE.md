@@ -198,6 +198,33 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
        validaciones; no buscar candidatos en 1940-2019.
      - Ojo: la caché del ensemble de 2026 (`datos/cache/ensemble/*/*2026*`) no cuadra con las etiquetas nuevas:
        rehacerla antes de volver a evaluar o reentrenar el modelo final.
+   - **Tres expertos (22/12/2026, publicado con el visto bueno del usuario)**: boosting + CNN +
+     **reglas físicas** (`patrones/reglas.py`, 50 rasgos: calmas en superficie y altura, 3 días, informe de Toén, flujo
+     a 500 hPa como Aragón) → jefe. Tándem elegido por el usuario tras el cruce con random forest y PCA.
+     - Validación por años: 44,1 / 74,8 / F1 33,2 / Brier 0,710 (publicado 43,1 / 72,5 / 31,9 / 0,719). ENS 2026 (109
+       pasadas): D+0-3 47,6 / 83,7 (publicado 44,4 / 79,7); D+4-7 42,7 / 74,6 (44,4 / 72,0); D+8-14 32,1 / 56,5
+       (32,3 / 58,5). El random forest empata o pierde (sobre todo en raros); la PCA rinde peor con el ENS.
+     - Auditoría de un agente externo: corregidos los centros falsos del borde (`elementos.py`), los empates
+       (`pares.py`) y la histéresis (se ajustaba con huecos): margen 0,30 → **0,20**, suelo 0,10; tendencia 0,10.
+       Más etiquetas siguen ayudando (747 → 1.495 días: top-1 39 → 43 %).
+     - **Raros**: hasta D+7, un día indefinido da siempre 3 situaciones; 2.ª y 3.ª por p / frecuencia^0,5 (≥ 5 %):
+       AEMET en la lista 55 → 68 %. No toca probabilidades ni el patrón mostrado.
+     - Descartado: ajuste final con perfil físico (mejoraba con ERA5, empeoraba con el ENS desde D+4), detector del 21.
+     - El 21: AEMET usa «pantano barométrico» también para describir la superficie; lo distingue la calma en altura.
+     - Pasadas del ENS de 2026 completas en `datos/ecmwf/ens_2026/` (copia de Google:
+       `https://storage.googleapis.com/ecmwf-open-data`, sin los 503 de AWS). Caché anterior en
+       `datos/cache/antes_20261222/`. La caché del ensemble cubre etiquetas hasta 19/04/2026 (`HASTA_CACHE`).
+     - Ojo: `patrones/cnn.py` fija 8 hilos al importarse: `torch.set_num_threads` va después de importarlo; no lanzar
+       varios entrenamientos a la vez (16 GB sin swap).
+     - Nota para el boletín: `~/Documentos/EPRIF/Nota_reglas_sinopticas_boletin.md`.
+     - **CNN sin cambios**: preentrenarla con rasgos físicos, añadir anomalías o promediar varias mejora la CNN sola
+       (35,8 → 38,5 %) pero no el conjunto (`docs/cnn.md`).
+     - Calibración: confianza media 47 % frente a 44 % de acierto (ECE 4,5 %; antes, 2,4 %). Raros en el top-3: 21,
+       8 → 31 %; 15, 17 → 42 %; 19, 10 → 30 %; el 2 no mejora. En 2026, D+6-7 ya cae (39-40 %) frente a D+0-5.
+     - **Votos del pronóstico**: comparar cada voto con la pasada en que se hizo (`pasada`, `plazo`), no con la última
+       (los del 20-29/12 se hicieron una semana antes, con otro mapa).
+     - **Pendiente**: rehacer `docs/ensemble.md` (aún con dos expertos); lista de días en que los modelos coinciden contra
+       AEMET, para que el usuario la revise; congelar el modelo y juzgarlo con los próximos informes.
    - **Hito 6 en curso (14/12/2026): web** (`web/` → `patrones/web.py` → `_site/`, fuera de git; vista previa
      `python -m http.server -d _site`). Páginas: pronóstico (detalle del día con el mapa de ejemplo del patrón,
      tira de 15 días en pronóstico/tendencia, indefinidos, mapa de calor de probabilidades, transiciones), catálogo

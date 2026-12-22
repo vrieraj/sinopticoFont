@@ -65,7 +65,7 @@ console.log(p.dias[0].mostrado, p.transiciones);</code></pre>
       <tr><td>· <code>tramo</code></td><td><code>pronóstico</code> (D+0-7) o <code>tendencia</code> (D+8-14)</td></tr>
       <tr><td>· <code>mostrado</code>, <code>prob_mostrado</code></td><td>Patrón mostrado (con histéresis: no cambia por poco) y su probabilidad</td></tr>
       <tr><td>· <code>mas_probable</code></td><td>Patrón con más probabilidad, sin histéresis</td></tr>
-      <tr><td>· <code>estado</code>, <code>probables</code></td><td><code>definido</code> / <code>indefinido</code> y las situaciones probables (hasta 3)</td></tr>
+      <tr><td>· <code>estado</code>, <code>probables</code></td><td><code>definido</code> / <code>indefinido</code> y las situaciones probables (hasta 3; hasta D+7, la 2.ª y la 3.ª dan ventaja a los patrones con pocas etiquetas, así que pueden no coincidir con <code>top3</code>)</td></tr>
       <tr><td>· <code>duda</code></td><td>Los dos primeros muy igualados o el más probable no es el mostrado</td></tr>
       <tr><td>· <code>acuerdo_miembros</code></td><td>Fracción de miembros cuyo patrón más probable es el mostrado</td></tr>
       <tr><td>· <code>top3</code>, <code>probabilidades</code></td><td>Los 3 más probables y las 23 probabilidades</td></tr>

@@ -17,12 +17,13 @@ from patrones import ensemble, simulacion
 from patrones.era5 import RAIZ
 from patrones.familias import familia_de
 from patrones.linea_base import CLASES, cargar, metricas
+from patrones.pronostico import ACIERTO_TOP1, ACIERTO_TOP3
 
 RUTA = RAIZ / "datos" / "modelo" / "evaluacion.json"
 
 
 def main() -> None:
-    d = cargar()
+    d = ensemble.con_cache(cargar())
     preds = {m: ensemble.predicciones(d, m) for m in ensemble.BASES}
     p = ensemble.apilar(d, preds, simulacion.C_JEFE, False)
     ok = d.fechas < np.datetime64("2026")
@@ -72,16 +73,14 @@ def main() -> None:
         "fiabilidad": [{"confianza_media": round(r.confianza_media, 3), "acierto": round(r.acierto, 3),
                         "dias": int(r.dias)} for r in fiab.itertuples()],
         "backtest_2026": {
-            "descripcion": "Pronósticos reales del ECMWF ENS, 01/01-19/04/2026, modelo entrenado hasta 2025",
+            "descripcion": "Pronósticos reales del ECMWF ENS, 01/01-26/04/2026, modelo entrenado hasta 2025",
             "plazos": list(range(15)),
-            "ens_top1": [0.420, 0.471, 0.442, 0.424, 0.440, 0.482, 0.422, 0.410, 0.341, 0.358, 0.296, 0.333,
-                         0.312, 0.278, 0.304],
-            "ens_top3": [0.807, 0.805, 0.791, 0.776, 0.750, 0.759, 0.699, 0.687, 0.671, 0.679, 0.605, 0.580,
-                         0.588, 0.570, 0.481],
-            "perfecto_top1": [0.455, 0.448, 0.442, 0.447, 0.440, 0.446, 0.446, 0.446, 0.451, 0.457, 0.457, 0.457,
-                              0.462, 0.456, 0.456],
-            "persistencia_top1": [0.386, 0.253, 0.221, 0.188, 0.202, 0.229, 0.181, 0.145, 0.110, 0.123, 0.123,
-                                  0.148, 0.138, 0.089, 0.051],
+            "ens_top1": [round(x / 100, 3) for x in ACIERTO_TOP1],
+            "ens_top3": [round(x / 100, 3) for x in ACIERTO_TOP3],
+            "perfecto_top1": [0.489, 0.483, 0.483, 0.483, 0.477, 0.477, 0.471, 0.466, 0.471, 0.477, 0.477, 0.477,
+                              0.482, 0.476, 0.476],
+            "persistencia_top1": [0.432, 0.322, 0.230, 0.207, 0.244, 0.244, 0.195, 0.136, 0.149, 0.174, 0.186,
+                                  0.163, 0.106, 0.119, 0.119],
         },
     }
     RUTA.parent.mkdir(parents=True, exist_ok=True)

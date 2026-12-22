@@ -58,10 +58,10 @@ ejemplo de la NT-27: [`config/patrones.yaml`](config/patrones.yaml).
 25-60° N, a 1°): presión a nivel del mar, altura del geopotencial de 500 hPa y temperatura a 850 hPa, a las 12 UTC.
 Para aprender se usa el reanálisis **ERA5** (Copernicus, 1940-hoy); para pronosticar, el **ECMWF ENS**.
 
-**2. Con qué aprende.** 1.739 días que AEMET etiqueta con un patrón (2020-2026), sacados de sus informes semanales
+**2. Con qué aprende.** 1.744 días que AEMET etiqueta con un patrón (2020-2026), sacados de sus informes semanales
 y de los resúmenes técnicos de aemetblog ([`datos/etiquetas.csv`](datos/etiquetas.csv), con enlace a cada informe).
 
-**3. Cómo decide.** Dos «expertos» y un «jefe de sala»:
+**3. Cómo decide.** Tres «expertos» y un «jefe de sala»:
 - **Detector de elementos** + *gradient boosting*: busca en el mapa lo que miraría un predictor (anticiclones y
   borrascas con su posición e intensidad, dorsales y vaguadas, DANAs, el flujo sobre la Península), las relaciones
   entre ellos («la alta está al noroeste de la baja») y cómo han cambiado respecto a ayer y anteayer: ~400 rasgos
@@ -69,8 +69,11 @@ y de los resúmenes técnicos de aemetblog ([`datos/etiquetas.csv`](datos/etique
 - **Red neuronal convolucional (CNN)** pequeña que mira el mapa entero como una imagen. Antes de ver etiquetas se
   entrenó con ~31.000 días de ERA5 a reconocer «el mismo día con pequeños cambios» (aprendizaje contrastivo), y así
   aprendió por sí sola qué formas importan.
+- **Reglas físicas**: 50 indicadores con sentido para un predictor (calma en superficie y en altura, flujo por zonas,
+  duración de la situación), muchos sacados de estudios de incendios forestales de Galicia y Aragón.
 - **Jefe de sala** (*stacking*): una regresión logística que aprendió cuánto fiarse de cada experto y en qué
-  patrones, y devuelve **probabilidades calibradas**: cuando dice 40 %, acierta más o menos el 40 % de las veces.
+  patrones, y devuelve **probabilidades bastante calibradas**: cuando dice 40 %, acierta más o menos el 40 % de las veces (se pasa
+  de confiado unos 3 puntos de media).
 
 **4. Del día al pronóstico.** Cada mañana se clasifican los **50 miembros del ensemble del ECMWF** (50 versiones
 ligeramente distintas del futuro) en cada día de D+0 a D+14; la probabilidad de cada patrón es la media. Así se
@@ -78,22 +81,23 @@ juntan la duda del clasificador y la de la atmósfera.
 
 **5. Lo que se muestra.**
 - **Patrón mostrado**, con histéresis (como un termostato: no se cambia de patrón por una décima; hace falta que el
-  nuevo saque 30 puntos al de ayer, 10 en la tendencia).
+  nuevo saque 20 puntos al de ayer, 10 en la tendencia).
 - **Indefinido** con las **situaciones probables** cuando ninguno pasa del 25 % o varios están a menos de 10 puntos.
+  Hasta D+7 son tres: la más probable y otras dos, dando algo de ventaja a los patrones con pocas etiquetas.
 - **Transiciones**: cambios de patrón, con cuántas pasadas anteriores ya los veían (si el cambio aparece varios días
   seguidos, es fiable; si aparece y desaparece, es ruido).
 
-**6. Cuánto acierta.** Validación dejando fuera años enteros: **43 % el patrón exacto, 72 % entre los tres más
-probables, 74 % la familia** (azar: 4 %). Con los pronósticos reales del ECMWF de enero-abril de 2026
+**6. Cuánto acierta.** Validación dejando fuera años enteros: **44 % el patrón exacto, 74 % entre los tres más
+probables, 72 % la familia** (azar: 4 %). Con los pronósticos reales del ECMWF de enero-abril de 2026
 ([`docs/backtest_2026.md`](docs/backtest_2026.md)):
 
 | Plazo | Patrón exacto | Entre los 3 primeros |
 |---|---|---|
-| D+0 a D+7 | 41-48 % | 69-81 % |
-| D+8 a D+9 | 34-36 % | 67-68 % |
-| D+10 a D+14 | 28-33 % | 48-61 % |
+| D+0 a D+5 | 45-49 % | 79-84 % |
+| D+6 a D+7 | 39-40 % | 68-72 % |
+| D+8 a D+14 | 29-35 % | 48-64 % |
 
-Hasta D+7 el pronóstico acierta tanto como si se conociera el tiempo de antemano: casi todo el error es del
+Hasta D+5 el pronóstico acierta casi tanto como si se conociera el tiempo de antemano: casi todo el error es del
 clasificador, no de la atmósfera; de D+8 en adelante es una **tendencia**. Los errores son casi siempre entre
 patrones vecinos (5↔20, 9↔5, 1↔2, 22↔23), donde la elección del propio predictor es en parte subjetiva: por eso
 importan más la probabilidad y el top-3 que el patrón exacto.

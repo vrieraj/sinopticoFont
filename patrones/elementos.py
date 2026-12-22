@@ -53,6 +53,9 @@ def _extremos(campo: np.ndarray, maximo: bool, prominencia: float) -> np.ndarray
     es = suave == filtro(suave, size=(1, VENTANA_EXTREMO, VENTANA_EXTREMO), mode="nearest")
     prom = suave - ndimage.uniform_filter(suave, size=(1, VENTANA_ENTORNO, VENTANA_ENTORNO), mode="nearest")
     prom = prom if maximo else -prom
+    # en la fila o columna del borde no se sabe si es un centro o si el campo sigue subiendo fuera del mapa (hasta el
+    # 22/12/2026 se contaban: eran el 45 % de las altas y el 60 % de las bajas y DANAs detectadas)
+    es[:, [0, -1], :] = es[:, :, [0, -1]] = False
     return np.where(es & (prom >= prominencia), prom, 0.0)
 
 

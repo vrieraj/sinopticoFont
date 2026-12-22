@@ -70,18 +70,24 @@ def main() -> None:
     d = cargar()
     anos = d.fechas.astype("datetime64[Y]")
 
-    # --- ajuste: 2020-2025, stacking fuera de muestra ----------------------------------------------------------
+    # --- todos los días de 2020-2026, cada año predicho por modelos que no lo han visto ------------------------------
+    # (hasta el 22/12/2026 se ajustaba solo con los días etiquetados, reiniciando la secuencia en cada hueco: al
+    # pronosticar no hay huecos)
+    d = ensemble.con_cache(d)
     preds = {m: ensemble.predicciones(d, m) for m in ensemble.BASES}
-    p_val = ensemble.apilar(d, preds, simulacion.C_JEFE, False)
+    f_todos, p_todos = ensemble.apilar_diarias(d, preds, {m: ensemble.diarias(d, m) for m in ensemble.BASES},
+                                               simulacion.C_JEFE)
+    anos = d.fechas.astype("datetime64[Y]")
+    antes = f_todos < np.datetime64("2026")
     sel = anos < np.datetime64("2026")
-    pv, yv, fv = p_val[sel], d.y[sel], d.fechas[sel]
-    paso = np.diff(fv).astype("timedelta64[D]")
-    seguidos_v = paso == np.timedelta64(1, "D")
-    corte_v = np.r_[True, ~seguidos_v]
+    pv_todos, yv, fv = p_todos[antes], d.y[sel], d.fechas[sel]
+    i_v = np.searchsorted(f_todos[antes], fv)
+    pv = pv_todos[i_v]
+    seguidos_v = np.diff(fv).astype("timedelta64[D]") == np.timedelta64(1, "D")
     filas_v = []
     for mg in MARGENES:
         for su in SUELOS:
-            mos = histeresis(pv, mg, su, corte_v)
+            mos = histeresis(pv_todos, mg, su)[i_v]
             for dl in DELTAS:
                 filas_v.append({"margen": mg, "suelo": su, "delta": dl,
                                 **evaluar(pv, yv, mos, seguidos_v, marca(pv, mos, dl))})
@@ -89,12 +95,8 @@ def main() -> None:
     aemet_v = float((yv[1:] != yv[:-1])[seguidos_v].mean())
 
     # --- prueba: 2026, todos los días seguidos -----------------------------------------------------------------
-    fechas_cubo = d.brutos["fecha"].values
-    dias = np.flatnonzero((fechas_cubo >= simulacion.INICIO) & (fechas_cubo <= simulacion.FIN))
-    base = np.load(simulacion.CACHE / f"congelado_{simulacion.INICIO}.npy")
-    jefe = simulacion.jefe_de_sala(d)
-    p26 = _columnas(jefe.classes_, jefe.predict_proba(ensemble._entrada([base[0], base[1]])))
-    f26 = fechas_cubo[dias]
+    s26 = (f_todos >= simulacion.INICIO) & (f_todos <= simulacion.FIN)
+    f26, p26 = f_todos[s26], p_todos[s26]
     e = pd.read_csv(RUTA_ETIQUETAS, parse_dates=["fecha"], dtype={"patron": str}).set_index("fecha")
     etq = e["patron"].reindex(pd.DatetimeIndex(f26))
     con = etq.str.fullmatch(r"\d+").fillna(False).values             # días con patrón 1-23
@@ -116,9 +118,10 @@ def main() -> None:
 
     # secuencia de 2026 con el margen y delta elegidos en 2020-2025
     # elección: sin perder más de medio punto de top-1 frente a no usar histéresis, lo más parecido a AEMET en cambios
+    # con suelo ≥ 0,1: sin él, el patrón mostrado se queda «enganchado» días con el 0-5 % de probabilidad
     base_v = tv[tv["margen"] == 0]["top1"].iloc[0]
     tv["puntuacion"] = -(tv["cambios"] - aemet_v).abs()
-    elegido = tv[(tv["delta"] == 0.10) & (tv["top1"] >= base_v - 0.005)].sort_values("puntuacion").iloc[-1]
+    elegido = tv[(tv["delta"] == 0.10) & (tv["suelo"] >= 0.10) & (tv["top1"] >= base_v - 0.005)].sort_values("puntuacion").iloc[-1]
     mg, su, dl = float(elegido["margen"]), float(elegido["suelo"]), float(elegido["delta"])
     mos = histeresis(p26, mg, su)
     fl = marca(p26, mos, dl)
@@ -151,7 +154,7 @@ def informe(tv, tt, aemet_v, aemet_26, mg, su, dl, secuencia) -> str:
         "primeros están a menos de `delta` o si el más probable aún no es el mostrado. `cambios`: % de días seguidos "
         "en que cambia el patrón mostrado. `cambios_aemet_marcados`: de los días en que AEMET cambia de patrón, % "
         "marcados. Todo en %.", "",
-        f"## Ajuste: 2020-2025 (stacking fuera de muestra; AEMET cambia el {100 * aemet_v:.0f} % de los días)", "",
+        f"## Ajuste: 2020-2025, todos los días (stacking fuera de muestra; AEMET cambia el {100 * aemet_v:.0f} % de los días)", "",
         _md(pct(tv)), "",
         f"## Prueba: 2026, modelo congelado, 109 días seguidos (AEMET cambia el {100 * aemet_26:.0f} %)", "",
         "`transicion_aemet_marcados`: de los 21 días que AEMET llama «transición» o «indefinido», % marcados; "

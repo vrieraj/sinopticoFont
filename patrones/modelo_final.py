@@ -1,11 +1,13 @@
 """Hito 4 (cierre): el modelo elegido, entrenado con todas las etiquetas y guardado en `modelos/final/`.
 
-Stacking (validado: 43,2 % top-1 / 72,4 % top-3 / Brier 0,719 / ECE 2,4 % por años; 45,5 % / 81,8 % en 2026):
+Stacking de tres expertos (validado: 44,1 % top-1 / 74,8 % top-3 / Brier 0,710 / ECE 4,5 % por años; 48,9 % / 80,7 %
+en 2026):
 - gradient boosting sobre elementos + pares + tendencias (`boosting.joblib`);
 - CNN de 3 canales preentrenada de forma contrastiva + ajuste fino (`cnn.pt`, con la normalización de los canales);
-- «jefe de sala»: logística C = 0,01 sobre el logaritmo de las 46 probabilidades, ajustada con las predicciones de
+- reglas físicas: logística sobre 50 rasgos con sentido meteorológico (`reglas.joblib`, `patrones/reglas.py`);
+- «jefe de sala»: logística C = 0,01 sobre el logaritmo de las 69 probabilidades, ajustada con las predicciones de
   cada año hechas por modelos que no lo habían visto (`jefe.joblib`).
-Patrón mostrado: histéresis (margen 0,3, suelo 0,1) y aviso de duda si los dos primeros están a menos de 10 puntos
+Patrón mostrado: histéresis (margen 0,2, suelo 0,1) y aviso de duda si los dos primeros están a menos de 10 puntos
 (`meta.json`). Las probabilidades no se tocan.
 
 Los rasgos solo dependen de los campos brutos (fecha, lat, lon, msl, z500, t850 a 1° en el dominio del cubo), así
@@ -29,19 +31,21 @@ import sklearn
 import torch
 import xarray as xr
 
-from patrones import ensemble, simulacion
+from patrones import ensemble, reglas, simulacion
 from patrones.cnn import RUTA_MODELO, VARIABLES, Clasificador, Codificador, entrenar_red, imagenes, probabilidades
 from patrones.elementos import nuevo_boosting, tabla_elementos
 from patrones.era5 import RAIZ
 from patrones.familias import familia_de
 from patrones.histeresis import histeresis, marca
 from patrones.linea_base import CLASES, _columnas, cargar
-from patrones.pares import RUTA_TABLA, tabla_pares
-from patrones.tendencias import tabla_tendencias
+from patrones.pares import tabla_pares
+from patrones.tendencias import tabla_guardada, tabla_tendencias
 
 CARPETA = RAIZ / "modelos" / "final"
 CARPETA_2025 = RAIZ / "datos" / "cache" / "modelo_hasta_2025"   # para medir 2026 sin trampas (fuera de git)
-HISTERESIS = {"margen": 0.30, "suelo": 0.10, "delta_duda": 0.10}
+# margen ajustado el 22/12/2026 con todos los días de 2020-2025 (`docs/histeresis.md`); antes, 0,30 con solo los
+# etiquetados: con la secuencia completa hacía perder 1,2 puntos de top-1
+HISTERESIS = {"margen": 0.20, "suelo": 0.10, "delta_duda": 0.10}
 
 
 def log(m: str) -> None:
@@ -49,11 +53,11 @@ def log(m: str) -> None:
 
 
 def tabla_rasgos(brutos: xr.Dataset) -> pd.DataFrame:
-    """Elementos + pares + tendencias de unos campos brutos diarios y seguidos."""
+    """Elementos + pares + tendencias + reglas físicas (columnas `r_`) de unos campos brutos diarios y seguidos."""
     ns = SimpleNamespace(brutos=brutos)
     tab = pd.concat([tabla_elementos(ns), tabla_pares(ns)], axis=1)
     tab = tab.loc[:, ~tab.columns.duplicated()]
-    return pd.concat([tab, tabla_tendencias(tab)], axis=1)
+    return pd.concat([tab, tabla_tendencias(tab), reglas.tabla_reglas(brutos, tab)], axis=1)
 
 
 def _imagenes(brutos: xr.Dataset, norm: dict) -> torch.Tensor:
@@ -66,6 +70,7 @@ class ModeloFinal:
     boosting: object
     red: Clasificador
     norm: dict
+    reglas: object
     jefe: object
     meta: dict
 
@@ -76,8 +81,8 @@ class ModeloFinal:
         red = Clasificador(Codificador(len(VARIABLES)), int(familia_de().max()) + 1)
         red.load_state_dict(cnn["estado"])
         norm = {k: tuple(v) for k, v in meta["normalizacion_cnn"].items()}
-        return cls(joblib.load(carpeta / "boosting.joblib"), red.eval(), norm, joblib.load(carpeta / "jefe.joblib"),
-                   meta)
+        return cls(joblib.load(carpeta / "boosting.joblib"), red.eval(), norm, joblib.load(carpeta / "reglas.joblib"),
+                   joblib.load(carpeta / "jefe.joblib"), meta)
 
     def probabilidades(self, brutos: xr.Dataset, tabla: pd.DataFrame | None = None) -> np.ndarray:
         """(días, 23) para cada día de `brutos`. `tabla`: rasgos ya calculados (si no, se calculan)."""
@@ -85,7 +90,8 @@ class ModeloFinal:
         x = tab.reindex(columns=self.meta["columnas"]).values
         pb = _columnas(self.boosting.classes_, self.boosting.predict_proba(x))
         pc = probabilidades(self.red, _imagenes(brutos, self.norm))
-        return _columnas(self.jefe.classes_, self.jefe.predict_proba(ensemble._entrada([pb, pc])))
+        pr = _columnas(self.reglas.classes_, self.reglas.predict_proba(tab[self.meta["columnas_reglas"]].values))
+        return _columnas(self.jefe.classes_, self.jefe.predict_proba(ensemble._entrada([pb, pc, pr])))
 
     def mostrar(self, p: np.ndarray) -> pd.DataFrame:
         """Patrón mostrado (histéresis), su probabilidad y el aviso de duda, para una secuencia de días seguidos."""
@@ -93,6 +99,12 @@ class ModeloFinal:
         mos = histeresis(p, h["margen"], h["suelo"])
         return pd.DataFrame({"patron": mos + 1, "prob": p[np.arange(len(p)), mos],
                              "mas_probable": p.argmax(1) + 1, "duda": marca(p, mos, h["delta_duda"])})
+
+
+def frecuencias(y: np.ndarray) -> np.ndarray:
+    """Parte de las etiquetas que tiene cada patrón (sumando 1 día a cada uno: ninguno queda a cero)."""
+    n = np.bincount(y, minlength=len(CLASES) + 1)[1:] + 1
+    return n / n.sum()
 
 
 def main(hasta_2025: bool = False) -> None:
@@ -108,9 +120,7 @@ def main(hasta_2025: bool = False) -> None:
 
     # 1. gradient boosting con todas las etiquetas
     t = time.time()
-    tab = pd.read_pickle(RUTA_TABLA)
-    tab = tab.loc[:, ~tab.columns.duplicated()]
-    tab = pd.concat([tab, tabla_tendencias(tab)], axis=1)
+    tab = tabla_guardada()
     gb = nuevo_boosting().fit(tab.values[i_etq], d.y, sample_weight=d.peso)
     joblib.dump(gb, carpeta / "boosting.joblib", compress=3)
     log(f"boosting: {tab.shape[1]} rasgos, {len(d.y)} días ({time.time() - t:.0f} s)")
@@ -123,34 +133,42 @@ def main(hasta_2025: bool = False) -> None:
     del x_img
     log(f"CNN ({time.time() - t:.0f} s)")
 
-    # 3. jefe de sala: predicciones de cada año con modelos que no lo habían visto (todas en caché)
+    # 3. reglas físicas
+    tab_reglas = reglas.tabla_reglas(d.brutos, tab)
+    joblib.dump(reglas.nuevo_modelo().fit(tab_reglas.values[i_etq], d.y, logisticregression__sample_weight=d.peso),
+                carpeta / "reglas.joblib")
+
+    # 4. jefe de sala: predicciones de cada año con modelos que no lo habían visto (todas en caché)
     if hasta_2025:
         jefe = simulacion.jefe_de_sala(cargar())
     else:
-        preds = {m: ensemble.predicciones(d, m) for m in ensemble.BASES}
-        xe = ensemble._entrada([ensemble.exteriores(d, preds[m]) for m in preds])
-        jefe = ensemble.LogisticRegression(C=simulacion.C_JEFE, max_iter=3000).fit(xe, d.y, sample_weight=d.peso)
+        dc = ensemble.con_cache(d)
+        preds = {m: ensemble.predicciones(dc, m) for m in ensemble.BASES}
+        xe = ensemble._entrada([ensemble.exteriores(dc, preds[m]) for m in preds])
+        jefe = ensemble.LogisticRegression(C=simulacion.C_JEFE, max_iter=3000).fit(xe, dc.y, sample_weight=dc.peso)
     joblib.dump(jefe, carpeta / "jefe.joblib")
 
     meta = {
         "entrenado": time.strftime("%Y-%m-%d"),
         "etiquetas": int(len(d.y)), "desde": str(d.fechas.min())[:10], "hasta": str(d.fechas.max())[:10],
-        "clases": [int(c) for c in CLASES], "columnas": list(tab.columns), "variables_cnn": list(VARIABLES),
+        "clases": [int(c) for c in CLASES], "columnas": list(tab.columns), "columnas_reglas": list(tab_reglas.columns),
+        "variables_cnn": list(VARIABLES),
+        "frecuencias": frecuencias(d.y).round(5).tolist(),
         "normalizacion_cnn": {k: list(v) for k, v in norm.items()},
         "histeresis": HISTERESIS, "c_jefe": simulacion.C_JEFE,
-        "validacion": {"por_anos": {"top1": 0.432, "top3": 0.724, "f1_macro": 0.319, "brier": 0.719,
-                                    "familia_top1": 0.737, "ece": 0.024},
-                       "2026_congelado": {"top1": 0.455, "top3": 0.818, "brier": 0.697, "dias": 88}},
+        "validacion": {"por_anos": {"top1": 0.441, "top3": 0.748, "f1_macro": 0.332, "brier": 0.710,
+                                    "familia_top1": 0.728, "ece": 0.045},
+                       "2026_congelado": {"top1": 0.489, "top3": 0.807, "brier": 0.650, "dias": 88}},
         "versiones": {"sklearn": sklearn.__version__, "torch": torch.__version__, "numpy": np.__version__},
     }
     (carpeta / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     log(f"guardado en {carpeta}")
 
-    # 4. comprobación: el camino de inferencia (rasgos calculados desde los campos) da lo mismo que el de la caché
+    # 5. comprobación: el camino de inferencia (rasgos calculados desde los campos) da lo mismo que el de la caché
     final = ModeloFinal.cargar(carpeta)
     trozo = d.brutos.sel(fecha=slice("2026-03-30", "2026-04-19"))
     p_nuevo = final.probabilidades(trozo)
-    p_cache = final.probabilidades(trozo, tab.loc[trozo["fecha"].values])
+    p_cache = final.probabilidades(trozo, pd.concat([tab, tab_reglas], axis=1).loc[trozo["fecha"].values])
     log(f"inferencia desde campos vs caché (sin los 2 primeros días): "
         f"máx. diferencia {np.abs(p_nuevo[2:] - p_cache[2:]).max():.2e}")
     print(final.mostrar(p_nuevo).assign(fecha=pd.DatetimeIndex(trozo["fecha"].values).strftime("%d/%m"))

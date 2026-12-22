@@ -101,3 +101,27 @@ Generado por `patrones/backtest.py`. Pasadas de las 00 UTC del 01/01 al 19/04/20
 | 14 | pronóstico perfecto (ERA5) | 79 | 45.6 | 81.0 | 75.9 | 0.699 | 16.1 |
 | 14 | persistencia (D−1) | 79 | 5.1 | 16.5 | 44.3 | 1.292 | 56.7 |
 | 14 | climatología del mes | 79 | 13.9 | 16.5 | 46.8 | 0.97 | 6.7 |
+
+## Tres expertos (22/12/2026)
+
+Añadido a mano; lo de arriba es el modelo anterior (boosting + CNN). Mismas 109 pasadas, modelo entrenado hasta 2025, etiquetas hasta el 26/04/2026 (1.294 casos).
+
+| plazo | top1 | top3 |
+| --- | --- | --- |
+| D+0 | 48.9 | 83.0 |
+| D+1 | 47.1 | 83.9 |
+| D+2 | 48.3 | 83.9 |
+| D+3 | 46.0 | 83.9 |
+| D+4 | 46.5 | 79.1 |
+| D+5 | 45.3 | 79.1 |
+| D+6 | 40.2 | 72.4 |
+| D+7 | 38.6 | 68.2 |
+| D+8 | 31.0 | 64.4 |
+| D+9 | 33.7 | 61.6 |
+| D+10 | 31.4 | 55.8 |
+| D+11 | 34.9 | 55.8 |
+| D+12 | 34.1 | 52.9 |
+| D+13 | 28.6 | 57.1 |
+| D+14 | 29.8 | 47.6 |
+
+Mismos casos, anterior → tres expertos: D+0-3 44,4 / 79,7 → 47,6 / 83,7 (IC95 de la mejora del top-3: 0,9 a 7,6); D+4-7 44,4 / 72,0 → 42,7 / 74,6; D+8-14 32,3 / 58,5 → 32,1 / 56,5.

@@ -49,9 +49,10 @@ def log(m: str) -> None:
     print(f"{time.strftime('%H:%M:%S')} {m}", flush=True)
 
 
-def jefe_de_sala(d: Datos) -> LogisticRegression:
+def jefe_de_sala(d: Datos, bases=tuple(ensemble.BASES)) -> LogisticRegression:
     """Ajustado con las predicciones de 2020-2025 de modelos entrenados sin 2026 ni el año predicho."""
-    preds = {m: ensemble.predicciones(d, m) for m in ensemble.BASES}
+    d = ensemble.con_cache(d)
+    preds = {m: ensemble.predicciones(d, m) for m in bases}
     anos = d.fechas.astype("datetime64[Y]")
     otros = [str(a) for a in np.unique(anos) if str(a) != ANO]
     xe = np.vstack([ensemble._entrada([preds[m][(ANO, b)] for m in preds]) for b in otros])
@@ -107,7 +108,7 @@ def main() -> None:
     x_tab = pd.concat([tab, tabla_tendencias(tab)], axis=1).values
     x_img, _ = imagenes(d)
     estado = torch.load(RUTA_MODELO)["estado"]
-    jefe = jefe_de_sala(d)
+    jefe = jefe_de_sala(d, ("boosting", "cnn"))           # la simulación es anterior al experto de reglas
     CACHE.mkdir(parents=True, exist_ok=True)
 
     # probabilidades base de cada semana: reentrenando cada semana y con el modelo congelado a 31/12/2025

@@ -46,6 +46,13 @@ def tabla_tendencias(tab: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([(base - base.shift(k)).add_prefix(f"d{k}_") for k in RETARDOS], axis=1)
 
 
+def tabla_guardada() -> pd.DataFrame:
+    """Elementos + pares (la tabla de `pares.py`) + tendencias, para todo el cubo: la entrada del boosting."""
+    tab = pd.read_pickle(RUTA_TABLA)
+    tab = tab.loc[:, ~tab.columns.duplicated()]
+    return pd.concat([tab, tabla_tendencias(tab)], axis=1)
+
+
 def experimentos(d: Datos, tab: pd.DataFrame, tend: pd.DataFrame) -> pd.DataFrame:
     i = np.searchsorted(tab.index.values, d.fechas)
     x, xt = tab.values[i], tend.values[i]

@@ -53,7 +53,12 @@ def _lista(prom: np.ndarray, valor: np.ndarray, lat, lon) -> pd.DataFrame:
 
 def _por_dia(lista: pd.DataFrame, n: int, criterio: str, menor: bool) -> pd.DataFrame:
     """Un extremo por día (el de menor o mayor `criterio`); días sin ninguno → NaN."""
-    orden = lista.sort_values(criterio, ascending=menor).drop_duplicates("dia")
+    # empates (dos centros a la misma distancia): el más prominente, luego el más al norte y al oeste; sin esto el
+    # resultado dependía de cuántos días se procesaran a la vez
+    otros = [c for c in ("prom", "lat", "lon") if c != criterio]
+    clave = lista.assign(**{criterio: lista[criterio].round(6)})
+    orden = clave.sort_values([criterio, *otros], ascending=[menor, *(c == "lon" for c in otros)], kind="stable")
+    orden = lista.loc[orden.index].drop_duplicates("dia")
     return orden.set_index("dia").reindex(range(n))
 
 
