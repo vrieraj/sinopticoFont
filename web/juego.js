@@ -6,6 +6,7 @@ cabecera();
 
 const DIFICULTAD = { 1: -1.5, 2: -0.5, 3: 0.5, 4: 1.5 };
 const K = 0.35, OBJETIVO = Math.log(0.7 / 0.3), EXPLORAR = 0.15, CADA_CONTROL = 4, CONTROLES_INICIALES = 3;
+const VENTANA = 14;   // días nuevos en juego a la vez: los primeros sin responder, para juntar respuestas por día
 const CLAVE = CLAVE_JUGADOR;
 // En la vista previa local no se envían respuestas (no deben contar); la clasificación sí se lee.
 const LOCAL = ES_LOCAL;
@@ -14,6 +15,7 @@ const DIRECCION = "https://vrieraj.github.io/sinopticoFont/juego.html";   // la 
 const INVITACION = "¿A qué patrón se parece más? Un juego para etiquetar días con los patrones sinópticos de Font. " +
   "Sin registro, desde el móvil:";
 
+let raros = [], cola = [], rechazados = [], propuesto = null;   // tras «otro»: patrones que quedan por proponer
 let cat, items, estado, actual = null, t0 = 0, respondida = false;
 
 function nuevoEstado() {
@@ -37,15 +39,17 @@ function elegir() {
   let candidatos = quedan(tocaControl ? "control" : "nueva");
   if (!candidatos.length) candidatos = quedan(tocaControl ? "nueva" : "control");
   if (!candidatos.length) return null;
+  if (candidatos[0].tipo === "nueva")
+    candidatos = candidatos.sort((x, y) => x.fecha.localeCompare(y.fecha)).slice(0, VENTANA);
   const meta = estado.theta - OBJETIVO;                    // dificultad con ~70 % de acierto esperado
   candidatos.sort((x, y) => Math.abs(DIFICULTAD[x.nivel] - meta) - Math.abs(DIFICULTAD[y.nivel] - meta));
-  const cerca = candidatos.slice(0, 12);
+  const cerca = candidatos.slice(0, candidatos[0].tipo === "nueva" ? 5 : 12);
   const it = { ...cerca[Math.floor(Math.random() * cerca.length)] };
   if (it.tipo === "nueva" && it.alternativas?.length && Math.random() < EXPLORAR) {   // a veces, otro patrón
     it.b = it.alternativas[Math.floor(Math.random() * Math.min(3, it.alternativas.length))];
     it.explorada = true;
   }
-  it.orden = Math.random() < 0.5 ? [it.a, it.b] : [it.b, it.a];                    // izquierda / derecha al azar
+  it.lados = Math.random() < 0.5 ? [it.a, it.b] : [it.b, it.a];                    // izquierda / derecha al azar
   return it;
 }
 
@@ -62,9 +66,42 @@ function pintarMarcador() {
   document.getElementById("nivel").textContent = 1 + [0.5, 1.5, 2.5].filter(u => estado.theta > u).length;
 }
 
+function pintarOpcion(b, n, tecla) {
+  const p = cat.por[n];
+  b.disabled = false;
+  b.className = "opcion";
+  b.querySelector("img").src = `juego/mapas/ref/${String(n).padStart(2, "0")}.png`;
+  b.querySelector("img").alt = `Patrón ${n}, ${p.nombre}: día de ejemplo de Font`;
+  b.querySelector(".nombre").innerHTML = `${insignia(cat, n, true)}<span>${p.nombre}</span><kbd>${tecla}</kbd>`;
+}
+
+// «Otro»: los demás patrones, de uno en uno, en el orden del modelo (probabilidad corregida por frecuencia) y con el raro
+// mejor colocado por delante. Si se descartan todos, la respuesta cuenta como «no lo sé».
+function otro() {
+  if (!actual || respondida) return;
+  if (propuesto === null) {
+    cola = (actual.orden || []).filter(n => !actual.lados.includes(n));
+    const r = cola.find(n => raros.includes(n));
+    if (r) cola = [r, ...cola.filter(n => n !== r)];
+    actual.propuestas = cola.length;
+  } else rechazados.push(propuesto);
+  if (!cola.length) { propuesto = null; responder("nose", true); return; }
+  propuesto = cola.shift();
+  document.getElementById("enunciado").innerHTML =
+    `¿Y a este se parece el mapa del <strong>${fechaTexto(actual.fecha)}</strong>? `;
+  document.getElementById("respuesta").textContent =
+    `¿Se parece a este? Púlsalo; si no, «otro». Propuesta ${actual.propuestas - cola.length} de ${actual.propuestas}.`;
+  const [b0, b1] = document.querySelectorAll(".opcion");
+  document.querySelector(".opciones").classList.add("una");
+  b1.hidden = true;
+  pintarOpcion(b0, propuesto, "←");
+}
+
 function mostrar() {
   actual = elegir();
   respondida = false;
+  cola = []; rechazados = []; propuesto = null;
+  document.querySelector(".opciones").classList.remove("una");
   const res = document.getElementById("respuesta");
   res.textContent = "";
   document.getElementById("siguiente").disabled = true;
@@ -79,14 +116,7 @@ function mostrar() {
   const img = document.getElementById("img-dia");
   img.src = `juego/mapas/dias/${actual.fecha}.png`;
   img.alt = `Mapa del ${fechaTexto(actual.fecha)}: altura de 500 hPa en color e isobaras`;
-  document.querySelectorAll(".opcion").forEach((b, k) => {
-    const n = actual.orden[k], p = cat.por[n];
-    b.disabled = false;
-    b.className = "opcion";
-    b.querySelector("img").src = `juego/mapas/ref/${String(n).padStart(2, "0")}.png`;
-    b.querySelector("img").alt = `Patrón ${n}, ${p.nombre}: día de ejemplo de Font`;
-    b.querySelector(".nombre").innerHTML = `${insignia(cat, n, true)}<span>${p.nombre}</span><kbd>${k ? "→" : "←"}</kbd>`;
-  });
+  document.querySelectorAll(".opcion").forEach((b, k) => { b.hidden = false; pintarOpcion(b, actual.lados[k], k ? "→" : "←"); });
   document.getElementById("otro").disabled = false;
   document.getElementById("nose").disabled = false;
   t0 = performance.now();
@@ -106,11 +136,11 @@ async function enviar() {
   } catch (e) { /* se reintenta en la siguiente respuesta */ }
 }
 
-function responder(eleccion) {   // eleccion: 0 | 1 (lado) | "otro" | "nose"
-  if (!actual || respondida) return;
+function responder(eleccion, agotado = false) {   // eleccion: 0 | 1 (lado) | "nose"; agotado: descartó los 23
+  if (!actual || respondida || (propuesto !== null && eleccion === 1)) return;
   respondida = true;
   const ms = Math.round(performance.now() - t0);
-  const patron = typeof eleccion === "number" ? actual.orden[eleccion] : null;
+  const patron = typeof eleccion === "number" ? (propuesto ?? actual.lados[eleccion]) : null;
   const res = document.getElementById("respuesta");
   let correcto = null;
   const botones = [...document.querySelectorAll(".opcion")];
@@ -121,7 +151,7 @@ function responder(eleccion) {   // eleccion: 0 | 1 (lado) | "otro" | "nose"
 
   if (actual.tipo === "control") {
     const sol = actual.respuesta;
-    const ladoSol = actual.orden.indexOf(sol);
+    const ladoSol = (propuesto !== null ? [propuesto] : agotado ? [] : actual.lados).indexOf(sol);
     if (ladoSol >= 0) botones[ladoSol].classList.add("bien");
     if (eleccion !== "nose") {
       correcto = patron === sol;
@@ -143,10 +173,13 @@ function responder(eleccion) {   // eleccion: 0 | 1 (lado) | "otro" | "nose"
       ? "Sin problema: mejor eso que adivinar."
       : "Anotado. Este día aún no tiene etiqueta de AEMET: cuando la publique, lo comprobaremos.";
   }
+  if (agotado) res.insertAdjacentHTML("afterbegin",
+    "<strong>Has descartado los 23 patrones: cuenta como «no lo sé» (0 puntos).</strong> ");
   estado.respondidas.push(actual.id);
   estado.pendientes.push({
-    item: actual.id, fecha: actual.fecha, a: actual.a, b: actual.b, izquierda: actual.orden[0],
-    eleccion: typeof eleccion === "number" ? (patron === actual.a ? "a" : "b") : eleccion,
+    item: actual.id, fecha: actual.fecha, a: actual.a, b: actual.b, izquierda: actual.lados[0],
+    eleccion: typeof eleccion === "number" ? (propuesto !== null ? "otro" : patron === actual.a ? "a" : "b") : eleccion,
+    patron: propuesto !== null ? patron : null, rechazados: [...rechazados],
     ms, control: actual.tipo === "control", correcto, explorada: !!actual.explorada,
   });
   if (!ENVIAR) estado.pendientes = estado.pendientes.slice(-500);   // modo práctica: solo local
@@ -202,6 +235,12 @@ async function clasificacion() {
     caja.innerHTML = `<p class="pequeno">No se pudo cargar la clasificación ahora mismo.</p>`;
     return;
   }
+  if (d.tu && ENVIAR && !estado.pendientes.length) {   // manda el servicio: revalora cuando AEMET publica
+    estado.puntos = d.tu.puntos;
+    if (Number.isInteger(d.tu.controles)) { estado.control_n = d.tu.controles; estado.control_ok = d.tu.aciertos; }
+    guardarEstado();
+    pintarMarcador();
+  }
   const nombre = j => j.alias ? escapar(j.alias) : `<span class="apagado">anónimo</span>`;
   const fila = j => `<tr${j.tu ? ' class="tu"' : ""}><td>${j.puesto}</td><td>${nombre(j)}${j.tu ? " (tú)" : ""}</td>
     <td>${j.puntos}</td><td>${j.respuestas}</td><td>${j.fiabilidad == null ? "—" : pct(j.fiabilidad)}</td></tr>`;
@@ -243,7 +282,7 @@ async function modelo() {
   document.getElementById("aviso-modo").textContent = modo;
   document.getElementById("modo").textContent = ENVIAR ? "" : LOCAL ? "vista previa: no cuenta" : "modo práctica";
   try {
-    [cat, items] = await Promise.all([catalogo(), json("api/juego/items.json").then(x => x.items)]);
+    [cat, items] = await Promise.all([catalogo(), json("api/juego/items.json").then(x => { raros = x.raros || []; return x.items; })]);
   } catch (e) {
     document.getElementById("intro").insertAdjacentHTML("beforeend", `<div class="error">No se pudieron cargar las preguntas (${e.message}).</div>`);
     return;
@@ -253,14 +292,14 @@ async function modelo() {
   document.getElementById("empezar").addEventListener("click", empezar);
   if (new URLSearchParams(location.search).has("jugar")) empezar();   // enlace directo a la partida
   document.querySelectorAll(".opcion").forEach(b => b.addEventListener("click", () => responder(+b.dataset.lado)));
-  document.getElementById("otro").addEventListener("click", () => responder("otro"));
+  document.getElementById("otro").addEventListener("click", otro);
   document.getElementById("nose").addEventListener("click", () => responder("nose"));
   document.getElementById("siguiente").addEventListener("click", mostrar);
   document.addEventListener("keydown", e => {
     if (document.getElementById("partida").hidden || e.target.tagName === "INPUT") return;
     if (!respondida && (e.key === "ArrowLeft" || e.key === "1")) responder(0);
     else if (!respondida && (e.key === "ArrowRight" || e.key === "2")) responder(1);
-    else if (!respondida && e.key.toLowerCase() === "o") responder("otro");
+    else if (!respondida && e.key.toLowerCase() === "o") otro();
     else if (!respondida && e.key.toLowerCase() === "n") responder("nose");
     else if (respondida && e.key === "Enter") { e.preventDefault(); mostrar(); }
   });

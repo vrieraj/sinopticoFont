@@ -1,14 +1,17 @@
 // sinopticoFont · servicio del juego (Cloudflare Worker + D1): guarda las respuestas y las entrega a la Action.
 //
 // Sin cuentas: cada jugador es un identificador anónimo (UUID) que genera su navegador, con un alias opcional.
-//   POST /respuestas   {jugador, alias?, respuestas: [{item, fecha, a, b, izquierda, eleccion, ms, control, correcto}]}
+//   POST /respuestas   {jugador, alias?, respuestas: [{item, fecha, a, b, izquierda, eleccion, ms, control, correcto,
+//                       patron?, rechazados?}]}   (con «otro»: el patrón elegido después y los descartados)
 //   POST /votos        {jugador, alias?, pasada, fecha, plazo, mostrado, eleccion: "1".."23" | "otro"}
 //   GET  /votos?fecha=AAAA-MM-DD → reparto de votos de ese día (el último de cada jugador)
 //   GET  /exportar     (cabecera Authorization: Bearer <EXPORT_TOKEN>) → todas las respuestas, para la Action
 //   GET  /estado       → {respuestas, jugadores}: para comprobar que funciona
 //   GET  /clasificacion[?jugador=<uuid>] → los 20 primeros (alias, puntos, respuestas, fiabilidad) + tu puesto
 //        Puntos calculados aquí con las respuestas guardadas (no los manda el navegador): 10 por acierto en las de
-//        control y 3 por respuesta («a», «b» u «otro») en los días por etiquetar.
+//        control y 3 por respuesta («a», «b» u «otro») en los días por etiquetar. Cuando AEMET publica un día (tabla
+//        `soluciones`), acertarlo pasa de 3 a 10 y quien falló conserva sus 3; cuenta para la fiabilidad salvo en las
+//        transiciones, donde acertar el patrón de destino solo da los puntos.
 // Variables: ORIGENES (orígenes permitidos, separados por comas), EXPORT_TOKEN (secreto: `wrangler secret put`).
 
 const MAX_LOTE = 50;
@@ -31,6 +34,8 @@ function json(datos, estado, cabeceras) {
 }
 
 const texto = (x, n) => (typeof x === "string" ? x.slice(0, n) : null);
+const lista_patrones = x => (Array.isArray(x) && x.length
+  ? x.filter(n => Number.isInteger(n) && n >= 1 && n <= 23).slice(0, 23).join(",") || null : null);
 const entero = x => (Number.isInteger(x) ? x : null);
 
 async function recibir(req, env, c) {
@@ -46,10 +51,11 @@ async function recibir(req, env, c) {
     const item = texto(r.item, 20), fecha = texto(r.fecha, 10);
     if (!item || !fecha || !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !ELECCIONES.has(r.eleccion)) continue;
     sentencias.push(env.DB.prepare(
-      `INSERT INTO respuestas (jugador, alias, item, fecha, a, b, izquierda, eleccion, ms, control, correcto, recibido)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+      `INSERT INTO respuestas (jugador, alias, item, fecha, a, b, izquierda, eleccion, ms, control, correcto, recibido, patron, rechazados)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
       jugador, alias, item, fecha, entero(r.a), entero(r.b), entero(r.izquierda), r.eleccion,
-      entero(r.ms), r.control ? 1 : 0, r.correcto === true ? 1 : r.correcto === false ? 0 : null, ahora));
+      entero(r.ms), r.control ? 1 : 0, r.correcto === true ? 1 : r.correcto === false ? 0 : null, ahora,
+      r.eleccion === "otro" && r.patron >= 1 && r.patron <= 23 ? entero(r.patron) : null, lista_patrones(r.rechazados)));
   }
   if (sentencias.length) await env.DB.batch(sentencias);
   return json({ guardadas: sentencias.length }, 200, c);
@@ -83,16 +89,28 @@ async function reparto(fecha, env, c) {
 }
 
 const TOP = 20;
+// `ok`: 1 acierto, 0 fallo, NULL sin valorar. Un «otro» antiguo (sin patrón elegido) acierta si AEMET dio un patrón que
+// no estaba entre los dos propuestos. `fiable`: la respuesta cuenta para la fiabilidad.
+const VALORADAS = `
+  SELECT r.id, r.jugador, r.control, r.eleccion,
+         CASE WHEN r.control = 1 THEN r.correcto
+              WHEN s.patron IS NULL OR r.eleccion = 'nose' THEN NULL
+              WHEN r.eleccion = 'a' THEN r.a IS s.patron
+              WHEN r.eleccion = 'b' THEN r.b IS s.patron
+              WHEN r.patron IS NOT NULL THEN r.patron = s.patron
+              ELSE s.patron IS NOT r.a AND s.patron IS NOT r.b END AS ok,
+         (r.control = 1 OR s.transicion = 0) AS fiable
+  FROM respuestas r LEFT JOIN soluciones s ON s.fecha = r.fecha AND r.control = 0`;
 const POR_JUGADOR = `
   SELECT jugador,
          (SELECT alias FROM respuestas r2 WHERE r2.jugador = r.jugador AND alias IS NOT NULL AND alias != ''
           ORDER BY id DESC LIMIT 1) AS alias,
          COUNT(*) AS respuestas,
-         SUM(control = 1 AND correcto IS NOT NULL) AS controles,
-         SUM(control = 1 AND correcto = 1) AS aciertos,
-         SUM(CASE WHEN control = 1 AND correcto = 1 THEN 10
+         SUM(CASE WHEN fiable = 1 AND ok IS NOT NULL THEN 1 ELSE 0 END) AS controles,
+         SUM(CASE WHEN fiable = 1 AND ok = 1 THEN 1 ELSE 0 END) AS aciertos,
+         SUM(CASE WHEN ok = 1 THEN 10
                   WHEN control = 0 AND eleccion != 'nose' THEN 3 ELSE 0 END) AS puntos
-  FROM respuestas r GROUP BY jugador`;
+  FROM (${VALORADAS}) r GROUP BY jugador`;
 
 async function clasificacion(url, env, c) {
   const { results } = await env.DB.prepare(`${POR_JUGADOR} ORDER BY puntos DESC, respuestas DESC`).all();
@@ -108,7 +126,7 @@ async function clasificacion(url, env, c) {
   return json({
     totales,
     primeros: results.slice(0, TOP).map((j, k) => ({ ...fila(j, k), tu: k === i })),
-    tu: i >= 0 ? fila(results[i], i) : null,
+    tu: i >= 0 ? { ...fila(results[i], i), controles: results[i].controles, aciertos: results[i].aciertos } : null,
   }, 200, { ...c, "Cache-Control": "no-store" });
 }
 

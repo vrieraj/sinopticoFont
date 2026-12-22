@@ -36,7 +36,12 @@ Para probar en local: `npx wrangler dev --local` (base de datos local en `.wrang
 
 ## Uso
 
-- `POST /respuestas`: lo llama el juego por lotes.
+- `POST /respuestas`: lo llama el juego por lotes. Con «otro», `patron` es el elegido entre los propuestos después y
+  `rechazados`, los descartados; si descarta los 23, llega como «nose».
+- **Informe nuevo de AEMET**: tras `patrones.juego.actualizar()`, cargar lo que ha dicho de los días del juego:
+  `npx wrangler d1 execute sinopticofont-juego --remote --config wrangler.toml --file soluciones.sql`. La clasificación
+  revalora sola las respuestas ya dadas (no se modifican): acierto, de 3 a 10 puntos; fallo, conserva los 3. Cuentan
+  para la fiabilidad, salvo las transiciones (acertar el destino solo da puntos).
 - `GET /clasificacion?jugador=<uuid>`: los 20 primeros y tu puesto. Los puntos se calculan aquí con las respuestas
   guardadas (10 por acierto en un día de control, 3 por respuesta en un día por etiquetar), no los manda el
   navegador. Fiabilidad = aciertos en los días de control, con al menos 5.

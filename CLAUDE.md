@@ -181,6 +181,23 @@ estancan en ~34 % top-1 / ~60 % top-3 / ~70 % familia → sospecha de techo por 
        (`main(fecha, rehacer=True)` usa el `.nc` guardado), hacer commit del JSON, subir `datos/ecmwf/mapas` a la
        rama `mapas` (`git init` en una copia, `push -f`) y lanzar `Web` a mano (subir `datos/pronosticos` no la
        lanza). GitHub retrasa los cron horas (o no los lanza): desde el 16/12/2026 dispara la Action **cron-job.org** (trabajo «sinopticoFont-pronostico», 07:52 y 08:52 UTC; el ENS sale a las ~07:40 UTC), con un token fino de GitHub (solo este repo, Actions: escritura); los cron del workflow quedan de respaldo. Si a media mañana no está, `gh workflow run "Pronóstico diario"`.
+   - **Primer contraste con AEMET (22/12/2026)**: informe del 20-26/04/2026 (publicado el 16/12) → `etiquetas.csv`,
+     1.982 días. Modelo 2 de 5 días con patrón (12 sí; 21, los tres mal); jugadores 8 de 10 respuestas.
+     - **Raros**: 2, 14, 15, 18, 19, 20 y 21 = en validación entran en el top-3 menos del 50 % de sus días
+       (`juego.raros()`, sale de `evaluacion.json`). El modelo ve la señal de casi todos (AUC 0,8-0,9; 21, 0,68) pero la
+       tapa la frecuencia. **Corrección**: p / frecuencia^0,75, a todos los patrones y todos los días; top-3 de los
+       raros 24 → 46 %, global igual, pero cuando dice «raro» de primero solo acierta el 12 % → solo para **proponer
+       candidatos** (juego), no para el patrón mostrado. El 0,75 se eligió sobre los mismos datos: validar por años.
+     - **Juego**: «otro» propone los demás patrones de uno en uno (`orden` en `items.json`; primero, el raro mejor
+       colocado); si se descartan los 23, aviso y «no lo sé». Los días que AEMET publica pasan a evaluables; tabla
+       `soluciones` en D1 (las respuestas no se modifican). Días nuevos en ventana de 14 por jugador, por fecha, para
+       juntar respuestas. Sección «Novedades» en `juego.html` (a mano con cada informe).
+     - **Tras cada informe**: `python -m patrones.etiquetas --refrescar` → `patrones.juego.actualizar()` →
+       `soluciones.sql` en D1 (README del servicio) → Novedades → commit.
+     - **Alcance (usuario)**: de momento solo los días etiquetados y los sin etiquetar de 2026, hasta tener más
+       validaciones; no buscar candidatos en 1940-2019.
+     - Ojo: la caché del ensemble de 2026 (`datos/cache/ensemble/*/*2026*`) no cuadra con las etiquetas nuevas:
+       rehacerla antes de volver a evaluar o reentrenar el modelo final.
    - **Hito 6 en curso (14/12/2026): web** (`web/` → `patrones/web.py` → `_site/`, fuera de git; vista previa
      `python -m http.server -d _site`). Páginas: pronóstico (detalle del día con el mapa de ejemplo del patrón,
      tira de 15 días en pronóstico/tendencia, indefinidos, mapa de calor de probabilidades, transiciones), catálogo

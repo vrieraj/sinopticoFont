@@ -41,6 +41,10 @@
   .opcion kbd { margin-left: auto; }
   kbd { font: .75rem ui-monospace, monospace; border: 1px solid var(--borde); border-bottom-width: 2px;
         border-radius: 4px; padding: 0 .35rem; color: var(--texto-2); background: var(--superficie-2); }
+  .opcion[hidden] { display: none; }
+  .opciones.una { grid-template-columns: minmax(0, 440px); justify-content: center; }
+  .novedades { margin-top: 2.5rem; }
+  .novedades h2 { margin-top: 0; }
   .botones { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
   .boton { font: inherit; padding: .5rem 1.1rem; border-radius: 999px; border: 1px solid var(--borde);
            background: var(--superficie); color: var(--texto); cursor: pointer; }
@@ -91,8 +95,8 @@
     <p class="que-es">Un juego de <a href="index.html">sinopticoFont</a>, que traduce el pronóstico del ECMWF a los 23
       <a href="patrones.html">patrones sinópticos de Font</a> con un modelo de aprendizaje automático. Necesitamos más
       días etiquetados para que aprenda mejor: <a href="colabora.html">para qué sirve tu ayuda</a>.</p>
-    <p>Verás el mapa de un día y dos patrones de Font. Elige <strong>a cuál se parece más</strong>, «otro» si no se
-      parece a ninguno, o «no lo sé». No hace falta saber de meteorología: compara dónde están las altas y las bajas
+    <p>Verás el mapa de un día y dos patrones de Font. Elige <strong>a cuál se parece más</strong>, o «no lo sé». Si no se
+      parece a ninguno, pulsa «otro» y te iremos proponiendo más patrones, de uno en uno. No hace falta saber de meteorología: compara dónde están las altas y las bajas
       (isobaras) y la forma de los colores (la altura de 500 hPa: rojo, aire cálido y alto; azul, frío y bajo).</p>
     <ul class="pequeno">
       <li>La mayoría de los días son de 2026 y aún no tienen etiqueta: tus respuestas ayudan a etiquetarlos.</li>
@@ -143,11 +147,30 @@
       Copernicus). Referencias: días de ejemplo de Font. <a href="colabora.html">Para qué sirve</a>.</p>
   </section>
 
+  <section class="tarjeta novedades" aria-labelledby="t-novedades">
+    <h2 id="t-novedades">Novedades</h2>
+    <p><strong>AEMET ha publicado el <a href="https://aemetblog.es/2026/12/16/informe-operativo-semanal-del-20-al-26-de-abril-de-2026/"
+      target="_blank" rel="noopener">informe operativo del 20 al 26 de abril de 2026</a></strong>, y por primera vez
+      podemos comprobar vuestras respuestas:</p>
+    <ul>
+      <li><strong>Hemos acertado el patrón 12</strong>, depresión atlántico-ibérica (21 y 22 de abril): los jugadores, en
+        el 78 % de las respuestas (7 de 9); el modelo, los dos días. También vimos venir el día 20, que AEMET
+        da como transición: 8 de 9 respuestas señalaban ya el 12.</li>
+      <li><strong>Se nos resiste el patrón 21</strong>, pantano barométrico (del 24 al 26): el modelo no acertó
+        ninguno de los tres días, y en el juego solo recibieron una respuesta (un buen «otro»).</li>
+      <li>En total, en los días con patrón, los jugadores acertáis el 80 % (8 de 10 respuestas) y el modelo, el 40 % (2 de 5 días).</li>
+    </ul>
+    <p>Hemos tomado nota: ahora, si pulsas «otro», te proponemos más patrones, empezando por uno de los raros. Y las respuestas
+      de esos días ya cuentan en la clasificación: 10 puntos si acertaste; si no, conservas tus 3.
+      <strong>¡A seguir etiquetando!</strong></p>
+    <p class="pequeno">Respuestas recibidas hasta el 22 de diciembre de 2026. Son pocas: tómalo como una primera pista.</p>
+  </section>
+
   <div class="bloques">
     <section class="tarjeta" aria-labelledby="t-clasif">
       <h2 id="t-clasif">Clasificación</h2>
       <p class="pequeno" id="clasif-resumen">10 puntos por acierto en los días con respuesta conocida y 3 por cada
-        día por etiquetar que respondes. La fiabilidad, con al menos 5 días de control.</p>
+        día por etiquetar que respondes, que pasan a 10 si AEMET te da la razón. La fiabilidad, con al menos 5 días de control.</p>
       <div id="clasif"><p class="cargando">Cargando…</p></div>
     </section>
     <section class="tarjeta" aria-labelledby="t-modelo">

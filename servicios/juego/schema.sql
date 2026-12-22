@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS respuestas (
   b         INTEGER,
   izquierda INTEGER,             -- cuál se mostró a la izquierda (para medir el sesgo de posición)
   eleccion  TEXT NOT NULL,       -- a | b | otro | nose
+  patron    INTEGER,             -- con «otro»: el patrón elegido entre los propuestos después (NULL en las antiguas)
+  rechazados TEXT,               -- patrones propuestos tras «otro» y descartados, en orden: «21,14,20»
   ms        INTEGER,             -- tiempo de respuesta
   control   INTEGER NOT NULL,    -- 1 = respuesta conocida
   correcto  INTEGER,             -- solo en los de control
@@ -16,6 +18,14 @@ CREATE TABLE IF NOT EXISTS respuestas (
 );
 CREATE INDEX IF NOT EXISTS respuestas_item ON respuestas (item);
 CREATE INDEX IF NOT EXISTS respuestas_jugador ON respuestas (jugador);
+
+-- Lo que AEMET ha dicho después de los días preguntados (soluciones.sql, de patrones/juego.py). Las respuestas no se
+-- modifican: la clasificación las valora cruzándolas con esta tabla. transicion = 1: `patron` es el de destino.
+CREATE TABLE IF NOT EXISTS soluciones (
+  fecha      TEXT PRIMARY KEY,
+  patron     INTEGER NOT NULL,
+  transicion INTEGER NOT NULL DEFAULT 0
+);
 
 -- Votos del pronóstico («¿no opinas lo mismo que el modelo?»). Uno por jugador y día: cuenta el último.
 -- plazo 0 = el día de la pasada (casi la realidad: etiqueta); plazos > 0 = opinión sobre el pronóstico.
