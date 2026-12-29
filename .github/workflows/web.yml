@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.despliegue.outputs.page_url }}
+      url: ${{ steps.despliegue.outputs.page_url || steps.reintento.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,5 +49,17 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # A veces GitHub aún no lista el artefacto recién subido («No artifacts named "github-pages"»): se espera un poco
+      # y, si el despliegue falla, se repite una vez. Solo sale en rojo si falla también el segundo intento.
+      - name: Esperar a que el artefacto esté disponible
+        run: sleep 10
       - id: despliegue
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Esperar antes de reintentar
+        if: steps.despliegue.outcome == 'failure'
+        run: sleep 30
+      - id: reintento
+        name: Segundo intento de despliegue
+        if: steps.despliegue.outcome == 'failure'
         uses: actions/deploy-pages@v4
